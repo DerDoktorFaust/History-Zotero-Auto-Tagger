@@ -1,5 +1,7 @@
 # History Zotero Auto-Tagger
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25764297.svg)](https://doi.org/10.5281/zenodo.25764297)
+
 Controlled scholarly tags for historical research in Zotero.
 
 History Zotero Auto-Tagger helps historians, graduate students and digital
@@ -159,7 +161,7 @@ Contributions can improve code, documentation, tests and vocabulary. Start with
 [contribution guidelines](CONTRIBUTING.md) and the
 [developer guide](docs/developer-guide/index.md). See the
 [changelog](CHANGELOG.md), [roadmap](docs/roadmap.md) and [status](STATUS.md) for
-completed work and remaining publication requirements.
+completed work and documented limitations.
 
 Original software is **MIT**; original vocabulary and public documentation are
 **CC BY 4.0**. Read [component licensing](LICENSING.md),
@@ -170,15 +172,33 @@ term definitions and authority links.
 
 For academic use, record the project title, exact software
 version and vocabulary version, and describe your model/configuration and human
-review procedure without exposing credentials or private texts. Use the
-[citation metadata](CITATION.cff) for version 1.0.0. The release date is
-**2026-12-29**. No DOI has been assigned. See the
-[release notes](docs/releases/1.0.0.md).
+review procedure without exposing credentials or private texts.
 
 Installation and upgrades remain manual for version 1.0. Compatible existing
 classifications and embeddings are preserved; this milestone changes no
 classification algorithm or vocabulary. Read the
 [upgrade instructions](docs/user-guide/getting-started.md#upgrade-and-preserve-your-work).
+
+## How to Cite
+
+For research using version **1.0.0**, cite the version DOI:
+
+> Goodwin, Christopher Thomas. 2026. *History Zotero Auto-Tagger*. Version 1.0.0.
+> Zenodo. <https://doi.org/10.5281/zenodo.25764298>.
+
+Published **December 29, 2026**. The [Zenodo record](https://zenodo.org/records/25764298)
+preserves the source for the existing `v1.0.0` Git tag. Use
+[CITATION.cff](CITATION.cff) for machine-readable metadata and the
+[release notes](docs/releases/1.0.0.md) for the associated software release.
+Record vocabulary version **0.2.2** and your model, configuration and human review
+procedure alongside the software citation.
+
+The [concept DOI, 10.5281/zenodo.25764297](https://doi.org/10.5281/zenodo.25764297),
+represents **all versions** and resolves to the latest archived version. Use it
+for a general reference to the project; use the version DOI above to identify
+the software used in a reproducible study. See the
+[archive verification](docs/planning/zenodo-metadata.md) and
+[future archival workflow](docs/developer-guide/zenodo-archiving.md).
 
 ## Author
 

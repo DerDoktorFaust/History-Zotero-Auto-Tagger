@@ -6,6 +6,8 @@ Start with [development and testing](development-testing.md) for a portable setu
 mocked tests, optional isolated native testing and documentation maintenance.
 Read [release packaging](release-packaging.md) before preparing an artifact or
 changing dependencies, package inclusion or version metadata.
+Follow [Zenodo archiving and DOI updates](zenodo-archiving.md) for citation
+metadata before and after an authorized GitHub release.
 
 The [architecture index](../architecture/index.md) explains all ten runtime topics.
 In particular, keep retrieval, model adjudication, evidence validation and explicit

@@ -1,6 +1,44 @@
 # Current project status
 
-## Phase 9B.2 complete — v1.0.0 published
+## Phase 9C complete — Zenodo verification and academic citation integration
+
+Completed **2026-12-29**. The original version **1.0 development roadmap is
+complete**, including public publication, Zenodo verification and citation
+integration. Historical checkpoints below retain their original acceptance
+limits; this section supersedes their pending Zenodo/DOI status.
+
+- Published software: **History Zotero Auto-Tagger**, version **v1.0.0**, dated
+  **2026-12-29**. Creator **Christopher Thomas Goodwin**, Department of History,
+  University of Florida, [ORCID 0000-0003-0723-6369](https://orcid.org/0000-0003-0723-6369),
+  verified against the public record and both JSON metadata formats.
+- Version DOI: [10.5281/zenodo.25764298](https://doi.org/10.5281/zenodo.25764298).
+  Concept DOI: [10.5281/zenodo.25764297](https://doi.org/10.5281/zenodo.25764297),
+  verified as the all-versions identifier and resolving to the current record.
+- Downloaded Zenodo source ZIP: **3,137,247 bytes**, SHA-256
+  `736f1734625b2b9b2021444c2e41eae1c144e5cd489995e422f603cea2973489`.
+  All **266 archived files** match the tagged source byte for byte and its
+  public-source map. Component license texts and notices are present.
+- README now provides the concept DOI badge, How to Cite, the version citation
+  and published record link. CFF contains the version DOI, verified date,
+  creator/ORCID, archive URL, concept identifier and relevant subject keywords.
+  [Future archival and DOI updates](docs/developer-guide/zenodo-archiving.md)
+  are documented and included in the public-source map.
+- [Full verification](docs/planning/zenodo-metadata.md) records the published
+  description, licenses and repository association. Zenodo's imported Notes
+  still contain a pre-DOI sentence; published keywords are absent; structured
+  licensing lists MIT while the description/notices explain component scope.
+  These are documented record metadata limitations, not claims of correction.
+  No Zenodo record metadata or deposited files were edited in this phase.
+- Citation schema, documentation links and the exact current public-source
+  snapshot are validated. No plugin build or native tests are required for
+  these documentation/citation changes. Tag **v1.0.0** remains at annotated
+  object `8fb3c111c7203837122817bf5ae309c7d852f50e`, commit
+  `084da88a32a4f9dac9b8369c1056df63dc938a89`. The **317,119-byte** XPI retains
+  SHA-256 `1d11c8a8c6489e290859a1820f3d9fa64b4858d9f6b6fb850e5ff7c742948437`.
+  No new release, tag change, source functionality change, Zotero access or
+  private historical archive access occurred.
+
+## Preserved Phase 9B.2 closeout — v1.0.0 published
 
 Published **2026-12-29 at 17:03:45 UTC**, after explicit owner authorization.
 

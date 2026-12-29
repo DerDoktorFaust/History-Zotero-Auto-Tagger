@@ -57,6 +57,7 @@ source/test references and reciprocal task links for all ten topics:
 - [Developer guide](developer-guide/index.md)
 - [Development and testing](developer-guide/development-testing.md)
 - [Release packaging and publication safeguards](developer-guide/release-packaging.md)
+- [Automatic Zenodo archiving and DOI updates](developer-guide/zenodo-archiving.md)
 - [Contributing](../CONTRIBUTING.md) and [security policy](../SECURITY.md)
 - [Public-source snapshot and one-time repository transition](public-source.md)
 - [Compact diagnostics v1 schema](compact-diagnostics-v1.schema.json)
@@ -73,9 +74,11 @@ source/test references and reciprocal task links for all ten topics:
   [vocabulary changelog](vocabulary-changelog.md) and
   [deterministic vocabulary engine reference](vocabulary-engine.md)
 - [Citation metadata](../CITATION.cff) and
-  [recording guidance](../README.md#development-licensing-and-academic-use).
-  Creator metadata is verified; the citation publication date is **2026-12-29**.
-  No DOI is assigned.
+  [How to Cite](../README.md#how-to-cite).
+  Version 1.0.0, published **2026-12-29**:
+  [10.5281/zenodo.25764298](https://doi.org/10.5281/zenodo.25764298).
+  [Concept DOI for all versions](https://doi.org/10.5281/zenodo.25764297) and
+  [verified archive metadata and contents](planning/zenodo-metadata.md).
 
 Supporting vocabulary files: [released JSON](../vocabulary/scholarly-vocabulary.json) and
 [schema/capability explanation](architecture/vocabulary-retrieval.md).

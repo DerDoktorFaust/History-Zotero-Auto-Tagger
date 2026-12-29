@@ -101,10 +101,12 @@ build is not release permission. Do not change repository visibility, replace
 assets, upload local evidence or publish unrelated material as a side effect.
 
 Update the changelog's upcoming status only when publication is authorized and
-confirmed. Use the [owner-verified creator metadata](../planning/zenodo-metadata.md)
+confirmed. Use the [verified archive and creator metadata](../planning/zenodo-metadata.md)
 and [citation file](../../CITATION.cff). Verify release-specific citation metadata and archival records against
-the actual release; add a DOI only after one has been assigned. Do not imply a
-Zenodo archive or institutional endorsement already exists.
+the actual release; add a version DOI only after one has been assigned. Follow
+[automatic Zenodo archiving and DOI updates](zenodo-archiving.md), including
+removing the previous version DOI before tagging a new version. Version 1.0.0
+is archived; affiliation does not imply institutional endorsement.
 
 ## Version 1.0 publication checkpoint
 
@@ -128,4 +130,6 @@ verification. Reverify affected source/package inputs before committing/pushing,
 tagging v1.0.0 and publishing the release with the verified production XPI and
 checksum. Verify the remote tree and downloaded bytes, and reconfirm that the
 archive remains private with unchanged refs/releases. Never import historical
-refs/releases. Phase 9C Zenodo archiving and DOI assignment remain separate work.
+refs/releases. Phase 9C is now complete; the
+[verification record](../planning/zenodo-metadata.md) documents the published DOI,
+archive contents and metadata limitations. The existing tag and XPI are retained.

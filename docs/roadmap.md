@@ -1,6 +1,30 @@
 # Development roadmap
 
-## Phase 9B.2 complete — v1.0.0 published 2026-12-29
+## Phase 9C complete — original version 1.0 roadmap complete
+
+Completed **2026-12-29**: published Zenodo metadata and all **266** archived
+source files verified, concept DOI identified, README badge and academic
+citation integrated, CFF updated and the future archival workflow documented.
+
+- Version 1.0.0: [10.5281/zenodo.25764298](https://doi.org/10.5281/zenodo.25764298).
+- All versions: [10.5281/zenodo.25764297](https://doi.org/10.5281/zenodo.25764297).
+- [Archive and metadata verification](planning/zenodo-metadata.md), including
+  the existing record's stale pre-DOI note, absent keywords and MIT-only
+  structured license alongside the correct component description/notices.
+- [How to Cite](../README.md#how-to-cite) and
+  [future GitHub–Zenodo archival workflow](developer-guide/zenodo-archiving.md).
+
+The **original version 1.0 development roadmap is complete**. Existing software
+limitations and historical test acceptance limits remain documented; completion
+does not claim additional native certification, Software Heritage completion or
+correction of the external record's metadata limitations. No rebuild, new
+release, tag/asset replacement or private historical archive access is part of
+this documentation/citation phase. See [STATUS](../STATUS.md) for validation.
+
+Earlier checkpoints below preserve their original states and are superseded
+by this Phase 9C closeout for current publication and DOI status.
+
+## Preserved Phase 9B.2 closeout — v1.0.0 published 2026-12-29
 
 [Version 1.0.0](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.0.0)
 is published from verified source commit
@@ -94,14 +118,14 @@ The Phase 9A roadmap and historical verification records below remain preserved.
 | 8C.5A              | Complete                                         | [Public README](../README.md), [documentation hub](index.md), [developer guides](developer-guide/index.md), contribution/security/changelog policies, A25 coverage and [screenshot checklist](planning/8c5b-screenshot-checklist.md); no captures or publication                                                                                                                                                          |
 | 8C.5B              | Implemented; owner incident acceptance recorded  | [Eight native screenshots and inventory](assets/screenshots/README.md), README/five-guide integration, Mermaid source review and [capture deferrals/session limits](planning/8c5b-visual-review.md)                                                                                                                                                                                                                       |
 | 8C.6               | Complete                                         | [Final documentation verification](planning/8c6-documentation-verification.md): F01–F36, S01–S38, A01–A25, workflows A–K, navigation, approved images, Mermaid parsing and public-content checks; corrections and remaining gates recorded                                                                                                                                                                                |
-| 8C.7               | Creator metadata verified; release checks remain | [CITATION.cff](../CITATION.cff), README author section and [planned Zenodo creator metadata](planning/zenodo-metadata.md); confirm release-specific fields before publication                                                                                                                                                                                                                                             |
+| 8C.7 | Complete | Creator identity, CFF and release-specific DOI/date verified; see Phase 9C |
 | 9A                 | Complete; ready for Phase 9B                     | Owner vocabulary/licensing approval and incident acceptance recorded; security channel selected, with configuration and release gates assigned to Phase 9B                                                                                                                                                                                                                                                                |
 | 9A.1               | Complete                                         | Final sanitized snapshot, focused security/source checks, navigation, citation/license consistency and migration-plan verification; see results below                                                                                                                                                                                                                                                                     |
 | 9A.2               | Complete; owner closeout recorded                | Clean-source build, 784 tests (782 pass/two skips), exact/reproducible candidate XPI and guarded 0.8.18 to 0.8.19 native upgrade; evidence and limits preserved                                                                                                                                                                                                                                                           |
 | 9B                 | Complete; v1.0.0 published                       | v1.0.0 source/tag, public downloads, citation date, private reporting and archive preservation verified                                                                                                                                                                                                                                                          |
 | Final verification | Complete for v1.0.0                       | Final metadata, exact public snapshot, package notices, clean build and checksums                                                                                                                                                                                                                                                                                                                                         |
 | 9                  | Complete; independent public source and v1.0.0    | Independent public repository/history, sole development workspace and version 1.0 release                                                                                                                                                                                                                                                                                                                                 |
-| 9C — Zenodo / DOI  | Next; separate authorization required                     | Verified archive/DOI metadata and deliberate citation update                                                                                                                                                                                                                                                                                                                                                              |
+| 9C — Zenodo / DOI | Complete | Archive contents/metadata verified; both DOIs, citation integration and future workflow documented; external metadata limitations recorded |
 
 ## Phase 9A owner closeout — 2026-12-29
 

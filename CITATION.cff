@@ -1,11 +1,17 @@
 cff-version: 1.2.0
 message: >-
   If you use this software, please cite it using this metadata and record the
-  exact software and vocabulary versions used. No DOI has been assigned.
+  exact software and vocabulary versions used. The DOI identifies version 1.0.0.
 type: software
 title: History Zotero Auto-Tagger
 version: 1.0.0
+doi: 10.5281/zenodo.25764298
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25764297
+    description: Concept DOI representing all versions of the software.
 repository-code: https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger
+repository-artifact: https://zenodo.org/records/25764298
 url: https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger
 date-released: "2026-12-29"
 authors:
@@ -13,6 +19,13 @@ authors:
     family-names: Goodwin
     affiliation: Department of History, University of Florida
     orcid: https://orcid.org/0000-0003-0723-6369
+keywords:
+  - Zotero
+  - historical research
+  - digital humanities
+  - controlled vocabularies
+  - scholarly tagging
+  - local language models
 abstract: >-
   Controlled scholarly tagging for historical research in Zotero. Institutional
   affiliation identifies the creator's professional association and does not
