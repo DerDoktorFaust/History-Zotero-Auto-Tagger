@@ -15,8 +15,10 @@ You review the proposals and explicitly choose when to change Zotero tags.
 [GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases) ·
 [Version 1.0.0 notes](docs/releases/1.0.0.md)
 
-Release date: **2026-12-29**. Installation and upgrades use a manually downloaded
-production XPI.
+Published **2026-12-29**. [Download the production XPI](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.0.0/history-zotero-auto-tagger-1.0.0.xpi)
+and verify its checksum against the release notes or
+[SHA256SUMS](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.0.0/SHA256SUMS).
+Installation and upgrades remain manual.
 
 [Get started](docs/user-guide/getting-started.md) ·
 [All documentation](docs/index.md) ·
@@ -50,7 +52,7 @@ _A completed synthetic job is ready for review and explicit tag application; pro
    **11.0–11.x**. Run an OpenAI-compatible chat-completions server with an available
    classification model. Locally available readable PDF/EPUB attachments improve
    evidence; metadata-only classification is possible.
-2. **Install the production XPI manually.** After publication, download
+2. **Install the production XPI manually.** Download
    `history-zotero-auto-tagger-1.0.0.xpi` from GitHub Releases and compare its
    SHA-256 checksum with the release notes. Open **Tools → Plugins** in Zotero and drag the
    installation file into that window. Follow the host prompts. Developers can

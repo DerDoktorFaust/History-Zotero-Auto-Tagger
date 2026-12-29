@@ -1,11 +1,12 @@
 # Changelog
 
-User-visible functionality and upgrade considerations. Public publication has not
-occurred; development artifacts are not promised as public downloads.
+User-visible functionality and upgrade considerations. Version **1.0.0** was
+published on **2026-12-29**; historical development artifacts are not promised as
+public downloads.
 
 ## 1.0.0 — 2026-12-29
 
-The planned public release assembles functionality present in development version
+The public release assembles functionality present in development version
 **0.8.19**, classification revision **8b1.4**, with vocabulary **0.2.2**:
 
 - Controlled multidimensional historical classification, including chronology,
@@ -49,9 +50,9 @@ see the [release notes](docs/releases/1.0.0.md). Installation and upgrades
 remain manual. This milestone preserves the plugin identity, classification
 revision, vocabulary and compatible classifications/embedding caches.
 
-The owner authorized publication on **2026-12-29**, the citation publication date.
-GitHub private vulnerability reporting is enabled and its API status/reporting
-entry point are verified. Release download integrity is checked after publication.
+Published on **2026-12-29** after explicit owner authorization; citation metadata
+uses that actual publication date. GitHub private vulnerability reporting is
+enabled and verified. Public XPI/checksum downloads match the approved bytes.
 No DOI is assigned.
 
 ## 0.8.19 — Development prerelease

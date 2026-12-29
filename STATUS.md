@@ -1,22 +1,54 @@
 # Current project status
 
-## Phase 9B.2 — publication authorized; final release verification in progress
+## Phase 9B.2 complete — v1.0.0 published
 
-On **2026-12-29**, the owner explicitly authorized publication of **v1.0.0**.
-The verified source was pushed and its remote commit/tree matched local source.
-Only repository **1516847322** was made public. Archive **1508005140** remains
-private. GitHub private vulnerability reporting is enabled, verified through
-both authenticated/anonymous API status and the public **Report a vulnerability**
-entry point. Anonymous form access correctly requires GitHub sign-in; no test
-vulnerability report was submitted. SECURITY.md records the verified route.
+Published **2026-12-29 at 17:03:45 UTC**, after explicit owner authorization.
 
-CITATION.cff records publication date **2026-12-29**. Source/documentation changes
-were rechecked; production build retention confirms the approved XPI is unchanged.
-The Git tag, GitHub release, public download and archive-preservation verification
-are the remaining publication operations. Their completed results will be recorded
-after publication. Zenodo integration remains uninitiated.
+- Public repository: [History Zotero Auto-Tagger](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger),
+  ID **1516847322**. Only this repository changed visibility. Archive
+  **1508005140** remains private; its **26 refs**, **25 releases** and **25 assets**
+  match the phase-start inventory exactly. Anonymous archive API access returns
+  404. Its local workspace was untouched and no historical release was transferred.
+- Release: [History Zotero Auto-Tagger 1.0.0](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.0.0),
+  the latest non-draft, non-prerelease release. Annotated tag **v1.0.0** targets
+  source commit `084da88a32a4f9dac9b8369c1056df63dc938a89`, verified against
+  remote tree `d1ad21d83c654548ecb235d15853bd91d4d3004e`. The published tag and
+  assets are retained unchanged; subsequent documentation records this closeout.
+- [Production XPI](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.0.0/history-zotero-auto-tagger-1.0.0.xpi):
+  **317,119 bytes**, **12 exact members**, SHA-256
+  `1d11c8a8c6489e290859a1820f3d9fa64b4858d9f6b6fb850e5ff7c742948437`.
+  The release also includes [SHA256SUMS](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.0.0/SHA256SUMS).
+  Both assets were downloaded anonymously with HTTP 200 and matched approved
+  local bytes and GitHub's upload digests. The downloaded XPI passes the existing
+  exact-member/content gate. No immutable artifact was overwritten.
+- The public tagged source archive matches all **266** verified file digests;
+  source-manifest SHA-256
+  `e0aff7500db8485c0ea337e296f74e2c638db269aa969ec9f62d03c6eb96b665`.
+  Complete independent history, exact source/content gates, eight unchanged approved
+  screenshots and **124** locked dependency-license records pass. CFF 1.2.0
+  metadata validates; the public tag citation date matches the actual publication
+  date **2026-12-29**. Final source changes affect documentation/citation only;
+  rebuilding retained the exact approved production XPI.
+- GitHub private vulnerability reporting is **enabled and verified** through
+  authenticated and anonymous API status and the public **Report a vulnerability**
+  entry point. Anonymous form access requires GitHub sign-in. No test report was
+  submitted. [SECURITY.md](SECURITY.md) describes this verified route without a
+  personal email address.
+- The pre-publication **54 focused tests**, clean-source build, typecheck, lint,
+  formatting and reproducibility checks passed. Affected citation, source/history,
+  documentation links, remote tag/source and downloaded artifacts were reverified
+  during publication. No full classification evaluation or new native 1.0.0 test
+  was run. Plugin ID, algorithm **8b1.4**, vocabulary **0.2.2**, application source
+  and compatible state/cache identities remain unchanged. Installation/upgrades
+  remain manual. No Zotero launch, production-profile/data access or live model
+  request occurred.
 
-The following pre-publication checkpoint records the state before authorization.
+**Phase 9B.2 is complete.** Zenodo integration was not initiated. Next phase:
+**9C — Zenodo Archiving and DOI Assignment**, requiring separate authorization.
+
+The following pre-publication checkpoint and earlier records preserve their
+original states, dates and acceptance limits; their pending publication gates
+are superseded by the completed verification above.
 
 ## Phase 9B.2 — 1.0.0 prepared; publication authorization required
 

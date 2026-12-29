@@ -19,6 +19,6 @@ fixtures, documentation and vocabulary contributions. No personal research libra
 owner configuration or private historical test harness is needed for ordinary
 development. The source map includes portable automated tests and synthetic fixtures.
 
-Version 1.0.0 publication is owner-authorized. The independent workspace cutover
+Version 1.0.0 is published. The independent workspace cutover
 is complete; the [one-time repository transition](../public-source.md) records it.
 See [status](../../STATUS.md) and [roadmap](../roadmap.md) before publication work.

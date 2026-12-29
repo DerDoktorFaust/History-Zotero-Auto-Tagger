@@ -38,7 +38,7 @@ of text. You can begin without one; text matching remains available.
 You need:
 
 - Zotero desktop in the declared **11.0–11.x** range.
-- A trusted production `.xpi` installation file. After publication, download
+- A trusted production `.xpi` installation file. Download
   `history-zotero-auto-tagger-1.0.0.xpi` from the repository's
   [Releases page](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases)
   and compare its SHA-256 checksum with the release notes before installation.
@@ -166,7 +166,7 @@ organization more consistent; they do not make classification infallible.
 
 ## Upgrade and preserve your work
 
-Upgrades for version 1.0 are manual. After publication, download the production
+Upgrades for version 1.0 are manual. Download the production
 XPI from the repository’s Releases page, verify its checksum and install it
 through **Tools → Plugins** using the same plugin identity. No automatic update
 service is configured. Version 1.0.0 retains algorithm **8b1.4** and vocabulary
