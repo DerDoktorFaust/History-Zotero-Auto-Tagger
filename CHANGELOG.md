@@ -3,7 +3,7 @@
 User-visible functionality and upgrade considerations. Public publication has not
 occurred; development artifacts are not promised as public downloads.
 
-## 1.0.0 — Prepared, unpublished
+## 1.0.0 — 2026-12-29 (publication authorized)
 
 The planned public release assembles functionality present in development version
 **0.8.19**, classification revision **8b1.4**, with vocabulary **0.2.2**:
@@ -49,9 +49,9 @@ see the [prepared release notes](docs/releases/1.0.0.md). Installation and upgra
 remain manual. This milestone preserves the plugin identity, classification
 revision, vocabulary and compatible classifications/embedding caches.
 
-Publication awaits explicit owner authorization, actual publication-date metadata
-and enabled/verified GitHub private vulnerability reporting. No public release,
-release date or DOI is asserted.
+The owner authorized publication on **2026-12-29**. The citation date is set to
+that publication day. Public release availability and GitHub private vulnerability
+reporting still require verification during publication. No DOI is assigned.
 
 ## 0.8.19 — Development prerelease
 

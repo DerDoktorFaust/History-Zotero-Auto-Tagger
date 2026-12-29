@@ -1,5 +1,17 @@
 # Current project status
 
+## Phase 9B.2 — owner-authorized publication in progress
+
+On **2026-12-29**, the owner explicitly authorized publication of **v1.0.0**,
+including release-source pushes, public visibility for only repository
+**1516847322**, enabled/verified private vulnerability reporting, the Git tag and
+GitHub release with the approved production XPI/checksum. The publication date
+is **2026-12-29**. Final public download and archive-preservation verification
+will be recorded after publication. Archive **1508005140** must remain private.
+No Zenodo integration is authorized by this publication step.
+
+The following pre-publication checkpoint records the state before authorization.
+
 ## Phase 9B.2 — 1.0.0 prepared; publication authorization required
 
 Prepared **2026-12-29** in the sole active independent workspace. The repository

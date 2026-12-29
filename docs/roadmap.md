@@ -1,5 +1,14 @@
 # Development roadmap
 
+## Phase 9B.2 — publication authorized on 2026-12-29
+
+The owner approved the explicit publication steps for **v1.0.0**. Publication and
+final public verification are in progress; only repository **1516847322** may
+become public. Archive **1508005140** must remain private. Zenodo integration
+remains separate, uninitiated work for Phase **9C**.
+
+The earlier checkpoint below records the state before this authorization.
+
 ## Phase 9B.2 — prepared; owner publication approval pending
 
 Version **1.0.0** metadata, repository links, manual installation/upgrade policy,
