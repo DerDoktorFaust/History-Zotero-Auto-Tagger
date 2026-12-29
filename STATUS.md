@@ -1,14 +1,25 @@
 # Current project status
 
-## Phase 9B.1 — local workspace verified; private repository transition authorized
+## Phase 9B.1 — independent private development workspace established
 
 Completed local migration checks on **2026-12-29** for development **0.8.19**.
 The owner approved an independent repository at
 `DerDoktorFaust/History-Zotero-Auto-Tagger`, initially **private**, and renaming
 the original repository to `DerDoktorFaust/History-Zotero-Auto-Tagger-Archive`.
 The archive must remain private unless the owner explicitly authorizes otherwise.
-GitHub rename/creation/push follow the verified local checkpoint; they are not yet
-claimed complete in this record.
+The verified local checkpoint preceded the repository transition. The private archive
+retains GitHub ID **1508005140**, its **26 branch/tag refs**, **25 releases** and
+**25 assets**. The new independent private repository has distinct ID **1516847322**;
+its initial history begins with a single sanitized root commit. No fork, mirror,
+private historical commit or historical release was imported. The archive workspace
+has explicit archive fetch/push URLs and a verified local hook blocking pushes.
+
+This independent workspace is now the sole active development workspace. Consult
+the preserved private archive for historical work; no ongoing synchronization is
+required. The owner's acceptance of a timestamp-only `.git/FETCH_HEAD` refresh is
+recorded privately; its bytes and file identity were unchanged at that checkpoint.
+All original source/private-data digests, refs, history and uncommitted documentation
+were preserved. Repository-local remote and push-guard changes are intentional.
 
 - Copied the explicit **265-file** sanitized map into an independent workspace,
   without private Git objects, hard links or inherited remotes. The owner approved

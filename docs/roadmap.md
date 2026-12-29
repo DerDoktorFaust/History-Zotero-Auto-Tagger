@@ -1,7 +1,7 @@
 # Development roadmap
 
 
-## Phase 9B.1 local migration checkpoint — 2026-12-29
+## Phase 9B.1 complete — 2026-12-29
 
 The independent sanitized development workspace passes focused build, packaging,
 safety and documentation checks. Original source/history/releases/private data are
@@ -9,13 +9,16 @@ preserved; **98** local-only research/tool/configuration copies are checksum ver
 and excluded before staging. Fresh Git history uses only the **265-file** inclusion
 map and the owner-approved public commit identity. See [STATUS](../STATUS.md).
 
-Owner-approved Option A renames the existing repository to
-`DerDoktorFaust/History-Zotero-Auto-Tagger-Archive`, retaining its identity/history/
-releases and private visibility, then creates a distinct independent private
-`DerDoktorFaust/History-Zotero-Auto-Tagger` repository. Remote transition follows
-this local checkpoint. The archive remains private unless explicitly authorized.
-The new workspace becomes the sole development workspace; no synchronization is
-required. Public visibility and version 1.0 remain separate Phase 9B.2 work.
+Owner-approved Option A is complete: the original private repository is now
+`DerDoktorFaust/History-Zotero-Auto-Tagger-Archive`, retaining ID **1508005140**,
+all **26 refs**, **25 releases** and **25 assets**. The independent private
+`DerDoktorFaust/History-Zotero-Auto-Tagger` repository has distinct ID **1516847322**
+and sanitized history only. The original workspace's remote explicitly targets the
+archive, with ordinary pushes blocked locally. The archive remains private unless
+the owner explicitly authorizes otherwise. The new workspace is the sole development
+workspace; no synchronization is required. The owner accepted a timestamp-only Git
+fetch-bookkeeping refresh during preservation checks; source/history/private data
+remain unchanged. Public visibility and version 1.0 remain Phase 9B.2 work.
 
 The Phase 9A roadmap and historical verification records below remain preserved.
 
@@ -42,9 +45,9 @@ The Phase 9A roadmap and historical verification records below remain preserved.
 | 9A                 | Complete; ready for Phase 9B                     | Owner vocabulary/licensing approval and incident acceptance recorded; security channel selected, with configuration and release gates assigned to Phase 9B                                                                                                                                                                                                                                                                |
 | 9A.1               | Complete                                         | Final sanitized snapshot, focused security/source checks, navigation, citation/license consistency and migration-plan verification; see results below                                                                                                                                                                                                                                                                     |
 | 9A.2               | Complete; owner closeout recorded                | Clean-source build, 784 tests (782 pass/two skips), exact/reproducible candidate XPI and guarded 0.8.18 to 0.8.19 native upgrade; evidence and limits preserved                                                                                                                                                                                                                                                           |
-| 9B                 | Ready; separate execution authorization required | Configure/verify GitHub private vulnerability reporting and update SECURITY.md; finalize release metadata, source/package verification and authorized transition                                                                                                                                                                                                                                                          |
+| 9B                 | 9B.1 complete; 9B.2 pending                       | Configure/verify GitHub private vulnerability reporting and update SECURITY.md; finalize release metadata, source/package verification and authorized transition                                                                                                                                                                                                                                                          |
 | Final verification | Phase 9B before public 1.0                       | Final metadata, exact public snapshot, package notices, clean build and checksums                                                                                                                                                                                                                                                                                                                                         |
-| 9                  | Separately authorized                            | Independent public repository/history, sole development workspace and version 1.0 release                                                                                                                                                                                                                                                                                                                                 |
+| 9                  | Private cutover complete; publication separate    | Independent public repository/history, sole development workspace and version 1.0 release                                                                                                                                                                                                                                                                                                                                 |
 | Zenodo / DOI       | After authorized publication                     | Verified archive/DOI metadata and deliberate citation update                                                                                                                                                                                                                                                                                                                                                              |
 
 ## Phase 9A owner closeout — 2026-12-29

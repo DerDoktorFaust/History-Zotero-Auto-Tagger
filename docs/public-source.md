@@ -1,9 +1,10 @@
 # Public source snapshot and Phase 9 transition
 
-Phase 9B.1 prepares an independent development workspace from the explicit source
+Phase 9B.1 established an independent development workspace from the explicit source
 map. The owner-approved repository destination is
-`DerDoktorFaust/History-Zotero-Auto-Tagger`, initially private. The original repository
-will become `DerDoktorFaust/History-Zotero-Auto-Tagger-Archive`, retaining its unique
+`DerDoktorFaust/History-Zotero-Auto-Tagger`, currently private (ID **1516847322**).
+The original repository is now `DerDoktorFaust/History-Zotero-Auto-Tagger-Archive`
+(ID **1508005140**), retaining its unique
 identity, private history and original releases. The archive must remain private
 unless the owner explicitly authorizes otherwise. Never publish its source archives
 or copy its Git objects into the independent repository.
@@ -93,7 +94,7 @@ Phase 8C.1.2. Local native tooling stays usable in the present private workspace
 ## Development after the Phase 9B.1 cutover
 
 Open the independently prepared development workspace recorded in the private
-migration report. It becomes the sole active project. Commit and push normal
+migration report. It is the sole active project. Commit and push normal
 source changes there; use the existing check/build and manual release procedures.
 Public visibility and version 1.0 require the separate Phase 9B.2 authorization.
 
