@@ -3,7 +3,7 @@
 [Project home](../README.md) · [Current status](../STATUS.md)
 
 These guides describe version **1.0.0**, classification revision **8b1.4** and
-built-in vocabulary **0.2.2**. Public release awaits owner authorization.
+built-in vocabulary **0.2.2**. See the [version 1.0.0 notes](releases/1.0.0.md).
 
 ## Suggested reading routes
 
@@ -74,8 +74,8 @@ source/test references and reciprocal task links for all ten topics:
   [deterministic vocabulary engine reference](vocabulary-engine.md)
 - [Citation metadata](../CITATION.cff) and
   [recording guidance](../README.md#development-licensing-and-academic-use).
-  Creator metadata is verified; the actual publication date remains pending and
-  no DOI is available.
+  Creator metadata is verified; the citation publication date is **2026-12-29**.
+  No DOI is assigned.
 
 Supporting vocabulary files: [released JSON](../vocabulary/scholarly-vocabulary.json) and
 [schema/capability explanation](architecture/vocabulary-retrieval.md).
@@ -85,7 +85,7 @@ Supporting vocabulary files: [released JSON](../vocabulary/scholarly-vocabulary.
 [Software changelog](../CHANGELOG.md) · [Roadmap](roadmap.md) ·
 [Current status and blockers](../STATUS.md).
 
-[Prepared version 1.0.0 release notes](releases/1.0.0.md).
+[Version 1.0.0 release notes](releases/1.0.0.md).
 
 ## Implementation planning and traceability
 

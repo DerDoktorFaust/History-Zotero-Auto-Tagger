@@ -13,8 +13,8 @@ and Zotero versions, operating system and a minimal synthetic reproduction.
 Include only the relevant non-secret settings and report type. Use the
 [issue tracker](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/issues)
 in the [source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger).
-The repository remains private until authorized publication; access is currently
-limited to authorized collaborators.
+The repository is public; keep submissions limited to material cleared for public
+distribution.
 
 For a feature, explain the research workflow, desired outcome and current
 limitation. Discuss large or architectural changes before substantial work where
@@ -22,9 +22,8 @@ possible. Do not post security details as a public bug; follow [SECURITY.md](SEC
 
 ## Changes and review
 
-Fork the source repository after it becomes public, create a focused branch,
-and submit a pull request against `main`. Authorized collaborators can work from
-their existing private checkout before publication.
+Fork the source repository, create a focused branch, and submit a pull request
+against `main`.
 
 Keep changes focused and explain what users will observe. Reference related
 issues if available, describe validation and disclose remaining limits. Follow

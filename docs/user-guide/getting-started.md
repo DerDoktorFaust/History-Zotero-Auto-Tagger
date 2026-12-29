@@ -5,10 +5,9 @@
 [Project home](../../README.md) · [Model connections](connections.md) · [Privacy and security](privacy-security.md)
 
 This guide describes version **1.0.0**, with classification revision **8b1.4** and
-built-in vocabulary **0.2.2**. Version 1.0.0 is prepared for publication and is not
-yet publicly available. The
+built-in vocabulary **0.2.2**. The public
 [source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
-remains private until owner-authorized publication.
+contains the source and documentation. Version 1.0.0 uses manual XPI installation.
 
 ## What the plugin does
 

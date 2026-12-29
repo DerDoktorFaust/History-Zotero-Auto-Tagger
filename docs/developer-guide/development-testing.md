@@ -20,8 +20,8 @@ XPI under `dist/` and unpacked files under `build/production/`; it does not inst
 or publish them. Read the immutable-artifact rules below before rebuilding a
 version whose XPI already exists. The established
 [source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
-remains private pending publication. After publication, clone that repository or
-download a tagged source archive. Production downloads will be in
+is public. Clone that repository or download a tagged source archive. Production
+XPI distribution uses
 [GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases).
 
 ## Repository structure

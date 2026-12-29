@@ -2,7 +2,8 @@
 
 Phase 9B.1 established an independent development workspace from the explicit source
 map. The owner-approved repository destination is
-`DerDoktorFaust/History-Zotero-Auto-Tagger`, currently private (ID **1516847322**).
+[DerDoktorFaust/History-Zotero-Auto-Tagger](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger),
+now public with owner authorization (ID **1516847322**).
 The original repository is now `DerDoktorFaust/History-Zotero-Auto-Tagger-Archive`
 (ID **1508005140**), retaining its unique
 identity, private history and original releases. The archive must remain private
@@ -97,8 +98,9 @@ Phase 8C.1.2. Local native tooling stays usable in the present private workspace
 Open the independently prepared development workspace recorded in the private
 migration report. It is the sole active project. Commit and push normal
 source changes there; use the existing check/build and manual release procedures.
-Version 1.0.0 preparation is authorized in Phase 9B.2. Public visibility, release
-pushes and publication require explicit owner approval of the final checkpoint.
+The owner explicitly authorized version 1.0.0 source pushes, public visibility and
+release publication on **2026-12-29**, after the Phase 9B.2 checkpoint. Future
+publication actions remain subject to their own release authorization.
 
 The public `AGENTS.md` remains generic. An ignored `AGENTS.override.md` loads the
 owner's machine-specific production and DEVONthink protections for local Codex

@@ -1,13 +1,17 @@
 # Development roadmap
 
-## Phase 9B.2 — publication authorized on 2026-12-29
+## Phase 9B.2 — authorized publication; final release verification in progress
 
-The owner approved the explicit publication steps for **v1.0.0**. Publication and
-final public verification are in progress; only repository **1516847322** may
-become public. Archive **1508005140** must remain private. Zenodo integration
-remains separate, uninitiated work for Phase **9C**.
+The owner authorized **v1.0.0** publication on **2026-12-29**. Verified source is
+pushed; only repository **1516847322** is public. Archive **1508005140** remains
+private. Private vulnerability reporting is enabled and its authenticated/anonymous
+API status and public reporting entry point are verified. SECURITY.md and citation
+publication-date metadata are finalized. The approved production XPI is unchanged.
+The release tag, publication and public download verification follow. See
+[STATUS](../STATUS.md) for the completed outcome after publication.
+Zenodo integration remains separate, uninitiated work for **9C**.
 
-The earlier checkpoint below records the state before this authorization.
+The earlier checkpoint below records the state before authorization.
 
 ## Phase 9B.2 — prepared; owner publication approval pending
 

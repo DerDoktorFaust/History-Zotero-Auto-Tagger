@@ -3,7 +3,7 @@
 User-visible functionality and upgrade considerations. Public publication has not
 occurred; development artifacts are not promised as public downloads.
 
-## 1.0.0 — 2026-12-29 (publication authorized)
+## 1.0.0 — 2026-12-29
 
 The planned public release assembles functionality present in development version
 **0.8.19**, classification revision **8b1.4**, with vocabulary **0.2.2**:
@@ -42,16 +42,17 @@ Automatic update distribution remains unconfigured. See
 [upgrade instructions](docs/user-guide/getting-started.md#upgrade-and-preserve-your-work)
 and [limitations](docs/user-guide/limitations.md).
 
-Package, lockfile, manifest and citation metadata are prepared as **1.0.0**.
+Package, lockfile, manifest and citation metadata agree on **1.0.0**.
 The established repository is
 [History-Zotero-Auto-Tagger](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger);
-see the [prepared release notes](docs/releases/1.0.0.md). Installation and upgrades
+see the [release notes](docs/releases/1.0.0.md). Installation and upgrades
 remain manual. This milestone preserves the plugin identity, classification
 revision, vocabulary and compatible classifications/embedding caches.
 
-The owner authorized publication on **2026-12-29**. The citation date is set to
-that publication day. Public release availability and GitHub private vulnerability
-reporting still require verification during publication. No DOI is assigned.
+The owner authorized publication on **2026-12-29**, the citation publication date.
+GitHub private vulnerability reporting is enabled and its API status/reporting
+entry point are verified. Release download integrity is checked after publication.
+No DOI is assigned.
 
 ## 0.8.19 — Development prerelease
 

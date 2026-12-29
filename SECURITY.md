@@ -7,24 +7,23 @@ public issues, discussions or attachments.
 
 The owner-approved route is **GitHub private vulnerability reporting** for
 [History Zotero Auto-Tagger](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger).
-The repository is currently private and reporting is **not yet enabled or verified**.
-GitHub makes this feature available for public repositories. Enabling it and
-verifying the private reporting form are mandatory publication steps before the
-1.0.0 release is published. See
+Private vulnerability reporting is **enabled**, verified on **2026-12-29** through
+GitHub's authenticated and anonymous status API and the public reporting entry
+point. See
 [GitHub's instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).
 
-After enablement has been verified, use **Security → Advisories → Report a
-vulnerability**, or the repository's
+Use **Security → Advisories → Report a vulnerability**, or the repository's
 [private reporting form](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/security/advisories/new).
-If the form is unavailable, withhold sensitive details until this policy confirms
-a working private route. Do not use public issues or pull requests as a fallback.
+Sign in to GitHub when prompted. If the form is unavailable, withhold sensitive
+details until the private route is restored. Do not use public issues or pull
+requests as a fallback.
 No personal email address is designated for security reports.
 
 In a private report, provide affected version(s), a concise impact description,
 synthetic reproduction steps and the smallest adequate evidence. Coordinate
 handling and disclosure with the recipient. No response deadline, bounty or
-supported historical-version window has been established. Version 1.0.0 is prepared
-for publication and remains unpublished.
+supported historical-version window has been established. This policy accompanies
+version **1.0.0**.
 
 ## Sensitive information and diagnostic exports
 

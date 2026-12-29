@@ -1,14 +1,20 @@
 # Current project status
 
-## Phase 9B.2 — owner-authorized publication in progress
+## Phase 9B.2 — publication authorized; final release verification in progress
 
-On **2026-12-29**, the owner explicitly authorized publication of **v1.0.0**,
-including release-source pushes, public visibility for only repository
-**1516847322**, enabled/verified private vulnerability reporting, the Git tag and
-GitHub release with the approved production XPI/checksum. The publication date
-is **2026-12-29**. Final public download and archive-preservation verification
-will be recorded after publication. Archive **1508005140** must remain private.
-No Zenodo integration is authorized by this publication step.
+On **2026-12-29**, the owner explicitly authorized publication of **v1.0.0**.
+The verified source was pushed and its remote commit/tree matched local source.
+Only repository **1516847322** was made public. Archive **1508005140** remains
+private. GitHub private vulnerability reporting is enabled, verified through
+both authenticated/anonymous API status and the public **Report a vulnerability**
+entry point. Anonymous form access correctly requires GitHub sign-in; no test
+vulnerability report was submitted. SECURITY.md records the verified route.
+
+CITATION.cff records publication date **2026-12-29**. Source/documentation changes
+were rechecked; production build retention confirms the approved XPI is unchanged.
+The Git tag, GitHub release, public download and archive-preservation verification
+are the remaining publication operations. Their completed results will be recorded
+after publication. Zenodo integration remains uninitiated.
 
 The following pre-publication checkpoint records the state before authorization.
 

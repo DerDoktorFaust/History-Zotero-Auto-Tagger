@@ -2,9 +2,9 @@
 
 [Developer guide](index.md) · [Development and testing](development-testing.md) · [Public-source procedure](../public-source.md)
 
-Version **1.0.0** is prepared for publication in the independent
+Version **1.0.0** uses the independent
 [source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger),
-which remains private pending owner authorization. No automatic publishing workflow
+which is public. No automatic publishing workflow
 runs. Keep packaging verification separate from native acceptance, provenance
 clearance and permission to release.
 
@@ -116,7 +116,10 @@ preserves the identities and source boundary.
 Before any push, visibility change, tag or release publication, provide the owner
 the exact source tree, package filename/size/SHA-256, focused verification results,
 release notes and remaining gates; obtain explicit publication authorization.
-The prepared [release notes](../releases/1.0.0.md) do not claim availability.
+The owner authorized the 1.0.0 publication on **2026-12-29**. GitHub private
+vulnerability reporting is enabled and its API status/public entry point are
+verified; see [SECURITY.md](../../SECURITY.md). The
+[release notes](../releases/1.0.0.md) record the version and distribution policy.
 
 After authorization, set the actual publication date in CITATION.cff and finalize
 publication wording. GitHub private vulnerability reporting must be enabled and

@@ -11,11 +11,12 @@ organization across subjects, places, periods, methods and publication forms.
 You review the proposals and explicitly choose when to change Zotero tags.
 
 **Version 1.0.0 · algorithm 8b1.4 · vocabulary 0.2.2.**
-The owner authorized publication on **2026-12-29**; publication is in progress. The established
-[source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
-is currently private. After publication, obtain the production XPI from
-[GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases).
-Version 1.0.0 is not yet available as a public release.
+[Source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger) ·
+[GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases) ·
+[Version 1.0.0 notes](docs/releases/1.0.0.md)
+
+Release date: **2026-12-29**. Installation and upgrades use a manually downloaded
+production XPI.
 
 [Get started](docs/user-guide/getting-started.md) ·
 [All documentation](docs/index.md) ·
@@ -168,7 +169,9 @@ term definitions and authority links.
 For academic use, record the project title, exact software
 version and vocabulary version, and describe your model/configuration and human
 review procedure without exposing credentials or private texts. Use the
-[citation metadata](CITATION.cff) for version 1.0.0. The release date is **2026-12-29**. No DOI has been assigned. See the [prepared release notes](docs/releases/1.0.0.md).
+[citation metadata](CITATION.cff) for version 1.0.0. The release date is
+**2026-12-29**. No DOI has been assigned. See the
+[release notes](docs/releases/1.0.0.md).
 
 Installation and upgrades remain manual for version 1.0. Compatible existing
 classifications and embeddings are preserved; this milestone changes no
