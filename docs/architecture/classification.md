@@ -2,7 +2,7 @@
 
 [All documentation](../index.md)
 
-Classification in 0.8.19 constructs an evidence-checked proposal over approved
+Classification in 1.0.0 constructs an evidence-checked proposal over approved
 vocabulary IDs. Retrieval, model judgment, local validation, deterministic rules
 and hierarchy closure are separate operations. This page follows
 [classifyPublication](../../src/classification/pipeline.ts) and

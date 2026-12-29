@@ -4,7 +4,7 @@
 
 [Getting started](getting-started.md) · [Model connections](connections.md) · [Project home](../../README.md)
 
-This guide describes version **0.8.19**. The central choice is where your configured
+This guide describes version **1.0.0**. The central choice is where your configured
 models run and whom you trust to operate them. A private-network server receives
 research material outside the computer running Zotero, even when no public cloud
 service is involved.

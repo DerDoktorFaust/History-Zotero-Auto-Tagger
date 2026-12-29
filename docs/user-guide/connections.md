@@ -4,7 +4,7 @@
 
 [Getting started](getting-started.md) · [Project home](../../README.md) · [Privacy and security](privacy-security.md)
 
-This guide covers connections in version **0.8.19**. Begin with a single local
+This guide covers connections in version **1.0.0**. Begin with a single local
 classification connection, then add optional meaning-based retrieval if needed.
 
 ## Model, server and address

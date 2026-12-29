@@ -1,5 +1,32 @@
 # Development roadmap
 
+## Phase 9B.2 — prepared; owner publication approval pending
+
+Version **1.0.0** metadata, repository links, manual installation/upgrade policy,
+security-reporting instructions and [prepared release notes](releases/1.0.0.md)
+are ready for the pre-publication checkpoint. The new repository is verified as
+**1516847322**, private; archive **1508005140** remains private with its 26 refs,
+25 releases and 25 assets. Algorithm **8b1.4**, vocabulary **0.2.2**, plugin ID,
+application source, compatible saved work/caches and production protections remain
+unchanged. See the current [STATUS](../STATUS.md) for evidence and limitations.
+
+The exact source map now contains **266 files**, adding only the prepared release
+notes. Source/history/security checks, approved-image/license consistency,
+citation-schema validation, typecheck, lint, formatting and **54 focused tests**
+pass. The reproducible 12-member production XPI is **317,119 bytes**, SHA-256
+`1d11c8a8c6489e290859a1820f3d9fa64b4858d9f6b6fb850e5ff7c742948437`.
+Only version metadata and corrected licensing attribution differ from 9A.2.
+No Zotero launch, production-profile access or live model request occurred.
+
+**Stop for explicit owner authorization before any push, visibility change or
+release publication.** After approval: finalize the actual citation publication
+date/status, reverify affected source, publish only the independent repository,
+enable and verify GitHub private vulnerability reporting, finalize SECURITY.md,
+verify remote source/tag/download integrity and reconfirm archive preservation.
+The private-reporting route is selected but not operationally verified while
+the repository remains private. No automatic update service is introduced.
+
+Next phase: **9C — Zenodo Archiving and DOI Assignment**, after authorized release.
 
 ## Phase 9B.1 complete — 2026-12-29
 
@@ -45,10 +72,10 @@ The Phase 9A roadmap and historical verification records below remain preserved.
 | 9A                 | Complete; ready for Phase 9B                     | Owner vocabulary/licensing approval and incident acceptance recorded; security channel selected, with configuration and release gates assigned to Phase 9B                                                                                                                                                                                                                                                                |
 | 9A.1               | Complete                                         | Final sanitized snapshot, focused security/source checks, navigation, citation/license consistency and migration-plan verification; see results below                                                                                                                                                                                                                                                                     |
 | 9A.2               | Complete; owner closeout recorded                | Clean-source build, 784 tests (782 pass/two skips), exact/reproducible candidate XPI and guarded 0.8.18 to 0.8.19 native upgrade; evidence and limits preserved                                                                                                                                                                                                                                                           |
-| 9B                 | 9B.1 complete; 9B.2 pending                       | Configure/verify GitHub private vulnerability reporting and update SECURITY.md; finalize release metadata, source/package verification and authorized transition                                                                                                                                                                                                                                                          |
-| Final verification | Phase 9B before public 1.0                       | Final metadata, exact public snapshot, package notices, clean build and checksums                                                                                                                                                                                                                                                                                                                                         |
+| 9B                 | 9B.2 prepared; publication approval pending                       | Final 1.0.0 metadata/source/XPI verified; owner approval, actual release date, public visibility and enabled/verified private reporting precede publication                                                                                                                                                                                                                                                          |
+| Final verification | Prepared; publication-dependent rechecks remain                       | Final metadata, exact public snapshot, package notices, clean build and checksums                                                                                                                                                                                                                                                                                                                                         |
 | 9                  | Private cutover complete; publication separate    | Independent public repository/history, sole development workspace and version 1.0 release                                                                                                                                                                                                                                                                                                                                 |
-| Zenodo / DOI       | After authorized publication                     | Verified archive/DOI metadata and deliberate citation update                                                                                                                                                                                                                                                                                                                                                              |
+| 9C — Zenodo / DOI  | After authorized publication                     | Verified archive/DOI metadata and deliberate citation update                                                                                                                                                                                                                                                                                                                                                              |
 
 ## Phase 9A owner closeout — 2026-12-29
 

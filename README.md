@@ -10,8 +10,12 @@ Definitions, relationships and attributable evidence support consistent
 organization across subjects, places, periods, methods and publication forms.
 You review the proposals and explicitly choose when to change Zotero tags.
 
-**Development version 0.8.19 · vocabulary 0.2.2 · public 1.0 upcoming.**
-Public distribution is pending; there is no established public download URL yet.
+**Version 1.0.0 prepared for publication · algorithm 8b1.4 · vocabulary 0.2.2.**
+Publication is awaiting owner authorization. The established
+[source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
+is currently private. After publication, obtain the production XPI from
+[GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases).
+Version 1.0.0 is not yet available as a public release.
 
 [Get started](docs/user-guide/getting-started.md) ·
 [All documentation](docs/index.md) ·
@@ -45,7 +49,9 @@ _A completed synthetic job is ready for review and explicit tag application; pro
    **11.0–11.x**. Run an OpenAI-compatible chat-completions server with an available
    classification model. Locally available readable PDF/EPUB attachments improve
    evidence; metadata-only classification is possible.
-2. **Install a trusted XPI.** Open **Tools → Plugins** in Zotero and drag the
+2. **Install the production XPI manually.** After publication, download
+   `history-zotero-auto-tagger-1.0.0.xpi` from GitHub Releases and compare its
+   SHA-256 checksum with the release notes. Open **Tools → Plugins** in Zotero and drag the
    installation file into that window. Follow the host prompts. Developers can
    [build from source](docs/developer-guide/development-testing.md).
 3. **Configure classification.** In **Settings → History Zotero Auto-Tagger →
@@ -155,15 +161,21 @@ completed work and remaining publication requirements.
 Original software is **MIT**; original vocabulary and public documentation are
 **CC BY 4.0**. Read [component licensing](LICENSING.md),
 [third-party notices](THIRD-PARTY-NOTICES.md) and
-[vocabulary provenance](docs/provenance.md) for scope, attribution and unresolved
-owner review. The [vocabulary reference](docs/scholarly-vocabulary.md) preserves
+[vocabulary provenance](docs/provenance.md) for scope, attribution and the recorded
+owner approval. The [vocabulary reference](docs/scholarly-vocabulary.md) preserves
 term definitions and authority links.
 
-For academic use during development, record the project title, exact software
+For academic use, record the project title, exact software
 version and vocabulary version, and describe your model/configuration and human
 review procedure without exposing credentials or private texts. Use the
-[citation metadata](CITATION.cff) for the current development version. No DOI or
-archived public release has been established.
+[citation metadata](CITATION.cff) for version 1.0.0. Its publication date will be
+added on the actual publication day. No DOI or archived public release has been
+established. See the [prepared release notes](docs/releases/1.0.0.md).
+
+Installation and upgrades remain manual for version 1.0. Compatible existing
+classifications and embeddings are preserved; this milestone changes no
+classification algorithm or vocabulary. Read the
+[upgrade instructions](docs/user-guide/getting-started.md#upgrade-and-preserve-your-work).
 
 ## Author
 

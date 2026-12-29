@@ -4,7 +4,7 @@
 
 Embeddings are numeric representations used to retrieve vocabulary candidates
 from passage meaning. They do not assign tags, replace the classification LLM or
-prove scholarly relevance. This page describes 0.8.19. For setup, preparation,
+prove scholarly relevance. This page describes 1.0.0. For setup, preparation,
 capacity controls and the one-model-at-a-time workflow, see
 [Embeddings](../user-guide/embeddings.md) and [Settings](../user-guide/settings.md).
 [Retrieval](vocabulary-retrieval.md) explains how vector scores become candidates.

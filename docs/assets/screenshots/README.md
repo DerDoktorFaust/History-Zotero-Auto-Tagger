@@ -4,9 +4,9 @@
 [Visual review and deferrals](../../planning/8c5b-visual-review.md)
 
 Eight approved images show the **actual installed plugin 0.8.18**, **Zotero 11.0**,
-**macOS 27.3.1**, in the authorized AutoTaggerTest environment. Version 0.8.19 is
-the documentation/distribution candidate; these captures do not claim a native
-0.8.19 compatibility test. Appearance follows the existing dark theme. Native
+**macOS 27.3.1**, in the authorized AutoTaggerTest environment. Version 0.8.19 was
+the documentation/distribution candidate at capture. The current prepared version
+is 1.0.0; these captures do not claim native 0.8.19 or 1.0.0 compatibility testing. Appearance follows the existing dark theme. Native
 content was captured at two output pixels per CSS pixel (host scale 1); no
 interface elements were painted, replaced or generated. Images omit OS chrome,
 other windows and the desktop. No redaction was needed.

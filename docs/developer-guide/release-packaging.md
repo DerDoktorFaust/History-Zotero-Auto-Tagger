@@ -2,8 +2,9 @@
 
 [Developer guide](index.md) · [Development and testing](development-testing.md) · [Public-source procedure](../public-source.md)
 
-This describes a future release workflow, not authorization to publish. Public
-1.0 is upcoming; the working version is **0.8.19**. No automatic publishing workflow
+Version **1.0.0** is prepared for publication in the independent
+[source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger),
+which remains private pending owner authorization. No automatic publishing workflow
 runs. Keep packaging verification separate from native acceptance, provenance
 clearance and permission to release.
 
@@ -11,17 +12,18 @@ clearance and permission to release.
 
 Keep `package.json`, the root package metadata in `package-lock.json` and
 `plugin/manifest.json` versions consistent. The build checks package/manifest
-agreement; reviewers must also verify the lockfile. Do not preemptively relabel
-this working tree 1.0. Preserve the plugin ID
+agreement; reviewers must also verify the lockfile and CITATION.cff. Preserve the plugin ID
 `history-auto-tagger@history-zotero-auto-tagger` for compatible upgrades.
 The manifest declares Zotero 11.0–11.x; exact native compatibility evidence is a
 separate requirement. Review name, description, target runtime and compatibility
 alongside the release candidate.
 
-Automatic updating is deliberately disabled by a loopback HTTPS update endpoint.
-A real update service, repository/download URLs and distribution policy must be
-approved before configuration changes. Do not invent destinations or assume a
-public release exists. Package metadata is private for npm; an XPI release does
+Version 1.0 retains **manual XPI installation and manual upgrades**. Automatic
+updating remains deliberately disabled by the existing loopback HTTPS update
+endpoint; it is not a distribution service. A real automatic update service
+requires separate owner approval and verification. Downloads belong in the
+established repository's Releases page after publication. Package metadata is
+private for npm; an XPI release does
 not imply npm publication.
 
 ## Candidate build and explicit inclusion
@@ -32,10 +34,10 @@ For an authorized packaging task, install locked tools and run checks first:
 npm ci
 npm run check
 npm run build
-npm run release:verify -- dist/history-zotero-auto-tagger-0.8.19.xpi 0.8.19
+npm run release:verify -- dist/history-zotero-auto-tagger-1.0.0.xpi 1.0.0
 ```
 
-The verification example matches the current development version; substitute the
+The verification example matches the prepared release version; substitute the
 actual agreed candidate version in both arguments. Production build inputs are
 restricted to project `src` TypeScript files. The build assembles an explicit
 member map, rather than recursively archiving the workspace:
@@ -104,13 +106,23 @@ and [citation file](../../CITATION.cff). Verify release-specific citation metada
 the actual release; add a DOI only after one has been assigned. Do not imply a
 Zenodo archive or institutional endorsement already exists.
 
-## One-time private-to-public transition
+## Version 1.0 publication checkpoint
 
-The current private repository is still the sole active development project.
-The [Phase 9 transition plan](../public-source.md#phase-9-plan--separate-authorization-required)
-requires separate authorization: preserve the private history/releases and local
-safety/configuration, review a fresh exact snapshot, create independent public
-history and deliberately cut over to one active public project. Never push
-private historical refs or maintain a repeated mirror/export development loop.
-That transition and eventual 1.0 upgrade/citation checks are not routine packaging.
-Neither workflow is performed by this documentation phase.
+Phase 9B.1 completed the independent sanitized workspace/history cutover. The
+original archive remains private and unchanged; only the independent repository
+is eligible for public visibility. The [transition record](../public-source.md)
+preserves the identities and source boundary.
+
+Before any push, visibility change, tag or release publication, provide the owner
+the exact source tree, package filename/size/SHA-256, focused verification results,
+release notes and remaining gates; obtain explicit publication authorization.
+The prepared [release notes](../releases/1.0.0.md) do not claim availability.
+
+After authorization, set the actual publication date in CITATION.cff and finalize
+publication wording. GitHub private vulnerability reporting must be enabled and
+verified once public visibility permits; update SECURITY.md only after that
+verification. Reverify affected source/package inputs before committing/pushing,
+tagging v1.0.0 and publishing the release with the verified production XPI and
+checksum. Verify the remote tree and downloaded bytes, and reconfirm that the
+archive remains private with unchanged refs/releases. Never import historical
+refs/releases. Phase 9C Zenodo archiving and DOI assignment remain separate work.

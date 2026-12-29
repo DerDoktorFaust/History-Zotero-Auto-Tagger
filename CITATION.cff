@@ -1,11 +1,14 @@
 cff-version: 1.2.0
 message: >-
   If you use this software, please cite it using this metadata and record the
-  exact software and vocabulary versions used. This is development software;
-  no DOI or archived public release has been established.
+  exact software and vocabulary versions used. Version 1.0.0 is prepared for
+  publication but remains unpublished; no DOI or archived public release exists.
 type: software
 title: History Zotero Auto-Tagger
-version: 0.8.19
+version: 1.0.0
+repository-code: https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger
+url: https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger
+# Set date-released to the actual publication date after owner authorization.
 authors:
   - given-names: Christopher Thomas
     family-names: Goodwin

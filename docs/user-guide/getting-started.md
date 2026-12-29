@@ -4,8 +4,11 @@
 
 [Project home](../../README.md) · [Model connections](connections.md) · [Privacy and security](privacy-security.md)
 
-This guide describes development version **0.8.19**, with built-in vocabulary
-**0.2.2**. Public release and download arrangements are pending.
+This guide describes version **1.0.0**, with classification revision **8b1.4** and
+built-in vocabulary **0.2.2**. Version 1.0.0 is prepared for publication and is not
+yet publicly available. The
+[source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
+remains private until owner-authorized publication.
 
 ## What the plugin does
 
@@ -36,8 +39,10 @@ of text. You can begin without one; text matching remains available.
 You need:
 
 - Zotero desktop in the declared **11.0–11.x** range.
-- A trusted copy of the plugin's `.xpi` installation file, supplied for the version
-  you intend to install. There is no established public download URL yet.
+- A trusted production `.xpi` installation file. After publication, download
+  `history-zotero-auto-tagger-1.0.0.xpi` from the repository's
+  [Releases page](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases)
+  and compare its SHA-256 checksum with the release notes before installation.
 - A running model server with an OpenAI-compatible chat-completions interface,
   an available classification model and its exact model identifier. A model shown
   in a chat application is not necessarily available through its server interface.
@@ -161,6 +166,13 @@ Check important assignments against the work itself. Controlled terms make
 organization more consistent; they do not make classification infallible.
 
 ## Upgrade and preserve your work
+
+Upgrades for version 1.0 are manual. After publication, download the production
+XPI from the repository’s Releases page, verify its checksum and install it
+through **Tools → Plugins** using the same plugin identity. No automatic update
+service is configured. Version 1.0.0 retains algorithm **8b1.4** and vocabulary
+**0.2.2**; the version number alone does not invalidate saved classifications or
+compatible embeddings. Historical job version labels are preserved.
 
 1. Record your installed version and review the new version's compatibility and
    upgrade notes. Make a backup appropriate to your Zotero library **and profile**

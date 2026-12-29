@@ -4,7 +4,7 @@
 
 [Classifying publications](classifying.md) · [Model connections](connections.md) · [Batches and history](batches-history.md) · [Privacy](privacy-security.md)
 
-This guide describes development version **0.8.19**. Semantic retrieval is optional;
+This guide describes version **1.0.0**. Semantic retrieval is optional;
 you can classify using text matching without configuring an embedding model.
 
 ## Meaning and text matching

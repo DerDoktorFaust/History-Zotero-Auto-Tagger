@@ -1,5 +1,65 @@
 # Current project status
 
+## Phase 9B.2 — 1.0.0 prepared; publication authorization required
+
+Prepared **2026-12-29** in the sole active independent workspace. The repository
+[DerDoktorFaust/History-Zotero-Auto-Tagger](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
+is verified as ID **1516847322**, still **private**. The original archive is
+ID **1508005140**, still **private**, with its **26 refs**, **25 releases** and
+**25 assets** preserved. No archive workspace changes or historical release
+transfers are part of this phase.
+
+- Package, lockfile, manifest and citation versions agree on **1.0.0**. Source,
+  issue/contribution and release instructions use the established repository.
+  README, changelog and guides accurately describe a prepared, unpublished release.
+  CITATION.cff validates against CFF 1.2.0; the actual `date-released` is deliberately
+  deferred until publication. Creator/ORCID and component licenses are retained.
+- Plugin ID remains `history-auto-tagger@history-zotero-auto-tagger`, algorithm
+  **8b1.4** and vocabulary **0.2.2**. Application source, vocabulary, preferences,
+  persistence and guarded launcher are unchanged. Cosmetic software versioning
+  does not invalidate classifications or compatible embeddings. Version 1.0
+  uses manual XPI installation/upgrades and retains the disabled loopback update URL.
+- The explicit source map includes **266 files**: the previous 265 and prepared
+  [1.0.0 release notes](docs/releases/1.0.0.md). Exact inventory/content gates and
+  complete independent Git-history checks exclude private historical commits,
+  owner configuration, local policy overrides, research and diagnostic material.
+  All eight approved screenshots remain byte-identical. The **124-package** locked
+  license inventory agrees with dependency metadata; rights approval is preserved.
+- Typecheck, lint and formatting pass. **54 focused existing tests pass**, covering
+  packaging/reproducibility, immutable retention, source/security gates, synthetic
+  launcher safeguards, version-independent freshness and offline cache reuse.
+  The nested macOS sandbox test initially skipped under the outer execution
+  sandbox, then passed separately using synthetic temporary files. No full
+  classification evaluation, live inference/embedding request or Zotero launch
+  was performed. Production Zotero profiles/data were not accessed.
+- Production package: **history-zotero-auto-tagger-1.0.0.xpi**, **317,119 bytes**,
+  **12 exact members**, SHA-256
+  `1d11c8a8c6489e290859a1820f3d9fa64b4858d9f6b6fb850e5ff7c742948437`.
+  It passes the production content gate and reproducibility checks. Relative to
+  the verified 9A.2 candidate, only manifest version, the embedded bootstrap
+  version label and corrected LICENSING attribution text change. Nine members,
+  including vocabulary, preferences, UI assets and other notices, are identical.
+  The immutable 0.8.19 artifact remains unchanged. No new native 1.0.0 upgrade
+  test is claimed; retained 9A.2 compatibility evidence and limits follow below.
+
+**Publication checkpoint:** no release commit has been pushed, visibility changed,
+tag created or GitHub release published. Private verification evidence and the
+prepared GitHub release body are excluded from the public source map.
+
+**Remaining publication steps after explicit owner authorization:** set the actual
+publication date and finalize status wording; reverify affected source; push and
+verify the approved source tree; make only the new repository public; enable and
+verify GitHub private vulnerability reporting and update SECURITY.md; create
+**v1.0.0** and publish **History Zotero Auto-Tagger 1.0.0** with the verified XPI,
+size and checksum; verify public downloads and archive preservation. GitHub's
+private-reporting API currently returns 404 for this private repository, so the
+route is not claimed operational. No other technical blocker was found in the
+focused checks. Stop here for owner publication approval.
+
+Next: **9C — Zenodo Archiving and DOI Assignment**, after authorized publication.
+The earlier phase records below are historical and retain their original dates,
+versions and acceptance limits.
+
 ## Phase 9B.1 — independent private development workspace established
 
 Completed local migration checks on **2026-12-29** for development **0.8.19**.

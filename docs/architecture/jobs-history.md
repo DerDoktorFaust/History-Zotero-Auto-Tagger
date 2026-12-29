@@ -2,7 +2,7 @@
 
 [All documentation](../index.md)
 
-This page describes the 0.8.19 worker, recovery and retained-result architecture.
+This page describes the 1.0.0 worker, recovery and retained-result architecture.
 For controls and workflow, see [Batches and history](../user-guide/batches-history.md),
 [Classifying](../user-guide/classifying.md) and
 [Troubleshooting](../user-guide/troubleshooting.md). Storage formats are in

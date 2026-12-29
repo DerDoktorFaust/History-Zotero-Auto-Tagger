@@ -4,7 +4,7 @@
 
 [Classifying publications](classifying.md) · [Embeddings](embeddings.md) · [Review and tags](review-tags.md) · [Privacy](privacy-security.md)
 
-This guide describes development version **0.8.19**. A batch is a saved job for a
+This guide describes version **1.0.0**. A batch is a saved job for a
 selection of publications, including a selection of just one. Results are proposals;
 finishing a batch does not apply tags.
 

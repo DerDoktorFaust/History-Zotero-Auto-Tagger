@@ -2,7 +2,7 @@
 
 [All documentation](../index.md)
 
-These ten topic pages describe the 0.8.19 implementation, classification revision
+These ten topic pages describe the 1.0.0 implementation, classification revision
 8b1.4 and built-in vocabulary 0.2.2. They link to authoritative source symbols and
 focused automated tests, distinguish implementation contracts from unverified
 native guarantees, and explain failures alongside the normal path. For tasks and

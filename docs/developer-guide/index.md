@@ -19,6 +19,6 @@ fixtures, documentation and vocabulary contributions. No personal research libra
 owner configuration or private historical test harness is needed for ordinary
 development. The source map includes portable automated tests and synthetic fixtures.
 
-Public release is pending. The [one-time repository transition](../public-source.md)
-has separate authorization and is distinct from routine future release packaging.
+Public release 1.0.0 awaits owner authorization. The independent workspace cutover
+is complete; the [one-time repository transition](../public-source.md) records it.
 See [status](../../STATUS.md) and [roadmap](../roadmap.md) before publication work.

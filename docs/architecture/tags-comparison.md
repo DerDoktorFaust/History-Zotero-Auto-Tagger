@@ -2,7 +2,7 @@
 
 [All documentation](../index.md)
 
-This page describes the 0.8.19 boundary between saved interpretation and authorized
+This page describes the 1.0.0 boundary between saved interpretation and authorized
 library modification. Task guides are [Review and safe tag management](../user-guide/review-tags.md)
 and [Comparing models](../user-guide/comparing-models.md). Read
 [jobs/history](jobs-history.md) for source/configuration freshness and

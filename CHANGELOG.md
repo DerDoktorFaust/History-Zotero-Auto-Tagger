@@ -3,21 +3,7 @@
 User-visible functionality and upgrade considerations. Public publication has not
 occurred; development artifacts are not promised as public downloads.
 
-## 0.8.19 — Development prerelease
-
-- Security remediation since 0.8.14, including credential lifecycle, minimized
-  support diagnostics and explicit production package verification.
-- Component licensing and notices included in the XPI; deterministic source
-  snapshots and portable guarded test configuration.
-- Reorganized user, architecture and developer documentation, eight reviewed
-  screenshots, and owner-verified Christopher Thomas Goodwin citation metadata.
-- Classification revision remains **8b1.4** and vocabulary remains **0.2.2**.
-
-This prerelease is for the existing private repository. Public 1.0, repository
-transition and Zenodo publication remain future work. The recorded 8C.5B native
-safety closure, owner provenance review and other public-release gates remain open.
-
-## 1.0 — Upcoming, unpublished
+## 1.0.0 — Prepared, unpublished
 
 The planned public release assembles functionality present in development version
 **0.8.19**, classification revision **8b1.4**, with vocabulary **0.2.2**:
@@ -56,6 +42,30 @@ Automatic update distribution remains unconfigured. See
 [upgrade instructions](docs/user-guide/getting-started.md#upgrade-and-preserve-your-work)
 and [limitations](docs/user-guide/limitations.md).
 
-Version 1.0 numbering, release-specific citation metadata, final rights/compatibility checks,
-distribution URLs and publication still require their planned release steps.
-No release date, historical public download or DOI is asserted.
+Package, lockfile, manifest and citation metadata are prepared as **1.0.0**.
+The established repository is
+[History-Zotero-Auto-Tagger](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger);
+see the [prepared release notes](docs/releases/1.0.0.md). Installation and upgrades
+remain manual. This milestone preserves the plugin identity, classification
+revision, vocabulary and compatible classifications/embedding caches.
+
+Publication awaits explicit owner authorization, actual publication-date metadata
+and enabled/verified GitHub private vulnerability reporting. No public release,
+release date or DOI is asserted.
+
+## 0.8.19 — Development prerelease
+
+- Security remediation since 0.8.14, including credential lifecycle, minimized
+  support diagnostics and explicit production package verification.
+- Component licensing and notices included in the XPI; deterministic source
+  snapshots and portable guarded test configuration.
+- Reorganized user, architecture and developer documentation, eight reviewed
+  screenshots, and owner-verified Christopher Thomas Goodwin citation metadata.
+- Classification revision remains **8b1.4** and vocabulary remains **0.2.2**.
+
+This prerelease is for the existing private repository. Public 1.0, repository
+transition and Zenodo publication remain future work. The recorded 8C.5B native
+safety closure, owner provenance review and other public-release gates remain open.
+
+The preceding development entry preserves its historical prerelease state.
+Phase 9A owner closeout supersedes its pending provenance/incident gates.

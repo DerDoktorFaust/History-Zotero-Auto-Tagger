@@ -2,7 +2,7 @@
 
 [All documentation](../index.md)
 
-This page describes the 0.8.19 application adapters and local persistence. Start
+This page describes the 1.0.0 application adapters and local persistence. Start
 with [Getting started](../user-guide/getting-started.md),
 [Batches and history](../user-guide/batches-history.md) or
 [Privacy and security](../user-guide/privacy-security.md) for operational guidance.

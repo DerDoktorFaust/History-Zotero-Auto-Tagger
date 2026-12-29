@@ -4,7 +4,7 @@
 
 [Getting started](getting-started.md) · [Embeddings](embeddings.md) · [Batches and history](batches-history.md) · [Review and tags](review-tags.md)
 
-This guide describes development version **0.8.19** and built-in vocabulary
+This guide describes version **1.0.0** and built-in vocabulary
 **0.2.2**. Classification saves proposals for review; it does not apply Zotero tags.
 
 ## Classify one or several publications

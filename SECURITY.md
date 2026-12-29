@@ -3,24 +3,28 @@
 Do not disclose exploitable details, credentials or private research material in
 public issues, discussions or attachments.
 
-## Reporting route and publication requirement
+## Private vulnerability reporting
 
-A verified private security-reporting channel has **not yet been established**.
-No security contact email or platform private-reporting feature is claimed here.
-Before public publication, the owner must designate and verify a private route,
-check who can access it and update this policy with concrete instructions.
-This is an outstanding publication requirement.
+The owner-approved route is **GitHub private vulnerability reporting** for
+[History Zotero Auto-Tagger](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger).
+The repository is currently private and reporting is **not yet enabled or verified**.
+GitHub makes this feature available for public repositories. Enabling it and
+verifying the private reporting form are mandatory publication steps before the
+1.0.0 release is published. See
+[GitHub's instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).
 
-Until that route is confirmed, withhold sensitive technical details. If you
-already have an established private contact with the owner, ask how to deliver a
-report securely before sending evidence. Otherwise wait for a verified route;
-do not use public reporting as a fallback for secrets or exploit details.
+After enablement has been verified, use **Security → Advisories → Report a
+vulnerability**, or the repository's
+[private reporting form](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/security/advisories/new).
+If the form is unavailable, withhold sensitive details until this policy confirms
+a working private route. Do not use public issues or pull requests as a fallback.
+No personal email address is designated for security reports.
 
-Once a route is agreed, provide affected version(s), a concise impact description,
+In a private report, provide affected version(s), a concise impact description,
 synthetic reproduction steps and the smallest adequate evidence. Coordinate
 handling and disclosure with the recipient. No response deadline, bounty or
-supported historical-version window has been established. Version 0.8.19 is the
-current development version; public 1.0 is upcoming.
+supported historical-version window has been established. Version 1.0.0 is prepared
+for publication and remains unpublished.
 
 ## Sensitive information and diagnostic exports
 

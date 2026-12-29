@@ -2,7 +2,7 @@
 
 [All documentation](../index.md)
 
-This page describes the current 0.8.19 connection and privacy boundaries, including
+This page describes the current 1.0.0 connection and privacy boundaries, including
 durable credential invalidation and the aggregate support-report projection.
 Use [Model connections](../user-guide/connections.md),
 [Privacy and security](../user-guide/privacy-security.md) and

@@ -76,9 +76,10 @@ owner rights/citation decisions or the open 8C.5B native safety gate.
    formats and compatibility/migration logic. Set package/lockfile/manifest version
    1.0 consistently; verify an upgrade preserves saved history, queues, vocabulary
    choices and settings in the authorized disposable profile.
-5. Review manifest update_url (currently deliberately disabled at a loopback HTTPS
-   endpoint), download/repository links, release tags and citation metadata. Set
-   new URLs only after the destination exists and an update policy is approved.
+5. Version 1.0 retains manual XPI installation/upgrades. Preserve the deliberately
+   disabled loopback HTTPS update_url; no automatic endpoint is approved. Use the
+   established repository for source/releases and the actual publication date for
+   release citation metadata.
 6. Make the public project the sole active development project at the authorized
    cutover. Restore verified local-only research/configuration and safety policy
    beside it before native operations or future Codex sessions. Retain the same
@@ -96,7 +97,8 @@ Phase 8C.1.2. Local native tooling stays usable in the present private workspace
 Open the independently prepared development workspace recorded in the private
 migration report. It is the sole active project. Commit and push normal
 source changes there; use the existing check/build and manual release procedures.
-Public visibility and version 1.0 require the separate Phase 9B.2 authorization.
+Version 1.0.0 preparation is authorized in Phase 9B.2. Public visibility, release
+pushes and publication require explicit owner approval of the final checkpoint.
 
 The public `AGENTS.md` remains generic. An ignored `AGENTS.override.md` loads the
 owner's machine-specific production and DEVONthink protections for local Codex

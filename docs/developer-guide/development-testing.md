@@ -18,9 +18,11 @@ npm run build
 ESLint, Prettier checks and the automated test command. `build` creates a production
 XPI under `dist/` and unpacked files under `build/production/`; it does not install
 or publish them. Read the immutable-artifact rules below before rebuilding a
-version whose XPI already exists. Public download/repository arrangements are
-pending; no repository URL is required to follow these instructions in a supplied
-source tree.
+version whose XPI already exists. The established
+[source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
+remains private pending publication. After publication, clone that repository or
+download a tagged source archive. Production downloads will be in
+[GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases).
 
 ## Repository structure
 

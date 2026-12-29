@@ -2,7 +2,7 @@
 
 [All documentation](../index.md)
 
-This guide describes 0.8.19 retained results, diagnostic projections and local
+This guide describes 1.0.0 retained results, diagnostic projections and local
 statistical aggregation. Use [Reports and statistics](../user-guide/reports-statistics.md)
 for export choices, [Privacy and security](../user-guide/privacy-security.md) for
 sharing decisions and [Comparing models](../user-guide/comparing-models.md) for

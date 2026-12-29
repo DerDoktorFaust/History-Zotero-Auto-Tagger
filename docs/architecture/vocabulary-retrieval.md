@@ -4,7 +4,7 @@
 
 The controlled vocabulary defines what the plugin can assign. Retrieval finds
 plausible approved terms; admission decides which questions receive adjudication.
-Neither stage establishes scholarly relevance. This page describes 0.8.19; see
+Neither stage establishes scholarly relevance. This page describes 1.0.0; see
 [Vocabulary](../user-guide/vocabulary.md) for browsing/importing and
 [Classifying](../user-guide/classifying.md) for the researcher workflow.
 

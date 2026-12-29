@@ -3,7 +3,7 @@
 [All documentation](../index.md)
 
 This page explains how bibliographic publications become attributable evidence in
-0.8.19. Use [Classifying publications](../user-guide/classifying.md) for commands
+1.0.0. Use [Classifying publications](../user-guide/classifying.md) for commands
 and [Troubleshooting](../user-guide/troubleshooting.md) for recovery. The
 [overview](overview.md) locates this stage in the complete pipeline.
 

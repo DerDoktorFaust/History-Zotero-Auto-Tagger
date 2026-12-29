@@ -2,7 +2,7 @@
 
 [All documentation](../index.md)
 
-This guide describes the 0.8.19 implementation (classification revision 8b1.4,
+This guide describes the 1.0.0 implementation (classification revision 8b1.4,
 built-in vocabulary 0.2.2). History Zotero Auto-Tagger turns local publication
 evidence into **reviewable classification proposals** drawn from a controlled
 vocabulary. A proposal is a saved interpretation; applying Zotero tags is a

@@ -30,7 +30,8 @@ Include the following statement in the eventual Zenodo description:
 
 [CITATION.cff](../../CITATION.cff) uses the verified given name, family name,
 affiliation and ORCID URL under the [CFF 1.2.0 schema](https://raw.githubusercontent.com/citation-file-format/citation-file-format/1.2.0/schema.json).
-Its version is the current development version, not a published 1.0 release.
+Its version is the prepared **1.0.0**, which remains unpublished pending owner
+authorization. This metadata record does not initiate Zenodo integration.
 Component license scope is described in its abstract and [LICENSING.md](../../LICENSING.md);
 the CFF license array would imply alternative licenses, which does not represent
 this project's component-specific licensing.

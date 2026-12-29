@@ -4,7 +4,7 @@
 
 [Classifying publications](classifying.md) · [Batches and history](batches-history.md) · [Privacy and recovery](privacy-security.md)
 
-This guide describes development version **0.8.19**. A **proposal** is a suggested
+This guide describes version **1.0.0**. A **proposal** is a suggested
 classification. **Acceptance** records your review decision. **Application** writes
 accepted labels into Zotero's tags. Neither classification nor acceptance alone
 changes Zotero tags.

@@ -19,8 +19,9 @@ For vocabulary attribution, retain the title **Scholarly History Vocabulary**,
 its version and existing authority/source links; link to CC BY 4.0, retain supplied
 notices and identify modifications. For public documentation, retain the project
 title and supplied notices, link to CC BY 4.0 and indicate changes. No additional
-attribution person is designated here. Verified creator/citation details will be
-completed in Phase 8C.7 before publication. Preserve upstream attribution separately.
+attribution person is designated for the vocabulary separately from the project
+creator. Project creator **Christopher Thomas Goodwin** is identified in the
+source distribution's CITATION.cff and README. Preserve upstream attribution separately.
 
 See [provenance](docs/provenance.md) and [third-party notices](THIRD-PARTY-NOTICES.md).
 License texts and both notices are explicit production XPI members. These grants

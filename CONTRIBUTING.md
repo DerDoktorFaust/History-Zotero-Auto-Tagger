@@ -10,15 +10,21 @@ research library or live model server.
 
 For a non-sensitive bug, describe the trigger, expected/actual behavior, plugin
 and Zotero versions, operating system and a minimal synthetic reproduction.
-Include only the relevant non-secret settings and report type. Public issue and
-repository URLs are not established yet; use the project discussion/review channel
-available to you without assuming a particular hosting service.
+Include only the relevant non-secret settings and report type. Use the
+[issue tracker](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/issues)
+in the [source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger).
+The repository remains private until authorized publication; access is currently
+limited to authorized collaborators.
 
 For a feature, explain the research workflow, desired outcome and current
 limitation. Discuss large or architectural changes before substantial work where
 possible. Do not post security details as a public bug; follow [SECURITY.md](SECURITY.md).
 
 ## Changes and review
+
+Fork the source repository after it becomes public, create a focused branch,
+and submit a pull request against `main`. Authorized collaborators can work from
+their existing private checkout before publication.
 
 Keep changes focused and explain what users will observe. Reference related
 issues if available, describe validation and disclose remaining limits. Follow

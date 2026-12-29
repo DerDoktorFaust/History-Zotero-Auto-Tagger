@@ -17,14 +17,20 @@ asserted beyond the four GND links already in the data.
 | ICPSR | Subject/geographic organization and scope guidance; no dataset import identified. Applicable wording reuse terms remain unverified. [Thesaurus](https://www.icpsr.umich.edu/web/ICPSR/thesaurus/index) |
 | BBIH / Historical Abstracts | Bibliographic indexing models; no database import identified. Subscription/reference content is not granted a project license. [BBIH](https://www.history.ac.uk/resources/online-resources/bibliography-british-irish-history) |
 
-Owner review before public release: confirm authorship/contribution rights for the
+Historical owner-review requirement: confirm authorship/contribution rights for the
 original wording and software, and check any remembered/adapted wording from FAST,
 LC manuals, Getty editorial guidance, ICPSR, BBIH or Historical Abstracts. The
 specific unresolved surface is definition/scope-note/alias wording across the
 vocabulary, not a known offending term. If incorporation is found, record exact
 terms, upstream source/version/license and attribution or permission. Do not
 remove substantial vocabulary content or represent this uncertainty as clearance.
-Verify creator attribution in Phase 8C.7. These remain public-release blockers.
+Creator attribution was verified in Phase 8C.7. On **2026-12-29**, the owner approved
+the existing vocabulary licensing policy and confirmed the reported concerns do
+not prevent public distribution, closing this owner-review requirement for release.
+The record identifies no specific offending term or established third-party rights
+issue requiring separate resolution. This approval is not an independent
+term-by-term originality certification. Preserve the references and review any
+newly identified incorporation under its actual upstream terms.
 
 Historical source-derived evaluations and publication excerpts are excluded from
 the public snapshot. Automated fixtures describe constructed evidence and mock
