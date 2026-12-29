@@ -1,0 +1,791 @@
+<vbox
+  xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+  xmlns:html="http://www.w3.org/1999/xhtml"
+  id="history-inference-pane"
+>
+  <html:style>
+    #history-inference-pane { color: inherit; color-scheme: inherit; min-width:
+    0; } #history-inference-pane [hidden] { display: none !important; }
+    #history-inference-pane .history-settings-section { padding: 12px 6px; gap:
+    12px; min-width: 0; min-height: 0; max-height: 65vh; overflow-y: auto;
+    overflow-x: hidden; } #history-inference-pane groupbox { margin: 0 0 12px;
+    padding: 12px; border: 1px solid color-mix(in srgb, currentColor 22%,
+    transparent); border-radius: 6px; } #history-inference-pane h2 { margin: 0 0
+    8px; font-size: 1.2em; } #history-inference-pane h3 { margin: 0 0 8px;
+    font-size: 1.05em; } #history-inference-pane description { white-space:
+    normal; line-height: 1.45; margin: 5px 0; } #history-inference-pane
+    .history-setting { display: grid; grid-template-columns: minmax(160px, 38%)
+    minmax(0, 1fr); gap: 8px 12px; align-items: center; margin: 7px 0; }
+    #history-inference-pane input, #history-inference-pane select { font:
+    inherit; color-scheme: inherit; min-width: 0; max-width: 100%; }
+    #history-inference-pane input[type="text"], #history-inference-pane
+    input[type="password"] { width: 100%; box-sizing: border-box; }
+    #history-inference-pane input[type="number"] { width: 9ch; }
+    #history-inference-pane .history-validation { grid-column: 1 / -1;
+    font-size: 0.9em; color: inherit; } #history-inference-pane
+    [aria-invalid="true"] { outline: 1px solid currentColor; }
+    #history-inference-pane input[type="checkbox"] { margin-inline-end: 6px; }
+    #history-inference-pane .history-actions, #history-inference-pane hbox {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 5px
+    0; } #history-inference-pane details { display: block; margin: 8px 0;
+    padding: 6px 0; } #history-inference-pane summary { cursor: pointer;
+    font-weight: 600; margin-bottom: 8px; } #history-inference-pane
+    .history-overview { display: grid; grid-template-columns: minmax(150px, 35%)
+    minmax(0, 1fr); gap: 8px 16px; } #history-inference-pane dt { font-weight:
+    600; } #history-inference-pane dd { margin: 0; overflow-wrap: anywhere; }
+    #history-inference-pane .history-footer { padding: 8px 6px; border-top: 1px
+    solid color-mix(in srgb, currentColor 22%, transparent); } @media
+    (max-width: 560px) { #history-inference-pane .history-setting,
+    #history-inference-pane .history-overview { grid-template-columns:
+    minmax(0,1fr); } }
+  </html:style>
+  <html:h2>AutoTagger settings</html:h2>
+  <description
+    >Opening these settings or changing sections does not contact a model
+    server.</description
+  >
+  <tabbox id="history-settings-tabs" selectedIndex="0" flex="1">
+    <tabs>
+      <tab id="history-tab-overview" label="Overview" />
+      <tab id="history-tab-connections" label="Connections" />
+      <tab id="history-tab-classification" label="Classification" />
+      <tab id="history-tab-semantic" label="Semantic Retrieval" />
+      <tab id="history-tab-advanced" label="Advanced" />
+    </tabs>
+    <tabpanels flex="1">
+      <vbox id="history-panel-overview" class="history-settings-section">
+        <groupbox>
+          <label>
+            <html:h3>Configured settings</html:h3>
+          </label>
+          <description
+            >Saved configuration is shown here. A configured model or a stored
+            cache does not mean its server was tested.</description
+          >
+          <html:dl class="history-overview">
+            <html:dt>Active connection</html:dt>
+            <html:dd id="history-overview-connection"
+              >Loading local information…</html:dd
+            >
+            <html:dt>Classification model</html:dt>
+            <html:dd id="history-overview-model"
+              >Loading local information…</html:dd
+            >
+            <html:dt>Analysis depth</html:dt>
+            <html:dd id="history-overview-analysis"
+              >Loading local information…</html:dd
+            >
+            <html:dt>Semantic retrieval</html:dt>
+            <html:dd id="history-overview-semantic"
+              >Loading local information…</html:dd
+            >
+            <html:dt>Embedding model</html:dt>
+            <html:dd id="history-overview-embedding-model"
+              >Loading local information…</html:dd
+            >
+            <html:dt>Vocabulary</html:dt>
+            <html:dd id="history-overview-vocabulary"
+              >Loading local information…</html:dd
+            >
+          </html:dl>
+          <description id="history-active" hidden="true" />
+        </groupbox>
+        <groupbox>
+          <label>
+            <html:h3>Stored on this computer</html:h3>
+          </label>
+          <html:dl class="history-overview">
+            <html:dt>Document cache</html:dt>
+            <html:dd id="history-overview-documents"
+              >Loading local information…</html:dd
+            >
+            <html:dt>Vocabulary cache</html:dt>
+            <html:dd id="history-overview-vocabulary-cache"
+              >Loading local information…</html:dd
+            >
+            <html:dt>Document cache limit</html:dt>
+            <html:dd id="history-overview-cache-limit"
+              >Loading local information…</html:dd
+            >
+          </html:dl>
+          <description id="history-overview-cache-capacity" />
+          <description id="history-overview-cache-total" />
+          <html:details>
+            <html:summary>Local cache compatibility</html:summary>
+            <description id="history-overview-cache-status" />
+          </html:details>
+          <button
+            id="history-overview-refresh"
+            label="Refresh Local Overview"
+          />
+        </groupbox>
+        <html:details>
+          <html:summary>Explicit connection checks</html:summary>
+          <description
+            >Results below refer to the current drafts in Connections and
+            Semantic Retrieval, and only to this preferences session. Model
+            discovery and stored vectors do not count as a connection
+            test.</description
+          >
+          <description id="history-overview-connection-test-status" />
+          <description id="history-overview-semantic-test-status" />
+        </html:details>
+      </vbox>
+      <vbox id="history-panel-connections" class="history-settings-section">
+        <groupbox>
+          <label>
+            <html:h3>Connections</html:h3>
+          </label>
+          <html:div class="history-setting">
+            <html:label for="history-profiles"
+              >Edit a saved connection</html:label
+            >
+            <html:select id="history-profiles" />
+          </html:div>
+          <hbox align="center">
+            <button id="history-new" label="Add…" />
+            <button id="history-copy" label="Duplicate…" />
+            <button id="history-delete" label="Delete…" />
+            <button id="history-activate" label="Set Active" />
+          </hbox>
+          <html:div class="history-setting">
+            <html:label for="history-name">Connection name</html:label>
+            <html:input id="history-name" type="text" maxlength="100" />
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-provider">Server type</html:label>
+            <html:select id="history-provider">
+              <html:option value="lm-studio">LM Studio</html:option>
+              <html:option value="basalt">Basalt</html:option>
+              <html:option value="generic"
+                >Generic OpenAI-compatible</html:option
+              >
+            </html:select>
+          </html:div>
+          <description id="history-provider-info" style="white-space: normal" />
+          <html:div class="history-setting">
+            <html:label for="history-url">Server address</html:label>
+            <html:input
+              id="history-url"
+              type="text"
+              placeholder="http://127.0.0.1:1234/v1"
+            />
+          </html:div>
+          <html:label>
+            <html:input id="history-trust" type="checkbox" /> Trust this private
+            LAN endpoint (trust does not encrypt HTTP)</html:label
+          >
+          <description id="history-network" style="white-space: normal" />
+          <html:div class="history-setting">
+            <html:label for="history-auth">Authentication</html:label>
+            <html:select id="history-auth">
+              <html:option value="none">None</html:option>
+              <html:option value="bearer">Bearer token</html:option>
+            </html:select>
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-token">New API token</html:label>
+            <html:input
+              id="history-token"
+              type="password"
+              autocomplete="off"
+              maxlength="4096"
+            />
+          </html:div>
+          <description
+            >Tokens are encrypted in this Zotero profile and survive restarts. A
+            blank field keeps the current token. Changing the address, provider
+            or authentication forgets it.</description
+          >
+          <hbox align="center">
+            <button id="history-forget" label="Forget Saved Token" />
+            <description id="history-credential-status" />
+          </hbox>
+          <html:div class="history-setting">
+            <html:label for="history-model">Classification model</html:label>
+            <html:input id="history-model" type="text" maxlength="500" />
+          </html:div>
+          <hbox>
+            <button id="history-discover" label="Find Models…" />
+            <button id="history-test" label="Test Connection…" />
+          </hbox>
+          <description id="history-connection-test-status" role="status" />
+        </groupbox>
+      </vbox>
+      <vbox id="history-panel-classification" class="history-settings-section">
+        <groupbox>
+          <label><html:h3>Controlled Vocabulary</html:h3></label>
+          <description id="history-vocabulary-active" />
+          <html:div class="history-setting">
+            <html:label for="history-vocabulary-select"
+              >Retained vocabulary</html:label
+            >
+            <html:select id="history-vocabulary-select" />
+          </html:div>
+          <description
+            >Inspect a retained vocabulary, then choose Use Vocabulary to
+            activate it for subsequent jobs. Importing never activates a
+            vocabulary or contacts a server.</description
+          >
+          <hbox>
+            <button
+              id="history-vocabulary-explore"
+              label="Vocabulary Explorer…"
+            />
+            <button
+              id="history-vocabulary-statistics"
+              label="Classification Statistics…"
+            />
+            <button id="history-vocabulary-use" label="Use Vocabulary" />
+            <button id="history-vocabulary-import" label="Import JSON…" />
+            <button id="history-vocabulary-export" label="Export JSON…" />
+            <button
+              id="history-vocabulary-restore"
+              label="Restore Built-in Default"
+            />
+            <button
+              id="history-vocabulary-remove"
+              label="Remove Imported Vocabulary"
+            />
+          </hbox>
+          <description id="history-vocabulary-info" />
+          <description id="history-vocabulary-capabilities" />
+          <description id="history-vocabulary-cache" />
+          <description
+            id="history-vocabulary-status"
+            role="status"
+            aria-live="polite"
+          />
+        </groupbox>
+        <groupbox>
+          <label>
+            <html:h3>Publication analysis</html:h3>
+          </label>
+          <html:div class="history-setting">
+            <html:label for="history-analysis">Analysis depth</html:label>
+            <html:select id="history-analysis">
+              <html:option value="balanced">Balanced</html:option>
+              <html:option value="thorough">Thorough</html:option>
+            </html:select>
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-timeoutSeconds"
+              >Wait for each response (seconds)</html:label
+            >
+            <html:input
+              id="history-timeoutSeconds"
+              type="number"
+              min="10"
+              max="600"
+            />
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-maxRequests"
+              >Maximum requests for each publication</html:label
+            >
+            <html:input
+              id="history-maxRequests"
+              type="number"
+              min="2"
+              max="64"
+            />
+          </html:div>
+          <description style="white-space: normal"
+            >Low request limits can leave parts of a classification unresolved.
+            Increase this limit only when you want more review
+            coverage.</description
+          >
+          <html:div class="history-setting">
+            <html:label for="history-maxSeconds"
+              >Processing time for each publication (seconds)</html:label
+            >
+            <html:input
+              id="history-maxSeconds"
+              type="number"
+              min="20"
+              max="1800"
+            />
+          </html:div>
+        </groupbox>
+        <groupbox>
+          <label>
+            <html:h3>Model capacity</html:h3>
+          </label>
+          <html:div class="history-setting">
+            <html:label for="history-contextTokens"
+              >Available model context (tokens)</html:label
+            >
+            <html:input
+              id="history-contextTokens"
+              type="number"
+              min="4096"
+              max="131072"
+            />
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-generationTokens"
+              >Maximum response length (tokens)</html:label
+            >
+            <html:input
+              id="history-generationTokens"
+              type="number"
+              min="256"
+              max="8192"
+            />
+          </html:div>
+        </groupbox>
+      </vbox>
+      <vbox id="history-panel-semantic" class="history-settings-section">
+        <groupbox id="history-semantic-section">
+          <label>
+            <html:h3>Semantic Retrieval</html:h3>
+          </label>
+          <html:label>
+            <html:input id="history-semantic-enabled" type="checkbox" /> Enable
+            meaning-based retrieval alongside text matching</html:label
+          >
+          <description style="white-space: normal"
+            >Find relevant concepts using document meaning. Cached vectors work
+            offline. When required vectors are unavailable, classification
+            continues with text matching and reports the
+            limitation.</description
+          >
+          <html:div class="history-setting">
+            <html:label for="history-semantic-url"
+              >Embedding server address</html:label
+            >
+            <html:input
+              id="history-semantic-url"
+              type="text"
+              placeholder="http://localhost:1234/v1"
+            />
+          </html:div>
+          <html:label>
+            <html:input id="history-semantic-trust" type="checkbox" /> Trust
+            this private LAN embedding endpoint (trust does not encrypt
+            HTTP)</html:label
+          >
+          <description
+            id="history-semantic-network"
+            style="white-space: normal"
+          />
+          <html:div class="history-setting">
+            <html:label for="history-semantic-model"
+              >Embedding model</html:label
+            >
+            <html:input
+              id="history-semantic-model"
+              type="text"
+              maxlength="500"
+            />
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-semantic-auth"
+              >Embedding authentication</html:label
+            >
+            <html:select id="history-semantic-auth">
+              <html:option value="none">None</html:option>
+              <html:option value="bearer">Bearer token</html:option>
+            </html:select>
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-semantic-token"
+              >New embedding API token</html:label
+            >
+            <html:input
+              id="history-semantic-token"
+              type="password"
+              autocomplete="off"
+              maxlength="4096"
+            />
+          </html:div>
+          <description
+            >Embedding credentials are encrypted separately and survive
+            restarts. A blank field keeps the current token. Changing the
+            endpoint or authentication forgets it.</description
+          >
+          <hbox>
+            <button
+              id="history-semantic-forget"
+              label="Forget Embedding Token"
+            />
+            <description id="history-semantic-credential-status" />
+          </hbox>
+          <hbox>
+            <button
+              id="history-semantic-discover"
+              label="Find Embedding Models…"
+            />
+            <button
+              id="history-semantic-test"
+              label="Test Embedding Connection"
+            />
+          </hbox>
+          <description
+            >Settings save automatically and do not contact the embedding
+            server. Complete compatible document and vocabulary caches remain
+            usable offline.</description
+          >
+          <description id="history-semantic-test-status" role="status" />
+          <description
+            id="history-semantic-status"
+            style="white-space: normal"
+          />
+        </groupbox>
+        <groupbox>
+          <label>
+            <html:h3>Local embedding caches</html:h3>
+          </label>
+          <description
+            >Document passages and vocabulary vectors are saved locally across
+            Zotero restarts. Clearing either cache may require the embedding
+            server when its vectors are next needed.</description
+          >
+          <description id="history-semantic-document-cache" />
+          <description id="history-semantic-vocabulary-cache" />
+          <description id="history-semantic-document-capacity" />
+          <html:progress
+            id="history-semantic-cache-capacity"
+            max="100"
+            value="0"
+            aria-label="Document cache capacity used"
+          />
+          <description id="history-semantic-cache-total" />
+          <html:div class="history-setting">
+            <html:label for="history-semantic-cache-preset"
+              >Document cache capacity</html:label
+            >
+            <html:select id="history-semantic-cache-preset">
+              <html:option value="current"
+                >Keep current limit (32 MiB by default)</html:option
+              >
+              <html:option value="256">256 MiB</html:option>
+              <html:option value="512">512 MiB</html:option>
+              <html:option value="1024">1 GiB</html:option>
+              <html:option value="2048">2 GiB</html:option>
+              <html:option value="4096">4 GiB</html:option>
+              <html:option value="8192">8 GiB</html:option>
+              <html:option value="custom">Custom limit…</html:option>
+            </html:select>
+          </html:div>
+          <html:div
+            class="history-setting"
+            id="history-semantic-custom-cache-limit"
+            hidden="true"
+          >
+            <html:label for="history-semantic-cache-limit"
+              >Custom limit (MiB)</html:label
+            >
+            <html:input
+              id="history-semantic-cache-limit"
+              type="number"
+              min="1"
+              max="8589934591"
+              step="1"
+            />
+          </html:div>
+          <description
+            >The default remains 32 MiB until explicitly changed. Unused vectors
+            are evicted least recently used first only when new vectors need
+            space. Changing the limit does not immediately remove cached
+            vectors.</description
+          >
+          <hbox class="history-actions">
+            <button
+              id="history-semantic-refresh-cache"
+              label="Refresh Local Status"
+            />
+          </hbox>
+          <hbox class="history-actions">
+            <button
+              id="history-semantic-clear-documents"
+              label="Clear document cache…"
+            />
+            <button
+              id="history-semantic-clear-vocabulary"
+              label="Clear vocabulary cache…"
+            />
+            <button
+              id="history-semantic-rebuild"
+              label="Rebuild vocabulary cache…"
+            />
+            <button
+              id="history-semantic-open-cache-folder"
+              label="Open cache folder"
+            />
+          </hbox>
+          <html:details>
+            <html:summary>Local cache details</html:summary>
+            <description
+              id="history-semantic-cache"
+              style="white-space: normal"
+            />
+            <description id="history-semantic-cache-details" />
+            <description
+              >Per-publication cache reuse and embedding-request statistics are
+              available in classification reports. Historical hit rates are not
+              stored.</description
+            >
+          </html:details>
+          <description id="history-semantic-cache-status" role="status" />
+        </groupbox>
+      </vbox>
+      <vbox id="history-panel-advanced" class="history-settings-section">
+        <groupbox>
+          <label><html:h3>Classification history</html:h3></label>
+          <description
+            >Compact results are retained locally in this Zotero profile. Review
+            decisions stay separate from original proposals. Delete individual
+            jobs or clear history from Classification History. Applied records
+            indicate known plugin actions, not the current state of manually
+            edited tags.</description
+          >
+          <html:div class="history-setting">
+            <html:label for="history-retention-limit"
+              >Maximum retained jobs</html:label
+            >
+            <html:input
+              id="history-retention-limit"
+              type="number"
+              min="1"
+              max="10000"
+            />
+          </html:div>
+          <html:label
+            ><html:input id="history-classification-column" type="checkbox" />
+            Enable optional Classification library column</html:label
+          >
+          <description id="history-retention-status" role="status" />
+          <description
+            >The optional Classification column is available in Zotero’s column
+            picker. A live Embeddings column is deferred because the cache does
+            not yet index complete required inputs by publication.</description
+          >
+        </groupbox>
+        <groupbox>
+          <label>
+            <html:h3>Review size and server compatibility</html:h3>
+          </label>
+          <html:div class="history-setting">
+            <html:label for="history-adjudicationBatchSize"
+              >Candidates reviewed together</html:label
+            >
+            <html:input
+              id="history-adjudicationBatchSize"
+              type="number"
+              min="4"
+              max="24"
+            />
+          </html:div>
+          <description
+            >These settings belong to the connection currently being edited.
+            Valid changes save automatically; selecting this connection for use
+            remains a separate action.</description
+          >
+          <html:details>
+            <html:summary>Advanced compatibility settings</html:summary>
+            <html:div class="history-setting">
+              <html:label for="history-structured">Response format</html:label>
+              <html:select id="history-structured">
+                <html:option value="auto">Automatic (recommended)</html:option>
+                <html:option value="schema"
+                  >Strict structured responses</html:option
+                >
+                <html:option value="plain"
+                  >Plain JSON compatibility</html:option
+                >
+              </html:select>
+            </html:div>
+          </html:details>
+        </groupbox>
+        <html:details>
+          <html:summary>Adaptive candidate admission budgets</html:summary>
+          <description style="white-space: normal"
+            >Baseline lexical and independent semantic admissions stay
+            protected. Strong source evidence can justify bounded additional
+            candidates. Protected admissions are never truncated to meet this
+            limit; request, time and context budgets remain
+            enforced.</description
+          >
+          <html:div class="history-setting">
+            <html:label for="history-admission-maxCandidates"
+              >Overall candidate target</html:label
+            >
+            <html:input
+              id="history-admission-maxCandidates"
+              type="number"
+              min="32"
+              max="512"
+            />
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-admission-maxAdditional"
+              >Maximum extra candidates</html:label
+            >
+            <html:input
+              id="history-admission-maxAdditional"
+              type="number"
+              min="0"
+              max="128"
+            />
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-admission-perDimension"
+              >Extra candidates for each category</html:label
+            >
+            <html:input
+              id="history-admission-perDimension"
+              type="number"
+              min="0"
+              max="32"
+            />
+          </html:div>
+          <description
+            id="history-admission-status"
+            style="white-space: normal"
+          />
+        </html:details>
+        <groupbox>
+          <label>
+            <html:h3>Embedding retrieval guidance</html:h3>
+          </label>
+          <description
+            >These controls share the embedding settings. Valid changes save
+            automatically in both sections.</description
+          >
+          <html:div class="history-setting">
+            <html:label for="history-semantic-mode"
+              >Model input style</html:label
+            >
+            <html:select id="history-semantic-mode">
+              <html:option value="plain">Plain input (generic)</html:option>
+              <html:option value="query"
+                >Instruct / Query (instruction-aware models)</html:option
+              >
+            </html:select>
+          </html:div>
+          <html:div class="history-setting">
+            <html:label for="history-semantic-instruction"
+              >Retrieval guidance for the embedding model</html:label
+            >
+            <html:input
+              id="history-semantic-instruction"
+              type="text"
+              maxlength="1000"
+            />
+          </html:div>
+          <html:details>
+            <html:summary
+              >Additional semantic candidates per dimension</html:summary
+            >
+            <description style="white-space: normal"
+              >Lexical-only admissions are always preserved. These maximum
+              allowances add qualified candidates; existing lexical admissions
+              do not use these slots. Calendar admission remains
+              deterministic.</description
+            >
+            <html:div class="history-setting">
+              <html:label for="history-semantic-expansion-subject"
+                >Subject additions</html:label
+              >
+              <html:input
+                id="history-semantic-expansion-subject"
+                type="number"
+                min="0"
+                max="12"
+              />
+            </html:div>
+            <html:div class="history-setting">
+              <html:label for="history-semantic-expansion-concept"
+                >Analytical concept additions</html:label
+              >
+              <html:input
+                id="history-semantic-expansion-concept"
+                type="number"
+                min="0"
+                max="12"
+              />
+            </html:div>
+            <html:div class="history-setting">
+              <html:label for="history-semantic-expansion-method"
+                >Method additions</html:label
+              >
+              <html:input
+                id="history-semantic-expansion-method"
+                type="number"
+                min="0"
+                max="12"
+              />
+            </html:div>
+            <html:div class="history-setting">
+              <html:label for="history-semantic-expansion-other"
+                >Additions in each other applicable dimension</html:label
+              >
+              <html:input
+                id="history-semantic-expansion-other"
+                type="number"
+                min="0"
+                max="12"
+              />
+            </html:div>
+          </html:details>
+          <description
+            id="history-semantic-status-advanced"
+            role="status"
+            aria-live="polite"
+          />
+        </groupbox>
+        <groupbox>
+          <label value="Large documents" />
+          <html:label
+            >Embedded-text extraction
+            <html:select id="history-large-document-policy">
+              <html:option value="automatic"
+                >Automatically read available embedded text</html:option
+              >
+              <html:option value="ask"
+                >Ask during single-publication classification</html:option
+              >
+            </html:select>
+          </html:label>
+          <description
+            >Batch jobs always read embedded text automatically. Unreadable
+            files are recorded and skipped; readable attachments or
+            metadata-only evidence remain available. No OCR or download is
+            started.</description
+          >
+          <html:p id="history-large-document-status" role="status" />
+        </groupbox>
+        <html:details>
+          <html:summary>Developer diagnostics</html:summary>
+          <html:label>
+            <html:input id="history-developerDiagnostics" type="checkbox" />
+            Include source excerpts, model responses and validation traces in
+            developer reports</html:label
+          >
+          <description style="white-space: normal"
+            >Copy the diagnostic JSON from the review window. This checkbox is
+            saved immediately and does not add model requests. Reports may
+            contain source material.</description
+          >
+        </html:details>
+      </vbox>
+    </tabpanels>
+  </tabbox>
+  <vbox class="history-footer">
+    <vbox id="history-connection-actions" hidden="true">
+      <description id="history-editing-connection" />
+    </vbox>
+    <description
+      id="history-status"
+      style="white-space: normal"
+      role="status"
+      aria-live="polite"
+    />
+    <description
+      >Classification proposes tags for review. Automatically saving or
+      explicitly activating settings never applies tags or starts
+      classification.</description
+    >
+  </vbox>
+</vbox>

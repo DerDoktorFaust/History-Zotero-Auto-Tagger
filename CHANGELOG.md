@@ -1,0 +1,61 @@
+# Changelog
+
+User-visible functionality and upgrade considerations. Public publication has not
+occurred; development artifacts are not promised as public downloads.
+
+## 0.8.19 — Development prerelease
+
+- Security remediation since 0.8.14, including credential lifecycle, minimized
+  support diagnostics and explicit production package verification.
+- Component licensing and notices included in the XPI; deterministic source
+  snapshots and portable guarded test configuration.
+- Reorganized user, architecture and developer documentation, eight reviewed
+  screenshots, and owner-verified Christopher Thomas Goodwin citation metadata.
+- Classification revision remains **8b1.4** and vocabulary remains **0.2.2**.
+
+This prerelease is for the existing private repository. Public 1.0, repository
+transition and Zenodo publication remain future work. The recorded 8C.5B native
+safety closure, owner provenance review and other public-release gates remain open.
+
+## 1.0 — Upcoming, unpublished
+
+The planned public release assembles functionality present in development version
+**0.8.19**, classification revision **8b1.4**, with vocabulary **0.2.2**:
+
+- Controlled multidimensional historical classification, including chronology,
+  publication forms, scholarly evidence checks and explicit vocabulary inheritance.
+- Built-in vocabulary and validated custom vocabulary import/activation, with
+  Explorer browsing, definitions and relationship information.
+- Lexical retrieval plus optional semantic retrieval, standalone embedding
+  preparation and compatible vocabulary/document vector caches.
+- Local and explicitly trusted private-network classification/embedding services,
+  saved connections, explicit tests and protected saved credentials.
+- Bibliographic metadata and multiple locally available PDF/EPUB attachments,
+  role-aware source attribution and visible evidence/coverage limitations.
+- Persistent batch selection, Classification Manager, checkpoints, explicit
+  interruption recovery, retained history and result review.
+- Explicit tag application, generated-tag replacement/removal, guarded broad
+  operations, recovery records and conflict-aware undo/restore.
+- Saved model comparisons and previewed consolidation, classification statistics,
+  minimized share-safe support reports and separate private diagnostic exports.
+- Public user, architecture and developer documentation, component license notices
+  and explicit source/package inclusion safeguards. Eight reviewed screenshots
+  and documentation content verification are complete, with recorded acceptance limits.
+
+### Upgrade considerations
+
+Install only a trusted compatible XPI with the same plugin identity. Back up both
+library and relevant profile data; Zotero library sync does not cover all plugin
+files. Settings, retained vocabularies, history, caches, queues and operation
+records live outside the XPI, but arbitrary upgrade/downgrade compatibility is not
+certified. Interrupted jobs may require their original configuration/revisions
+and available credentials before explicit resume. Model, vocabulary or source
+changes can require new vectors or classification; old proposals are not silently
+rewritten. Existing Zotero tags are not automatically replaced by installation.
+Automatic update distribution remains unconfigured. See
+[upgrade instructions](docs/user-guide/getting-started.md#upgrade-and-preserve-your-work)
+and [limitations](docs/user-guide/limitations.md).
+
+Version 1.0 numbering, release-specific citation metadata, final rights/compatibility checks,
+distribution URLs and publication still require their planned release steps.
+No release date, historical public download or DOI is asserted.

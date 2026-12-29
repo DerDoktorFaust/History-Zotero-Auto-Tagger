@@ -1,0 +1,8 @@
+{
+  "authorizedTestEnvironment": false,
+  "home": "/absolute/example-home",
+  "registry": "/absolute/example-registry",
+  "data": "/absolute/example-test-data",
+  "productionData": "/absolute/example-protected-data",
+  "executable": "/absolute/example-zotero-executable"
+}

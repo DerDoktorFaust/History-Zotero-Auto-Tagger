@@ -1,0 +1,141 @@
+import type { VocabularyEngine } from "../vocabulary/engine.ts";
+import { principalPassage, type Passage } from "./evidence.ts";
+
+/** Typographic/OCR normalization only: no edit distance or phonetic matching. */
+export function normalizeIdentity(text: string): string {
+  return text
+    .normalize("NFKC")
+    .replace(/\u00ad/gu, "")
+    .replace(/([\p{L}])-\s*\n\s*(?=[\p{L}])/gu, "$1")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+const contains = (text: string, name: string) =>
+  ` ${normalizeIdentity(text)} `.includes(` ${normalizeIdentity(name)} `);
+
+/** Parenthetical entity kinds are vocabulary disambiguators, not required
+ * prose spellings. A city name needs urban context; imperial adjectives alone
+ * cannot establish a city identity. This supplements a positive judgment only. */
+export function corroborateCity(
+  engine: VocabularyEngine,
+  id: string,
+  refs: readonly string[],
+  passages: readonly Passage[],
+) {
+  const term = engine.get(id);
+  if (term?.facet !== "geography" || !/\(city\)$/iu.test(term.label)) return;
+  const name = term.label.replace(/\s*\(city\)$/iu, "");
+  const eligible = passages.filter(
+    (p) =>
+      principalPassage(p) &&
+      !p.publicationForm &&
+      !/\b(?:published|publisher|copyright|bibliography|ISBN|doi)\b/iu.test(
+        p.text,
+      ) &&
+      p.source?.retrievalEligible !== false &&
+      ["title", "abstract", "body"].includes(p.kind) &&
+      !/\b(?:bibliography|references|footnotes|endnotes)\b/iu.test(
+        `${p.location} ${p.section ?? ""}`,
+      ),
+  );
+  const urban = (text: string) =>
+    /\b(?:city|urban|streets?|neighbourhoods?|neighborhoods?|palaces?|municipal|cityscape|residents|buildings|temples?|circus|mausole\w*)\b/iu.test(
+      text,
+    );
+  const grounded = eligible.filter((p) => {
+    if (!contains(p.text, name) || !urban(p.text)) return false;
+    const text = normalizeIdentity(p.text),
+      n = normalizeIdentity(name);
+    const at = text.indexOf(n),
+      before = text.slice(Math.max(0, at - 35), at),
+      after = text.slice(at + n.length, at + n.length + 100);
+    return (
+      /\b(?:in|at|city of|streets of|palace of) $/u.test(before) ||
+      /^(?: s)? (?:city|urban|streets?|palace|buildings|temples|circus|mausole)/u.test(
+        after,
+      ) ||
+      (!/\b(?:empire|imperial|provinces)\b/iu.test(p.text) && urban(p.text))
+    );
+  });
+  if (grounded.some((p) => refs.includes(p.id)))
+    return { valid: true, added: [] as string[] };
+  const anchor = grounded.find((p) =>
+    eligible.some(
+      (q) =>
+        refs.includes(q.id) &&
+        contains(q.text, name) &&
+        urban(q.text + " " + p.text) &&
+        q.section &&
+        q.section === p.section,
+    ),
+  );
+  return { valid: !!anchor, added: anchor ? [anchor.id] : [] };
+}
+
+export function personIdentityRefs(
+  engine: VocabularyEngine,
+  id: string,
+  passages: readonly Passage[],
+): string[] {
+  const term = engine.get(id);
+  if (term?.facet !== "person") return [];
+  const names = [term.label, ...term.aliases].filter(
+    (name) => normalizeIdentity(name).includes(" ") || name === term.label,
+  );
+  return passages
+    .filter(
+      (p) =>
+        principalPassage(p) &&
+        p.source?.retrievalEligible !== false &&
+        ["title", "abstract", "body"].includes(p.kind) &&
+        names.some((name) => contains(p.text, name)),
+    )
+    .map((p) => p.id);
+}
+
+/** Supplement a positive judgment only when cited prose names the same person.
+ * A surname is resolved by full-name evidence and no competing full identity. */
+export function corroboratePerson(
+  engine: VocabularyEngine,
+  id: string,
+  refs: readonly string[],
+  passages: readonly Passage[],
+) {
+  const identity = personIdentityRefs(engine, id, passages);
+  if (refs.some((ref) => identity.includes(ref)))
+    return { valid: true, added: [] as string[] };
+  if (!identity.length) return { valid: false, added: [] as string[] };
+  const term = engine.get(id)!;
+  const surname = normalizeIdentity(term.label).split(" ").at(-1)!;
+  // Regnal numerals alone never resolve a short name.
+  const shortNames = [
+    ...term.aliases,
+    ...(!/^[ivxlcdm]+$/u.test(surname) ? [surname] : []),
+  ].filter((name) => normalizeIdentity(name).length >= 4);
+  const named = passages.some(
+    (p) =>
+      refs.includes(p.id) &&
+      p.source?.retrievalEligible !== false &&
+      ["title", "abstract", "body"].includes(p.kind) &&
+      shortNames.some((name) => contains(p.text, name)),
+  );
+  const competing = engine
+    .facet("person")
+    .some(
+      (other) =>
+        other.id !== id &&
+        shortNames.some(
+          (name) =>
+            contains(other.label, name) ||
+            other.aliases.some(
+              (alias) => normalizeIdentity(alias) === normalizeIdentity(name),
+            ),
+        ) &&
+        personIdentityRefs(engine, other.id, passages).length > 0,
+    );
+  return {
+    valid: named && !competing,
+    added: named && !competing ? identity.slice(0, 1) : [],
+  };
+}

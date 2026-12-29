@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it using this metadata and record the
+  exact software and vocabulary versions used. This is development software;
+  no DOI or archived public release has been established.
+type: software
+title: History Zotero Auto-Tagger
+version: 0.8.19
+authors:
+  - given-names: Christopher Thomas
+    family-names: Goodwin
+    affiliation: Department of History, University of Florida
+    orcid: https://orcid.org/0000-0003-0723-6369
+abstract: >-
+  Controlled scholarly tagging for historical research in Zotero. Institutional
+  affiliation identifies the creator's professional association and does not
+  imply institutional sponsorship, ownership or endorsement of the software.
+  Original software is MIT licensed; original vocabulary and public documentation
+  are CC BY 4.0. See LICENSING.md for component scope and third-party exceptions.
