@@ -138,8 +138,15 @@ export async function inferChronology(
       run.metrics.outcome = "unsupported";
       return run;
     }
+    const verifiedTitleScopes = titleScopes.filter(
+      (scope) => scope.status === "mapped",
+    );
+    const unresolvedTitleScope = titleScopes.some(
+      (scope) => scope.partial || scope.status === "withheld",
+    );
     if (
-      titleScopes.length &&
+      verifiedTitleScopes.length &&
+      !unresolvedTitleScope &&
       !passages.some((p) => p.kind !== "title" && temporalEvidenceEligible(p))
     ) {
       run.metrics.outcome = "none";
@@ -176,8 +183,11 @@ export async function inferChronology(
           role: "system",
           content:
             instruction +
-            (titleScopes.length
+            (verifiedTitleScopes.length
               ? " The title already establishes the listed calendar coverage. Look for additional or narrower substantive coverage in the contents and excerpts. Avoid repeating scope established by the title alone."
+              : "") +
+            (unresolvedTitleScope
+              ? " The title leaves calendar scope unresolved. Investigate dated content, and do not supply a relative endpoint from the current date."
               : "") +
             (recovery
               ? " Return a shorter response using at most two substantive scopes. Preserve coarse scope when the exact dates are uncertain."
@@ -187,11 +197,12 @@ export async function inferChronology(
           role: "user",
           content: JSON.stringify({
             title,
-            ...(titleScopes.length
+            ...(verifiedTitleScopes.length
               ? {
-                  verifiedTitleScopes: titleScopes.map((s) => ({
+                  verifiedTitleScopes: verifiedTitleScopes.map((s) => ({
                     expression: s.expression,
                     calendarIds: s.mappedIds,
+                    ...(s.end ? { end: s.end } : {}),
                   })),
                 }
               : {}),
@@ -331,7 +342,7 @@ export async function inferChronology(
           )
           ? "partial"
           : "complete"
-        : titleScopes.length && !ranges.length
+        : verifiedTitleScopes.length && !unresolvedTitleScope && !ranges.length
           ? "none"
           : "unresolved";
       break;

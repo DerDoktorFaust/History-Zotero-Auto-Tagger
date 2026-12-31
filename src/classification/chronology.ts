@@ -8,6 +8,7 @@ import {
   temporalSpanYears,
   temporalScopeExpressions,
   titleTemporalExpressions,
+  titlePublicationYear,
   temporalOrdinal,
   temporalYear,
   temporalClaimIssue,
@@ -481,7 +482,8 @@ function calendarBins(
 }
 
 const titleReference =
-  /\b(?:remember\w*|memory|memories|commemorat\w*|memorials?|representations?|reception|legac(?:y|ies)|aftermath|origins?|consequences?|impacts?|effects?|echoes|lessons|anniversar\w*|eve of|before|after|since|until|publication|copyright|edition|ISBN|doi|erinner\w*|gedenk\w*|gedächtnis|rezeption|nachwirk\w*|nachgeschichte|folgen|auswirk\w*|ursprung|ursprünge|entstehung|vor|nach|seit|ausgabe|auflage)\b/iu;
+  /\b(?:remember\w*|memory|memories|commemorat\w*|memorials?|representations?|reception|legac(?:y|ies)|aftermath|origins?|consequences?|impacts?|effects?|echoes|lessons|anniversar\w*|eve of|before|after|until|publication|copyright|edition|ISBN|doi|erinner\w*|gedenk\w*|gedächtnis|rezeption|nachwirk\w*|nachgeschichte|folgen|auswirk\w*|ursprung|ursprünge|entstehung|vor|nach|ausgabe|auflage)\b/iu;
+const sinceTitle = /\b(?:since|seit)\b/iu;
 
 function namedTitleScopes(engine: VocabularyEngine, title: string) {
   const original = normalizeSpacing(title);
@@ -558,17 +560,35 @@ export function mapTitleChronology(
   engine: VocabularyEngine,
   title: string,
   passages: readonly Passage[],
+  publicationDate = "",
 ) {
   const decisions = new Map<string, Assessment>();
   const scopes: TemporalScopeTrace[] = [];
   if (!engine.capabilities.calendarMapping || titleReference.test(title))
     return { decisions: [...decisions.values()], scopes };
+  const hasSince = sinceTitle.test(title);
+  if (
+    hasSince &&
+    !titleTemporalExpressions(title).some(
+      (match) => match.relativeToPublication && sinceTitle.test(match.literal),
+    )
+  )
+    return { decisions: [...decisions.values()], scopes };
+  const publicationEnd = titlePublicationYear(publicationDate);
   for (const p of passages.filter(
     (p) => p.kind === "title" && temporalEvidenceEligible(p),
   )) {
     const numeric = titleTemporalExpressions(p.text).filter(
-      ({ expression, prefix, suffix }) => {
+      ({ expression, prefix, suffix, relativeToPublication }) => {
         if (/[/\d-]$/u.test(prefix) || /^[/\d-]/u.test(suffix)) return false;
+        if (relativeToPublication) {
+          return (
+            /^(?:\s*[),:;]|\s*[.!?]?\s*$)/u.test(suffix) &&
+            !/\b(?:published|reprinted|digitized|catalogu?ed|available|online|erschienen|veröffentlicht|digitalisiert|verfügbar)\s*$/iu.test(
+              prefix,
+            )
+          );
+        }
         const preposition =
           /\b(?:in|during|from|between|throughout|im|in den|in der|in the|during the|zwischen|von|während(?: der| des)?)\s+$/iu.test(
             prefix,
@@ -593,33 +613,55 @@ export function mapTitleChronology(
         return closed && /[\s(]$/u.test(prefix);
       },
     );
-    const named = namedTitleScopes(engine, p.text);
+    const named = hasSince ? [] : namedTitleScopes(engine, p.text);
     const byScope = new Map<string, TemporalScopeTrace>();
     for (const scope of [...numeric, ...named]) {
       const { expression, literal } = scope;
-      const { start, end } = expression;
-      if (!start || !end || (end.era === "CE" && end.year > 2099)) continue;
+      const relative =
+        "relativeToPublication" in scope && scope.relativeToPublication;
+      const start = expression.start;
+      const end = relative ? publicationEnd : expression.end;
+      if (
+        !start ||
+        (!relative && !end) ||
+        (start.era === "CE" && start.year > 2099) ||
+        (end?.era === "CE" && end.year > 2099)
+      )
+        continue;
       const approximate =
         expression.precision === "approximate" && !expression.centuries;
-      const span = temporalSpanYears(start, end);
+      const span = end ? temporalSpanYears(start, end) : 0;
       const fine =
+        span > 0 &&
         !approximate &&
         !expression.centuries &&
         span <= CHRONOLOGY_POLICY.maxDecadeSpanYears;
-      const mapped = calendarBins(
-        engine,
-        expression,
-        temporalOrdinal(start),
-        temporalOrdinal(end),
-        fine,
-        approximate,
-        false,
-        CHRONOLOGY_POLICY.approximateBoundaryBufferYears,
-        span > 1,
-      );
-      if (!mapped.mappedIds.length) continue;
-      const reason =
-        "id" in scope
+      const reversed = !!end && span <= 0;
+      const mapped = reversed
+        ? { mappedIds: [], excludedIds: [] }
+        : calendarBins(
+            engine,
+            expression,
+            temporalOrdinal(start),
+            temporalOrdinal(end ?? start),
+            fine,
+            approximate,
+            false,
+            CHRONOLOGY_POLICY.approximateBoundaryBufferYears,
+            span > 1,
+          );
+      if (!mapped.mappedIds.length && !relative) continue;
+      const reason = relative
+        ? reversed
+          ? "The Zotero publication year " +
+            end!.year +
+            " precedes the title's starting year. The interval is unresolved."
+          : end
+            ? "Deterministic title-derived chronology. Relative endpoint resolved to the Zotero publication year " +
+              end.year +
+              "."
+            : "No reliable Zotero publication year for the relative endpoint. Only the calendar bin supported by the starting date can be established."
+        : "id" in scope
           ? "Deterministic title-derived chronology from the vocabulary's dated period or event (" +
             scope.dates +
             ")."
@@ -639,14 +681,14 @@ export function mapTitleChronology(
       const trace: TemporalScopeTrace = {
         expression: literal,
         role: "principal",
-        status: "mapped",
+        status: mapped.mappedIds.length ? "mapped" : "withheld",
         reason,
         basis: "deterministic_title",
-        precision: expression.precision,
+        precision: end ? expression.precision : "open",
         start,
         end,
         continuity:
-          "id" in scope
+          "id" in scope || reversed || !end
             ? undefined
             : span === 1
               ? "point"
@@ -656,13 +698,15 @@ export function mapTitleChronology(
                 : "continuous",
         namedPeriodIds: "id" in scope ? [scope.id] : [],
         granularity: fine ? "decade" : "century",
+        ...(!end && mapped.mappedIds.length ? { partial: true } : {}),
         evidenceRefs: [p.id],
         provenance: [
           { ref: p.id, relationship: "bibliographic title or subtitle" },
         ],
         ...mapped,
       };
-      trace.boundaryNotice = calendarBoundaryNotice(expression, start, end);
+      if (end && !reversed)
+        trace.boundaryNotice = calendarBoundaryNotice(expression, start, end);
       byScope.set(key, trace);
       for (const termId of mapped.mappedIds)
         if (!decisions.has(termId))

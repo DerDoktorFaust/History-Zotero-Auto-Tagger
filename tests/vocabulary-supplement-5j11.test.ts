@@ -48,7 +48,7 @@ test("new stable genre entries have aliases, explicit parent scope and no false 
     assert.deepEqual(t.broader, []);
     assert.deepEqual(t.implies, []);
   }
-  assert.equal(CLASSIFICATION_REVISION, "8b1.7");
+  assert.equal(CLASSIFICATION_REVISION, "8b1.8");
 });
 for (const [itemType, id] of [
   ["journalArticle", "genre.journal-article"],

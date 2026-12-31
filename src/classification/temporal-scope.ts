@@ -148,13 +148,36 @@ function temporalText(value: string): string {
 /** Keep title offsets so the caller can distinguish scope from references.
  * Consume a whole range before considering individual years. */
 export function titleTemporalExpressions(value: string) {
-  const text = temporalText(value);
   const ordinal = "(?:\\d{1,2}(?:st|nd|rd|th|\\.)?|" + ordinals.join("|") + ")";
   const era = "(?:BCE|BC|CE|AD|v\\.\\s*Chr\\.?|n\\.\\s*Chr\\.?)";
   const approx =
     "(?:(?:c\\.|ca\\.|circa|about|approximately|around|roughly|approx\\.?|um|etwa|ungefähr)\\s+)?";
   const separator = "(?:–|—|-|to|through|bis)";
   const endpoint = approx + "\\d{1,4}(?:s|er(?: Jahre)?)?(?:\\s*" + era + ")?";
+  const year = approx + "\\p{Decimal_Number}{1,4}(?:\\s*" + era + ")?";
+  const present = "(?:(?:the\\s+)?present(?:\\s+day)?|today)";
+  const relativeEnd =
+    "(?:\\s*\\p{Pd}\\s*" +
+    present +
+    "|\\s+to\\s+" +
+    present +
+    "|\\s+bis\\s+(?:heute|zur\\s+Gegenwart))";
+  const relative = new RegExp(
+    "(?<![\\p{L}\\p{N}\\p{Co}])(?:(?:since|seit)\\s+(" +
+      year +
+      ")|(?:(?:from|von|ab)\\s+)?(" +
+      year +
+      ")" +
+      relativeEnd +
+      ")(?![\\p{L}\\p{N}\\p{Co}])",
+    "giu",
+  );
+  const relativeMatches = [...value.matchAll(relative)];
+  // Mask the entire construction before trying the ordinary date matcher.
+  // A malformed relative interval must not reappear as a standalone year.
+  const text = temporalText(
+    value.replace(relative, (match) => " ".repeat(match.length)),
+  );
   const century = "(?:century|centuries|Jahrhundert(?:e)?)";
   const qualifier = "(?:(?:early|mid|middle|late)[- ]+(?:the\\s+)?)?";
   const unit = qualifier + ordinal;
@@ -181,7 +204,7 @@ export function titleTemporalExpressions(value: string) {
       era +
       ")",
   ];
-  return [
+  const numericMatches = [
     ...text.matchAll(
       new RegExp(
         "(?<![\\p{L}\\p{N}])(?:" + patterns.join("|") + ")(?![\\p{L}\\p{N}])",
@@ -200,8 +223,62 @@ export function titleTemporalExpressions(value: string) {
             word.replace(/ the /iu, " "),
           ),
     );
-    return expression ? [{ literal, prefix, suffix, expression }] : [];
+    return expression
+      ? [
+          {
+            literal,
+            prefix,
+            suffix,
+            expression,
+            relativeToPublication: false,
+          },
+        ]
+      : [];
   });
+  return [
+    ...relativeMatches.flatMap((hit) => {
+      const literal = hit[0];
+      const expression = parseTemporalExpression((hit[1] ?? hit[2])!);
+      return expression
+        ? [
+            {
+              literal,
+              prefix: value.slice(0, hit.index),
+              suffix: value.slice(hit.index + literal.length),
+              expression,
+              relativeToPublication: true,
+            },
+          ]
+        : [];
+    }),
+    ...numericMatches,
+  ];
+}
+
+/** Zotero dates can be free text. Accept a single unqualified bibliographic
+ * year, or a conventional date that supplies one unambiguous year. */
+export function titlePublicationYear(
+  value: string,
+): HistoricalYear | undefined {
+  const date = normalizeTemporalNumerals(value).trim().normalize("NFKC");
+  const year = "(\\d{4})";
+  const month = "(?:0?[1-9]|1[0-2])";
+  const day = "(?:0?[1-9]|[12]\\d|3[01])";
+  const monthName =
+    "(?:Jan(?:uary|uar)?|Feb(?:ruary|ruar)?|Mar(?:ch)?|März|Apr(?:il)?|May|Mai|Jun(?:e|i)?|Jul(?:y|i)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Okt(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|Dez(?:ember)?)\\.?";
+  const patterns = [
+    year + "(?:-" + month + "(?:-" + day + ")?)?",
+    day + "[./]" + month + "[./]" + year,
+    month + "/" + day + "/" + year,
+    "(?:" + day + "\\.?\\s+)?" + monthName + "\\s+" + year,
+    monthName + "\\s+" + day + ",?\\s+" + year,
+  ];
+  for (const pattern of patterns) {
+    const match = new RegExp("^" + pattern + "$", "iu").exec(date);
+    if (!match) continue;
+    const parsed = Number(match[1]);
+    if (parsed >= 1000 && parsed <= 2099) return { era: "CE", year: parsed };
+  }
 }
 
 /** Recognize explicit intervals/centuries in eligible scope prose. Never combine

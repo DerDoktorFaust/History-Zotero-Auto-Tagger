@@ -446,6 +446,7 @@ async function pipeline(
   title = "Local institutions, 1933–1945",
   options: {
     abstract?: string;
+    publicationDate?: string;
     document?: Parameters<typeof classifyPublication>[2];
     failChronology?: boolean;
   } = {},
@@ -457,7 +458,7 @@ async function pipeline(
     abstract:
       options.abstract ??
       "This book examines local institutions during 1933–1945.",
-    publicationDate: "2026",
+    publicationDate: options.publicationDate ?? "2026",
   };
   const settings = {
     ...proposal().settings,
@@ -588,12 +589,120 @@ test("references to remembered, inherited, or contextual dates defer to inferenc
     "West Germany and the Iron Curtain: Environment, Economy, and Culture in the Borderlands",
     "Catalogue of Printed Maps (1999)",
     "Agriculture in 1933 villages",
+    "Remembering the Third Reich since 1945",
+    "Germany since the Second World War",
+    "German forestry, digitized since 1995",
+    "Archivakten seit 1945 digitalisiert",
   ])
     assert.deepEqual(
-      mapTitleChronology(engine, title, [passage(title)]).decisions,
+      mapTitleChronology(engine, title, [passage(title)], "2012").decisions,
       [],
       title,
     );
+});
+
+test("English and German relative title endpoints use the Zotero publication year", () => {
+  for (const [title, literal, date] of [
+    [
+      "An Environmental History of the UK Defence Estate, 1945 to the Present",
+      "1945 to the Present",
+      "2012",
+    ],
+    ["Reconstruction, 1945–present", "1945–present", "2012-06-20"],
+    ["Public policy from 1945 to today", "from 1945 to today", "June 20, 2012"],
+    ["Germany since 1945", "since 1945", "2012-06"],
+    ["Since １９４５, German public policy", "Since １９４５", "2012"],
+    ["Umweltpolitik von 1945 bis heute", "von 1945 bis heute", "20. Juni 2012"],
+    [
+      "Stadtplanung, 1945 bis zur Gegenwart",
+      "1945 bis zur Gegenwart",
+      "20.06.2012",
+    ],
+    ["Deutschland seit 1945: Staat und Gesellschaft", "seit 1945", "2012"],
+  ] as const) {
+    const result = mapTitleChronology(engine, title, [passage(title)], date);
+    assert.deepEqual(
+      result.decisions.map((d) => d.termId),
+      ["chrono.20th-century", "chrono.21st-century"],
+      title,
+    );
+    const [scope] = result.scopes;
+    assert.equal(scope?.expression, literal, title);
+    assert.deepEqual(scope?.start, { era: "CE", year: 1945 }, title);
+    assert.deepEqual(scope?.end, { era: "CE", year: 2012 }, title);
+    assert.equal(scope?.granularity, "century", title);
+    assert.match(scope!.reason, /Zotero publication year 2012/u);
+  }
+});
+
+test("missing or ambiguous publication dates establish only the starting bin", async () => {
+  const title = "Germany since 1945";
+  for (const date of [
+    "",
+    "n.d.",
+    "ca. 2012",
+    "2012/2013",
+    "2012–2014",
+    "2012?",
+    "2012-99-99",
+  ]) {
+    const result = mapTitleChronology(engine, title, [passage(title)], date);
+    assert.deepEqual(
+      result.decisions.map((d) => d.termId),
+      ["chrono.20th-century"],
+      date,
+    );
+    assert.equal(result.scopes[0]?.precision, "open", date);
+    assert.equal(result.scopes[0]?.partial, true, date);
+    assert.equal(result.scopes[0]?.end, undefined, date);
+  }
+  const { p, chronologyRequests } = await pipeline(
+    [yearScope(2001, 2008, "M-abstract-1")],
+    title,
+    {
+      publicationDate: "",
+      abstract:
+        "This book examines institutional reforms between 2001 and 2008 in a dedicated study of German local government.",
+    },
+  );
+  assert.ok(chronologyRequests > 0);
+  assert.ok(p.result.assignedTermIds.includes("chrono.20th-century"));
+  assert.ok(p.result.assignedTermIds.includes("chrono.2000s"));
+});
+
+test("reversed relative intervals are withheld and do not turn into year tags", () => {
+  const title = "Regional policy, 2015 to the present";
+  const result = mapTitleChronology(engine, title, [passage(title)], "2012");
+  assert.deepEqual(result.decisions, []);
+  assert.equal(result.scopes[0]?.status, "withheld");
+  assert.match(result.scopes[0]!.reason, /publication year 2012 precedes/u);
+  assert.deepEqual(result.scopes[0]?.end, { era: "CE", year: 2012 });
+});
+
+test("relative scopes share normal decade inheritance and retain endpoints in compact diagnostics", async () => {
+  const title = "Germany since 1995";
+  const { p, chronologyRequests } = await pipeline([], title, {
+    publicationDate: "2012",
+    abstract: "",
+  });
+  assert.equal(chronologyRequests, 0);
+  assert.deepEqual(
+    p.result.assignedTermIds.filter((id) => id.startsWith("chrono.")).sort(),
+    [
+      "chrono.1990s",
+      "chrono.2000s",
+      "chrono.2010s",
+      "chrono.20th-century",
+      "chrono.21st-century",
+    ],
+  );
+  assert.equal(
+    p.result.terms.find((t) => t.termId === "chrono.21st-century")?.status,
+    "inherited",
+  );
+  const trace = p.compactDiagnostics?.chronology?.scopes[0];
+  assert.equal(trace?.expression, "since 1995");
+  assert.deepEqual(trace?.end, { era: "CE", year: 2012 });
 });
 
 test("metadata-only title coverage needs no chronology request and keeps inherited ancestors", async () => {

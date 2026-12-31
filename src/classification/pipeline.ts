@@ -575,7 +575,12 @@ export async function classifyPublication(
     warnings.push(
       `${file.attachment.key}: extracted text retained in diagnostics, but no passages could be attributed reliably to the parent publication.`,
     );
-  const titleChronology = mapTitleChronology(engine, metadata.title, passages);
+  const titleChronology = mapTitleChronology(
+    engine,
+    metadata.title,
+    passages,
+    metadata.publicationDate,
+  );
   const principalFrames = principalFrameConstraints(metadata.title, engine);
   const diagnostics: ClassificationDiagnostics | undefined = options.diagnostics
     ? {
