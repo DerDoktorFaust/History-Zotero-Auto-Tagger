@@ -12,6 +12,7 @@ import {
   adjudicate,
   createInventory,
   adjudicationSchema,
+  type CandidateScore,
 } from "../src/classification/adjudication.ts";
 import { classifyPublication } from "../src/classification/pipeline.ts";
 import { reduceRedundant } from "../src/classification/dimensions.ts";
@@ -580,3 +581,175 @@ test("pipeline retains inherited disciplinary provenance alongside score-1 direc
   assert.ok(dimension.selectedTermIds.includes(sociology.termId));
   assert.equal(result.adjudication!.coverage.invalid, 0);
 });
+
+const geographicReplays: {
+  name: string;
+  direct: string[];
+  ancestors: Record<string, CandidateScore>;
+  paths: string[][];
+  citeDisagreement?: boolean;
+}[] = [
+  {
+    name: "United States and Caribbean",
+    direct: ["united-states", "caribbean"],
+    ancestors: { "north-america": null, americas: 1 },
+    paths: [
+      ["united-states", "north-america", "americas"],
+      ["caribbean", "americas"],
+    ],
+  },
+  {
+    name: "United States, Germany and India",
+    direct: ["united-states", "germany", "india"],
+    ancestors: { "north-america": 0, americas: 2, "central-europe": 1 },
+    paths: [
+      ["united-states", "north-america", "americas"],
+      ["germany", "central-europe", "europe"],
+      ["india", "south-asia", "asia"],
+    ],
+  },
+  {
+    name: "cited geographic scope disagreement",
+    direct: ["united-states"],
+    ancestors: { "north-america": 0 },
+    paths: [["united-states", "north-america", "americas"]],
+    citeDisagreement: true,
+  },
+  {
+    name: "overseas-only study without an accepted continental assignment",
+    direct: [],
+    ancestors: { "united-states": 1, "north-america": 2 },
+    paths: [],
+  },
+];
+
+for (const replay of geographicReplays)
+  test(`mocked geographic classification preserves scope and paths for ${replay.name}`, async () => {
+    const ancestorScores = new Map(Object.entries(replay.ancestors));
+    const concepts = [...replay.direct, ...ancestorScores.keys()].map(
+      (id) => engine.get(`geo.${id}`)!.label,
+    );
+    const fixture = {
+      ...metadata,
+      title: `Comparative scope notes (${concepts.join(" / ")})`,
+      abstract: replay.citeDisagreement
+        ? "This study investigates political participation under United States administration exclusively in Hawaiʻi. North America is discussed only to delimit the geographic scope."
+        : replay.direct.length
+          ? `This comparative study examines political participation across ${concepts.join(", ")}. It argues that civic organizations shaped representation and administrative practice.`
+          : "This study examines civic organizations solely in Hawaiʻi. It discusses United States administration and contrasts the islands with North America as background.",
+      itemType: "journalArticle",
+    };
+    const offered = new Set<string>();
+    const client = new LocalModelClient(settings, async (_m, _u, raw) => {
+      const p = JSON.parse(
+        (raw as { messages: { content: string }[] }).messages[1]!.content,
+      );
+      if (p.temporalEvidenceRefs) return response({ scopes: [] });
+      if (!p.expectedIds)
+        return response({
+          concepts: concepts.map((concept) => ({
+            facet: "geography",
+            concept,
+            uncertain: false,
+            evidence: ["M-abstract-1"],
+          })),
+          queries: [],
+        });
+      return response({
+        decisions: p.expectedIds.map((termId: string) => {
+          offered.add(termId);
+          const id = termId.replace(/^geo\./u, "");
+          const direct =
+            termId.startsWith("geo.") && replay.direct.includes(id);
+          const disagreement =
+            replay.citeDisagreement && id === "north-america";
+          const score = ancestorScores.get(id);
+          return {
+            id: termId,
+            score: direct ? 3 : score === undefined ? 0 : score,
+            evidence: direct || disagreement ? ["M-abstract-1"] : [],
+            rationale: disagreement
+              ? "The abstract conflicts with the continental scope."
+              : direct
+                ? "The place is a principal object of the comparative study."
+                : "Insufficient independent coverage.",
+            scholarly: { relationship: "not_applicable", explanation: "" },
+          };
+        }),
+        checks: p.checkDimensions.map((id: string) => ({
+          id,
+          status: "not_applicable",
+          rationale: "No independent assignment.",
+        })),
+      });
+    });
+    const classified = await classifyPublication(
+      engine,
+      fixture,
+      {
+        source: "metadata-only",
+        sections: [],
+        extractionMs: 0,
+        incomplete: true,
+        warnings: [],
+      },
+      client,
+      new Cancellation(),
+    );
+    const report = classified.compactDiagnostics!;
+    for (const [id, score] of ancestorScores) {
+      const termId = `geo.${id}`;
+      assert.ok(
+        offered.has(termId),
+        `Ancestor ${termId} was never adjudicated`,
+      );
+      const candidate = classified.adjudication!.inventory.find(
+        (c) => c.id === termId,
+      )!;
+      assert.equal(candidate.judgment?.score, score);
+      assert.notEqual(candidate.assessment?.status, "direct");
+    }
+    assert.deepEqual(
+      classified.result.assignedTermIds.filter((id) => id.startsWith("geo.")),
+      [...new Set(replay.paths.flat().map((id) => `geo.${id}`))].sort(),
+    );
+    for (const path of replay.paths) {
+      const ids = path.map((id) => `geo.${id}`);
+      assert.equal(
+        report.assignments.find((a) => a.id === ids[0])?.source,
+        "direct",
+      );
+      const ancestor = report.assignments.find((a) => a.id === ids.at(-1));
+      assert.equal(ancestor?.source, "hierarchy_or_implication");
+      assert.ok(
+        (ancestor.inferencePaths as string[][]).some(
+          (p) => p.join("/") === ids.join("/"),
+        ),
+      );
+    }
+    const conflicts = classified.result.conflicts.filter((c) =>
+      c.termId.startsWith("geo."),
+    );
+    assert.deepEqual(
+      conflicts,
+      replay.citeDisagreement
+        ? [
+            {
+              termId: "geo.north-america",
+              kind: "geographic-scope-disagreement",
+              path: ["geo.united-states", "geo.north-america"],
+            },
+          ]
+        : [],
+    );
+    assert.deepEqual(report.completion.conflicts, classified.result.conflicts);
+    if (replay.direct.length) {
+      const geography = classified.result.dimensions!.find(
+        (d) => d.id === "geography",
+      )!;
+      assert.equal(
+        geography.status,
+        replay.citeDisagreement ? "unresolved" : "classified",
+      );
+    }
+  });

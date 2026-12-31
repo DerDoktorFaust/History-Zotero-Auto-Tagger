@@ -139,6 +139,9 @@ function fixture(t) {
     corruptXpi: false,
     corruptSums: false,
     rawCached: false,
+    staleFeedReads: 0,
+    simulateVisibilityLag: false,
+    staleReleaseReads: [],
     zenodo: [],
     uploadFailure: false,
     failedStep: undefined,
@@ -162,8 +165,12 @@ function fixture(t) {
           default_branch: "main",
           permissions: { push: true },
         });
-      if (route.startsWith("/releases?"))
-        return fmt([state.release ? [state.release] : []]);
+      if (route.startsWith("/releases?")) {
+        const visible = state.staleReleaseReads.length
+          ? state.staleReleaseReads.shift()
+          : state.release;
+        return fmt([visible ? [visible] : []]);
+      }
       if (route === "/git/refs") {
         assert.ok(args.includes("POST"));
         const ref = args.find((a) => a.startsWith("ref=")).slice(4);
@@ -193,6 +200,11 @@ function fixture(t) {
           name: args[args.indexOf("--title") + 1],
           body: readFileSync(args[args.indexOf("--notes-file") + 1], "utf8"),
         };
+        if (state.simulateVisibilityLag)
+          state.staleReleaseReads.push(undefined, {
+            ...state.release,
+            body: "",
+          });
       } else if (args[1] === "upload") {
         for (const path of args.slice(3, -2)) {
           const name = path.split("/").at(-1);
@@ -212,7 +224,11 @@ function fixture(t) {
             throw new Error("Interrupted upload after first asset");
           }
         }
+        if (state.simulateVisibilityLag)
+          state.staleReleaseReads.push({ ...state.release, assets: [] });
       } else if (args[1] === "edit") {
+        if (state.simulateVisibilityLag)
+          state.staleReleaseReads.push({ ...state.release });
         assert.ok(args.includes("--draft=false"));
         assert.equal(state.release.assets.length, 2);
         state.publishes++;
@@ -255,13 +271,13 @@ function fixture(t) {
   async function download(input) {
     const url = new URL(input);
     let bytes;
-    if (url.href === updateUrl)
+    if (url.href === updateUrl) {
+      const cached = state.rawCached || state.staleFeedReads > 0;
+      if (state.staleFeedReads > 0) state.staleFeedReads--;
       bytes = Buffer.from(
-        state.rawCached
-          ? remote("show", `${base}:updates.json`)
-          : remote("show", "main:updates.json"),
+        remote("show", cached ? `${base}:updates.json` : "main:updates.json"),
       );
-    else if (url.origin === "https://zenodo.org") {
+    } else if (url.origin === "https://zenodo.org") {
       assert.equal(url.pathname, "/api/records");
       assert.equal(url.searchParams.get("all_versions"), "true");
       bytes = fmt({ hits: { total: state.zenodo.length, hits: state.zenodo } });
@@ -282,6 +298,7 @@ function fixture(t) {
       args,
       run,
       download,
+      wait: async () => {},
       now: () => new Date(ci + "T00:00:00Z"),
       ask: async (prompt) => {
         state.review.push(prompt);
@@ -327,6 +344,34 @@ test("release fails closed on required checks, preexisting tag and a dirty check
   await assert.rejects(f.invoke([version]), /already exists/u);
   f.write("README.md", f.read("README.md") + "Local edit\n");
   await assert.rejects(f.invoke([version, "--dry-run"]), /local changes/u);
+});
+
+test("release tolerates stale GitHub observations without repeating publication writes", async (t) => {
+  const f = fixture(t);
+  f.state.simulateVisibilityLag = true;
+  f.state.staleFeedReads = 2;
+  await f.invoke([version]);
+  assert.deepEqual(
+    [f.state.tags, f.state.creates, f.state.publishes, f.state.uploaded.size],
+    [1, 1, 1, 2],
+  );
+  assert.match(
+    f.state.output.join("\n"),
+    /verified both public assets and Zotero's update feed/u,
+  );
+  assert.equal(f.state.staleFeedReads, 0);
+  assert.equal(f.state.staleReleaseReads.length, 0);
+});
+
+test("a mismatched existing draft is rejected before further uploads", async (t) => {
+  const f = fixture(t);
+  f.state.uploadFailure = true;
+  await assert.rejects(f.invoke([version]), /Interrupted upload/u);
+  f.state.release.body += "\nUnreviewed edit.";
+  await assert.rejects(f.invoke([version]), /metadata differs/u);
+  assert.equal(f.state.release.draft, true);
+  assert.equal(f.state.uploaded.size, 1);
+  assert.equal(f.state.publishes, 0);
 });
 
 test("interrupted upload resumes without overwrites; public asset mismatch prevents Zotero advertising", async (t) => {

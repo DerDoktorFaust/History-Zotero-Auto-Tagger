@@ -489,4 +489,17 @@ test("redundancy reduction respects blocked paths and preserves independently su
   });
   assert.ok(result.assignedTermIds.includes("geo.central-europe"));
   assert.ok(!result.assignedTermIds.includes("geo.germany"));
+  const independentlySupported = engine.evaluate({
+    publication: metadata.publication,
+    decisions: reduceRedundant(engine, [
+      direct("geo.bavaria"),
+      direct("geo.germany"),
+    ]),
+  });
+  const germany = independentlySupported.terms.find(
+    (term) => term.termId === "geo.germany",
+  )!;
+  assert.equal(germany.status, "direct");
+  assert.deepEqual(germany.assessments, [direct("geo.germany")]);
+  assert.deepEqual(germany.inferencePaths, [["geo.bavaria", "geo.germany"]]);
 });

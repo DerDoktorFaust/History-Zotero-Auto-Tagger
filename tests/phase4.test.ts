@@ -533,7 +533,7 @@ test("adaptive review uses unseen passages, retains uncertainty and protects aga
   const progress: string[] = [];
   const proposal = await classifyPublication(
     engine,
-    metadata,
+    { ...metadata, title: "An inquiry into historical change" },
     document,
     new LocalModelClient(
       { ...settings, thorough: true, maxRequests: 24 },

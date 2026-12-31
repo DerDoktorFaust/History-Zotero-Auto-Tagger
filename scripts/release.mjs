@@ -15,6 +15,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, URL, URLSearchParams } from "node:url";
 import process from "node:process";
 import console from "node:console";
@@ -100,7 +101,7 @@ function saveState(path, value) {
   renameSync(next, path);
 }
 
-function context(root, run) {
+function context(root, run, wait) {
   const call = (bin, args, opts = {}) => run(bin, args, { cwd: root, ...opts });
   const git = (...args) => call("git", args).toString().trim();
   const api = (route, ...args) =>
@@ -175,6 +176,7 @@ function context(root, run) {
     git("for-each-ref", "--format=%(objectname)", `refs/tags/${tag}`);
   return {
     root,
+    wait,
     call,
     git,
     api,
@@ -367,6 +369,17 @@ function verifyAssets(release, expected) {
   return names;
 }
 
+// GitHub's read endpoints can briefly lag successful writes. Retry only
+// observation; the create, upload, publish and push operations remain single.
+async function waitForVisibility(wait, delays, check, message) {
+  for (const ms of [0, ...delays]) {
+    if (ms) await wait(ms);
+    const visible = await check();
+    if (visible) return visible;
+  }
+  throw new Error(message);
+}
+
 async function publicBytes(url, download) {
   const response = await download(url, {
     cache: "no-store",
@@ -441,6 +454,22 @@ async function publish(ctx, dir, state, statePath, download, print) {
     [xpiName(version), { path: local.path, bytes: local.bytes }],
     ["SHA256SUMS", { path: sumsFile, bytes: local.sums }],
   ]);
+  const matchesMetadata = (value) =>
+    value?.tag_name === tag &&
+    value.name === title &&
+    !value.prerelease &&
+    typeof value.body === "string" &&
+    value.body.trimEnd() === notes.toString().trimEnd();
+  const observeRelease = (accept, message) =>
+    waitForVisibility(
+      ctx.wait,
+      [250, 500, 1000, 2000, 4000, 8000],
+      () => {
+        const value = ctx.release(tag);
+        return matchesMetadata(value) && accept(value) ? value : undefined;
+      },
+      message,
+    );
   let release = ctx.release(tag);
   if (!release) {
     ctx.gh(
@@ -453,16 +482,13 @@ async function publish(ctx, dir, state, statePath, download, print) {
       "--notes-file",
       notesFile,
     );
-    release = ctx.release(tag);
+    release = await observeRelease(
+      (value) => value.draft,
+      "The reviewed draft did not become visible after creation. Rerun the release command to resume.",
+    );
   }
   const review = (value) => {
-    if (
-      !value ||
-      value.tag_name !== tag ||
-      value.name !== title ||
-      value.prerelease ||
-      value.body.trimEnd() !== notes.toString().trimEnd()
-    )
+    if (!matchesMetadata(value))
       throw new Error(
         "GitHub release metadata differs from the reviewed draft.",
       );
@@ -488,18 +514,24 @@ async function publish(ctx, dir, state, statePath, download, print) {
     verifyDraft(release.assets);
     if (missing.length) {
       ctx.gh("upload", tag, ...missing);
-      release = ctx.release(tag);
-      if (review(release).length !== expected.size || !release.draft)
-        throw new Error(
-          "The reviewed draft and both release assets must be available before publication.",
-        );
+      release = await observeRelease(
+        (value) =>
+          value.draft && verifyAssets(value, expected).length === expected.size,
+        "The reviewed draft and both release assets must be available before publication.",
+      );
       verifyDraft(release.assets);
     }
     if (releaseRefs(ctx, tag).tagCommit !== commit)
       throw new Error("Remote tag changed before publication.");
     ctx.gh("edit", tag, "--verify-tag", "--draft=false", "--latest");
+    release = await observeRelease(
+      (value) =>
+        !value.draft &&
+        value.published_at &&
+        verifyAssets(value, expected).length === expected.size,
+      "The verified release did not become visible after publication. Rerun the release command to resume.",
+    );
   }
-  release = ctx.release(tag);
   if (
     review(release).length !== expected.size ||
     release.draft ||
@@ -549,14 +581,21 @@ async function publish(ctx, dir, state, statePath, download, print) {
   )
     throw new Error("Recovery feed commit differs from the verified update.");
   advanceMain(ctx, commit, state.feedCommit);
-  const publicFeed = JSON.parse(await publicBytes(updateUrl, download));
-  const advertised = readUpdateEntries(publicFeed).find(
-    (entry) => entry.version === version,
+  // Raw GitHub advertises a five-minute cache lifetime. Check the canonical
+  // URL Zotero uses through a full cache lifetime before leaving recovery pending.
+  await waitForVisibility(
+    ctx.wait,
+    [1000, 2000, 4000, 8000, 15000, 30000, 60000, 60000, 60000, 60000],
+    async () => {
+      const publicFeed = JSON.parse(await publicBytes(updateUrl, download));
+      return readUpdateEntries(publicFeed).some(
+        (entry) =>
+          entry.version === version &&
+          entry.update_hash === verified.update_hash,
+      );
+    },
+    "The raw public feed has not caught up. Rerun the release command to verify it.",
   );
-  if (advertised?.update_hash !== verified.update_hash)
-    throw new Error(
-      "The raw public feed has not caught up. Rerun the release command to verify it.",
-    );
   state.completed = true;
   saveState(statePath, state);
   print(
@@ -916,6 +955,7 @@ export async function runRelease({
   ask,
   print = console.log,
   download = globalThis.fetch,
+  wait = delay,
   now = () => new Date(),
 }) {
   const flags = args.filter((arg) => arg.startsWith("--"));
@@ -935,7 +975,7 @@ export async function runRelease({
       "Publication requires an interactive terminal. Use --dry-run to preview.",
     );
   if (!syncing) releaseAssetUrl(positionals[0]);
-  const ctx = context(root, run);
+  const ctx = context(root, run, wait);
   ctx.clean();
   ctx.authenticated();
   if (syncing) await syncDoi(ctx, ask, print, download, dryRun);

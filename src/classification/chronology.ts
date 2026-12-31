@@ -20,7 +20,8 @@ import {
 import { record } from "../llm/client.ts";
 import type { Assessment } from "../vocabulary/classification.ts";
 import type { VocabularyEngine } from "../vocabulary/engine.ts";
-import { normalizeSpacing } from "../vocabulary/normalization.ts";
+import { normalize, normalizeSpacing } from "../vocabulary/normalization.ts";
+import { titleAdjectiveVariants } from "./identity.ts";
 import {
   normalizeQuote,
   passageCost,
@@ -486,20 +487,23 @@ const titleReference =
 const sinceTitle = /\b(?:since|seit)\b/iu;
 
 function namedTitleScopes(engine: VocabularyEngine, title: string) {
-  const original = normalizeSpacing(title);
-  // German temporal phrases often use a declined first adjective. Resolve its
-  // nominative form against the active vocabulary's own labels and aliases.
-  const germanAdjective =
-    /(\b(?:im|in dem|in der|während des|während der|unter dem|zur zeit des|zur zeit der)\s+)(\p{L}{3,}?)(?:en|em|es)\b/giu;
-  const variants = [
-    original,
-    ...["er", "es", "e"]
-      .map((ending) => original.replace(germanAdjective, "$1$2" + ending))
-      .filter((variant) => variant !== original),
-  ];
+  const variants = titleAdjectiveVariants(normalizeSpacing(title));
   const matches = variants.flatMap((variant) =>
     engine.retrieval.matchText(variant).flatMap((signal) => {
-      if (signal.kind === "contextual") return [];
+      const existingAlias =
+        signal.kind === "contextual" &&
+        engine.contextualLookup(signal.expression)?.title_geography &&
+        engine.lookup(signal.expression);
+      const ids =
+        signal.kind !== "contextual"
+          ? signal.candidateTermIds
+          : existingAlias &&
+              existingAlias.aliases.some(
+                (name) => normalize(name) === normalize(signal.expression),
+              )
+            ? [existingAlias.id]
+            : [];
+      if (!ids.length) return [];
       const needle = normalizeSpacing(signal.expression);
       const folded = variant.toLowerCase();
       const index = folded.indexOf(needle.toLowerCase());
@@ -517,7 +521,7 @@ function namedTitleScopes(engine: VocabularyEngine, title: string) {
         return [];
       if (after && !/^\s*(?:[,:;.!?)]|[–—]\s|\s+(?:and|und)\s)/u.test(after))
         return [];
-      return signal.candidateTermIds.flatMap((id) => {
+      return ids.flatMap((id) => {
         const term = engine.get(id);
         const dates = term?.historical_dates;
         if (

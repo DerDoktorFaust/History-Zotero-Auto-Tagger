@@ -55,19 +55,29 @@ for t in ts:
         assert a['identifier'] in a['verification_source']
     if t['facet']!='chronology' and 'historical_dates' in t:
         assert t['historical_dates']['inherit_calendar'] is False
-# Contextual lookup is a separate index. A contextual expression may match a
-# canonical label (e.g. SS), but never an exact alias.
+# An annotated geographic expression may also be a controlled alias if it
+# retains that alias's target alongside the geographic interpretation.
 contextual = {}
-exact_aliases = {norm(a) for t in ts for a in t["aliases"]}
+exact_aliases = {norm(a): t["id"] for t in ts for a in t["aliases"]}
 canonical = {norm(t["label"]): t["id"] for t in ts}
 for row in v["contextual_search_expressions"]:
     expression = norm(row["expression"])
     candidates = row["candidate_term_ids"]
-    assert expression and expression not in contextual and expression not in exact_aliases
+    rule = row.get("title_geography")
+    assert expression and expression not in contextual
+    assert expression not in exact_aliases or (rule and exact_aliases[expression] in candidates)
     assert candidates and len(set(candidates)) == len(candidates) and set(candidates) <= by_id.keys()
     assert row["scope_note"].strip()
     if expression in canonical:
         assert canonical[expression] in candidates
+    if rule is not None:
+        assert set(rule) <= {"term_id", "years", "context"}
+        assert rule["term_id"] in candidates and by_id[rule["term_id"]]["facet"] == "geography"
+        if "years" in rule:
+            assert len(rule["years"]) == 2 and all(type(y) is int for y in rule["years"])
+            assert 1 <= rule["years"][0] <= rule["years"][1] <= 2099
+        if "context" in rule:
+            assert "years" in rule and rule["context"] and all(isinstance(c, str) and c.strip() for c in rule["context"])
     contextual[expression] = candidates
 
 def closure(id,edge,trail=()):
@@ -221,7 +231,14 @@ lines.extend([f'| **Total** | **{len(ts):,}** |','','## Classification rules',''
 lines.extend(f'{i}. {r}' for i,r in enumerate(v['classification_rules'],1))
 lines.extend(["", "## Contextual search expressions", "", "These expressions nominate candidates for review. A canonical label that is also a contextual expression remains usable in a controlled ID or label selection field.", "", "| Expression | Candidate terms | Scope |", "|---|---|---|"])
 for row in v["contextual_search_expressions"]:
-    lines.append(f"| {row['expression']} | {names(row['candidate_term_ids'])} | {row['scope_note']} |")
+    rule = row.get("title_geography")
+    title_note = ""
+    if rule:
+        title_note = f" Eligible title geography — {names([rule['term_id']])}."
+        if "years" in rule:
+            start, end = rule["years"]
+            title_note += f" Requires title dates within {start}–{end}" + (" or a historical cue in an undated title." if rule.get("context") else ".")
+    lines.append(f"| {row['expression']} | {names(row['candidate_term_ids'])} | {row['scope_note']}{title_note} |")
 for f in v['facets']:
     fid=f['id']; arr=[t for t in ts if t['facet']==fid]
     lines.extend(['',f'## {f["name"]} ({len(arr)})','',f['definition']+' '+f['assignment_rule'],''])

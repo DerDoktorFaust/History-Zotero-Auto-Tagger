@@ -1,6 +1,6 @@
 # Scholarly History Vocabulary
 
-Reviewed version **0.2.2** · **1,562 terms** · created 2026-12-22.
+Reviewed version **0.2.4** · **1,562 terms** · created 2026-12-22.
 
 Each term has a stable ID and definition. Contextual expressions are listed separately and require evidence-led selection. Terms appear once under a representative broader heading in their primary facet. All broader links and additional relationships are listed explicitly. **Inherits** shows the only automatic parents. Reference links occur on verified authority entries. See [provenance and licensing](provenance.md) for attribution and review boundaries.
 
@@ -25,8 +25,8 @@ Each term has a stable ID and definition. Contextual expressions are listed sepa
 2. Substantive relevance governs classification without arbitrary tag counts or mandatory population of every facet. Allow multiple applicable facets and multiple appropriate terms in each.
 3. Classify from title, abstract, metadata and representative text. Evidence of central treatment, explanatory importance or a meaningful portion of the work supports assignment. Incidental mention, authorship, publisher location and an existing collection alone do not.
 4. Store each item–term ID once with independent direct evidence, inference paths, and review status. Withhold uncertain or rejected assignments. Record evidence and rationale for each direct decision. New terms require separate approval.
-5. Broader expresses a curated retrieval parent. Implies is the explicit subset eligible for automatic inheritance. Traverse implies from accepted direct IDs, stopping at uncertain or rejected IDs and flagging each conflicting path. Preserve other independent accepted paths and direct evidence, including direct support for inherited IDs. Deduplicate displayed tags and recompute paths when evidence or the graph changes. Related is symmetric and never inherited.
-6. Geographic inheritance represents historical geographical frames and containment. Historical polity, former territory and modern sovereignty are separately assessed. Conditional broader links are browse-only whenever historical extent is variable.
+5. Broader expresses a curated retrieval parent. Implies is the explicit subset eligible for automatic inheritance. Traverse implies from accepted direct IDs, stopping at IDs with review-blocking uncertain or rejected assessments and flagging each conflicting path. Preserve other independent accepted paths and direct evidence, including direct support for inherited IDs. Deduplicate displayed tags and recompute paths when evidence or the graph changes. Related is symmetric and never inherited.
+6. Geographic inheritance represents historical geographical frames and containment. Historical polity, former territory and modern sovereignty are separately assessed. Conditional broader links are browse-only whenever historical extent is variable. A model assessment of independent direct relevance does not veto a valid geographic implication. A cited scope disagreement is surfaced for review.
 7. Calendar tags describe substantive historical coverage rather than publication date. Operational CE bins are 1–99 CE for 1st Century and (n−1)×100 through n×100−1 for subsequent centuries; 1800–1899 and 1900–1999 contain their listed decades. BCE bins run n×100 BCE through ((n−1)×100+1) BCE, inclusive, with no year zero.
 8. Assign all substantively supported calendar bins. Preserve the work’s original coverage statement and use date ranges to suggest provisional finer bins when continuous treatment is unconfirmed. Named periods and events have descriptive dates and imply no calendar tags. Date overlap alone never assigns a period. Show inclusive calendar ranges in review.
 9. Events inherit only substantively entailed broader events or categories. Never propagate assignments down to subordinate campaigns or participants.
@@ -76,6 +76,18 @@ These expressions nominate candidates for review. A canonical label that is also
 | Völkerwanderung | Migrations of Late Antiquity, Migration Period (Era) | Distinguish the historical processes from periodization. |
 | War Disabled | Disabled Veterans, Disabled Soldiers, War Disability | Distinguish current service, former service and civilian disability. |
 | WHO | World Health Organization | Require the original uppercase acronym and evidence of the named organization in prose. |
+| Nazi Germany | Germany, Nazi Period | Use Germany for the historical geographic frame and Nazi Period for substantive coverage of the era. Eligible title geography — Germany. |
+| Third Reich | Germany, Nazi Period | Use Germany for the historical geographic frame and Nazi Period for substantive coverage of the era. Eligible title geography — Germany. |
+| Drittes Reich | Germany, Nazi Period | Use Germany for the historical geographic frame and Nazi Period for substantive coverage of the era. Eligible title geography — Germany. |
+| Nationalsozialistisches Deutschland | Germany, Nazi Period | Use Germany for the historical geographic frame and Nazi Period for substantive coverage of the era. Eligible title geography — Germany. |
+| American South | United States | Regional scope in the southern United States. Assign United States for geographic discovery when the region is substantively studied. Eligible title geography — United States. |
+| Amerikanischer Süden | United States | Regional scope in the southern United States. Assign United States for geographic discovery when the region is substantively studied. Eligible title geography — United States. |
+| West Germany | Federal Republic of Germany (State), Germany | Distinguish the state during German division from a directional reference to part of Germany. Eligible title geography — Federal Republic of Germany (State). Requires title dates within 1949–1990 or a historical cue in an undated title. |
+| Westdeutschland | Federal Republic of Germany (State), Germany | Distinguish the state during German division from a directional reference to part of Germany. Eligible title geography — Federal Republic of Germany (State). Requires title dates within 1949–1990 or a historical cue in an undated title. |
+| East Germany | German Democratic Republic (State), Germany | Distinguish the state during German division from a directional reference to part of Germany. Eligible title geography — German Democratic Republic (State). Requires title dates within 1949–1990 or a historical cue in an undated title. |
+| Ostdeutschland | German Democratic Republic (State), Germany | Distinguish the state during German division from a directional reference to part of Germany. Eligible title geography — German Democratic Republic (State). Requires title dates within 1949–1990 or a historical cue in an undated title. |
+| Deutsches Reich | German Empire, Germany | Use German Empire only for the 1871–1918 polity. The name also covered later regimes. Germany remains a historical geographic frame. Eligible title geography — German Empire. Requires title dates within 1871–1918. |
+| German Reich | German Empire, Germany | Use German Empire only for the 1871–1918 polity. The name also covered later regimes. Germany remains a historical geographic frame. Eligible title geography — German Empire. Requires title dates within 1871–1918. |
 
 ## Geography and historical political entities (292)
 
@@ -113,7 +125,7 @@ Places, regions and historically situated political entities substantially exami
     - **Ancient Egypt** · geo.ancient-egypt — Ancient Egyptian polities and civilization.
       Broader — North Africa; Inherits — North Africa | Geographic context — North Africa
     - **Carthage** · geo.carthage — Ancient Punic city and polity in North Africa.
-      Broader — North Africa; Inherits — North Africa | Geographic context — North Africa | Use — Use for ancient Carthage and its political society; Mediterranean may be independently assigned.
+      Broader — North Africa; Inherits — None | Geographic context — North Africa | Use — Apply to ancient Carthage and its political society, including the wider Punic polity. Assign North Africa for treatment of the city or African territories and the Mediterranean where independently warranted.
     - **Egypt** · geo.egypt — Egyptian lands and polities.
       Broader — North Africa, Middle East; Inherits — North Africa, Middle East | Geographic context — North Africa, Middle East
     - **Libya** · geo.libya — Libyan territory and polity.
@@ -179,8 +191,8 @@ Places, regions and historically situated political entities substantially exami
       Broader — North America; Inherits — North America | Related — Central America | Geographic context — North America
     - **Mexico** · geo.mexico — Mexican territory and polity.
       Broader — North America, Latin America; Inherits — North America, Latin America | Geographic context — North America, Latin America
-    - **United States** · geo.united-states — United States polity and territories in the North American historical frame.
-      Aliases — USA, United States of America | Broader — North America; Inherits — None | Related — North America | Geographic context — North America | Use — Use for United States as a polity and historical frame. Separately establish North America or overseas spatial coverage where relevant.
+    - **United States** · geo.united-states — United States polity and lands in their North American geographic and historical frame.
+      Aliases — USA, United States of America | Broader — North America; Inherits — North America | Related — North America | Geographic context — North America | Use — Apply when the United States is substantively examined in its North American frame, including Alaska. For coverage centered solely on Hawaiʻi, overseas territories, or U.S. activity abroad, assess the places studied independently. U.S. administration, affiliation, or participation alone is insufficient.
   - **South America** · geo.south-america — South American continent.
     Broader — Americas; Inherits — Americas | Geographic context — Americas
     - **Argentina** · geo.argentina — Argentine territory and polity.
@@ -204,10 +216,6 @@ Places, regions and historically situated political entities substantially exami
 - **Antarctica** · geo.antarctica — Antarctic continent and surrounding region.
 - **Arctic** · geo.arctic — Circumpolar northern region.
 - **Asia** · geo.asia — Asian continent and its islands.
-  - **Afghanistan** · geo.afghanistan — Afghan territory and polity.
-    Broader — Asia; Inherits — Asia | Geographic context — Asia
-  - **Anatolia** · geo.anatolia — Asian peninsula historically called Asia Minor.
-    Aliases — Asia Minor | Broader — Asia, Middle East; Inherits — Asia, Middle East | Geographic context — Asia, Middle East
   - **Central Asia** · geo.central-asia — Central Asian steppe, oasis and mountain regions.
     Broader — Asia; Inherits — Asia | Geographic context — Asia
     - **Kazakhstan** · geo.kazakhstan — Kazakh lands and polity.
@@ -230,18 +238,20 @@ Places, regions and historically situated political entities substantially exami
       Broader — East Asia; Inherits — East Asia | Dates — 1368–1644 CE | Geographic context — East Asia
     - **Mongolia** · geo.mongolia — Mongolian lands and polity.
       Broader — East Asia; Inherits — East Asia | Geographic context — East Asia
-    - **Qing Empire** · geo.qing-empire — Multiethnic Qing dynastic empire encompassing China and Inner Asian territories.
-      Broader — East Asia; Inherits — None | Related — East Asia | Dates — 1644–1912 CE | Geographic context — East Asia
     - **Taiwan** · geo.taiwan — Taiwan island and associated polity.
       Broader — East Asia; Inherits — East Asia | Geographic context — East Asia
     - **Tang China** · geo.tang-china — China under Tang dynasty.
       Broader — East Asia; Inherits — East Asia | Dates — 618–907 CE | Geographic context — East Asia
     - **Yuan China** · geo.yuan-china — China under Mongol-led Yuan dynasty.
       Broader — East Asia; Inherits — East Asia | Dates — 1271–1368 CE | Geographic context — East Asia
+  - **Qing Empire** · geo.qing-empire — Multiethnic Qing dynastic empire encompassing China and Inner Asian territories.
+    Broader — Asia; Inherits — Asia | Related — East Asia | Dates — 1644–1912 CE | Geographic context — Asia | Use — Apply to the Qing dynastic polity across its Asian territories. Assess East Asia, Inner Asia, and specific lands according to the coverage.
   - **Siberia** · geo.siberia — Northern Asian region historically designated Siberia, with changing political incorporation.
     Broader — Asia; Inherits — Asia | Related — Russia | Geographic context — Asia
   - **South Asia** · geo.south-asia — Indian subcontinent and adjacent societies.
     Broader — Asia; Inherits — Asia | Geographic context — Asia
+    - **Afghanistan** · geo.afghanistan — Afghan territory and polity.
+      Broader — South Asia; Inherits — South Asia | Geographic context — South Asia
     - **Bangladesh** · geo.bangladesh — Bangladeshi territory and polity.
       Broader — South Asia; Inherits — South Asia | Geographic context — South Asia
     - **Bengal** · geo.bengal — Historical transboundary Bengal region.
@@ -282,6 +292,8 @@ Places, regions and historically situated political entities substantially exami
     Broader — Asia; Inherits — Asia | Geographic context — Asia
   - **West Asia** · geo.west-asia — Geographical region of western Asia; its extent differs from the political-cultural Middle East.
     Broader — Asia; Inherits — Asia | Related — Middle East | Geographic context — Asia
+    - **Anatolia** · geo.anatolia — Asian peninsula historically called Asia Minor.
+      Aliases — Asia Minor | Broader — West Asia, Middle East; Inherits — West Asia, Middle East | Geographic context — West Asia, Middle East
     - **Arabian Peninsula** · geo.arabian-peninsula — Peninsula between Red Sea and Persian Gulf.
       Broader — West Asia; Inherits — West Asia | Geographic context — West Asia
       - **Saudi Arabia** · geo.saudi-arabia — Saudi territory and polity.
@@ -289,7 +301,7 @@ Places, regions and historically situated political entities substantially exami
       - **Yemen** · geo.yemen — Yemeni territory and polity.
         Broader — Arabian Peninsula; Inherits — Arabian Peninsula | Geographic context — Arabian Peninsula
     - **Assyrian Empire** · geo.assyrian-empire — Ancient Assyrian imperial polities.
-      Broader — West Asia; Inherits — West Asia | Geographic context — West Asia
+      Broader — West Asia; Inherits — None | Geographic context — West Asia | Use — Apply to the Assyrian imperial polities, including phases extending into Egypt. Assess West Asia, North Africa, and specific regions according to the coverage.
     - **Babylonia** · geo.babylonia — Ancient Babylonian polities and region.
       Broader — West Asia; Inherits — West Asia | Geographic context — West Asia
     - **Iran** · geo.iran — Iranian lands and polities.
@@ -331,6 +343,10 @@ Places, regions and historically situated political entities substantially exami
 - **Eurasia** · geo.eurasia — Connected European and Asian continental landmass.
   Related — Mongol Empire
 - **Europe** · geo.europe — European continent and its islands.
+  - **Austria-Hungary** · geo.austria-hungary — Dual monarchy from 1867 to 1918.
+    Aliases — Österreich-Ungarn | Broader — Europe; Inherits — Europe | Related — Central Europe | Dates — 1867–1918 CE | Geographic context — Europe | Use — Apply to the European dual monarchy. Assess any overseas concessions or activities and specific European regions independently.
+  - **Austrian Empire** · geo.austrian-empire — Habsburg imperial state from 1804 to 1867.
+    Aliases — Kaisertum Österreich | Broader — Europe; Inherits — Europe | Related — Central Europe | Dates — 1804–1867 CE | Geographic context — Europe | Use — Apply to the European Habsburg imperial state of 1804 to 1867. Assess its constituent lands and regional coverage independently.
   - **Baltic Region** · geo.baltic-region — Lands around the Baltic Sea.
     Aliases — Baltic Sea Region | Broader — Europe; Inherits — Europe | Related — Königsberg | Geographic context — Europe
     - **Danzig** · geo.danzig — Port city Gdańsk across its successive political affiliations.
@@ -368,17 +384,13 @@ Places, regions and historically situated political entities substantially exami
       - **Republic of Ireland** · geo.republic-of-ireland — Independent Irish state.
         Aliases — Éire | Broader — Ireland; Inherits — Ireland | Geographic context — Ireland
     - **United Kingdom** · geo.united-kingdom — United Kingdom political entity.
-      Aliases — UK | Broader — British Isles; Inherits — British Isles | Related — Northern Ireland, British Empire | Geographic context — British Isles
+      Aliases — UK, Vereinigtes Königreich | Broader — British Isles; Inherits — British Isles | Related — Northern Ireland, British Empire | Geographic context — British Isles
   - **Central Europe** · geo.central-europe — Central European historical and geographical region.
-    Aliases — Mitteleuropa | Broader — Europe; Inherits — Europe | Related — Habsburg Monarchy, Austrian Empire, Austria-Hungary, Polish-Lithuanian Commonwealth, Kingdom of Hungary, Prussia | Geographic context — Europe | Use — Apply to Central Europe as a flexible historical geographical region. Regional labels carry no claim of sovereignty.
+    Aliases — Mitteleuropa | Broader — Europe; Inherits — Europe | Related — Habsburg Monarchy, Austrian Empire, Austria-Hungary, Polish-Lithuanian Commonwealth, Kingdom of Hungary, Prussia, Holy Roman Empire | Geographic context — Europe | Use — Apply to Central Europe as a flexible historical geographical region. Regional labels carry no claim of sovereignty.
     - **Austria** · geo.austria — Austrian lands and state.
       Aliases — Österreich | Broader — Central Europe; Inherits — Central Europe | Geographic context — Central Europe
       - **Vienna** · geo.vienna — City of Vienna.
         Aliases — Wien | Broader — Austria; Inherits — Austria | Geographic context — Austria
-    - **Austria-Hungary** · geo.austria-hungary — Dual monarchy from 1867 to 1918.
-      Aliases — Österreich-Ungarn | Broader — Central Europe; Inherits — None | Related — Central Europe | Dates — 1867–1918 CE | Geographic context — Central Europe
-    - **Austrian Empire** · geo.austrian-empire — Habsburg imperial state from 1804 to 1867.
-      Aliases — Kaisertum Österreich | Broader — Central Europe; Inherits — None | Related — Central Europe | Dates — 1804–1867 CE | Geographic context — Central Europe
     - **Bohemia** · geo.bohemia — Historical Bohemian lands.
       Aliases — Böhmen | Broader — Central Europe; Inherits — Central Europe | Geographic context — Central Europe
       - **Prague** · geo.prague — City of Prague.
@@ -408,13 +420,13 @@ Places, regions and historically situated political entities substantially exami
       - **Bremen** · geo.bremen — Bremen city and historical city-state.
         Broader — Germany; Inherits — Germany | Geographic context — Germany
       - **Federal Republic of Germany (State)** · geo.federal-republic-of-germany-state — Federal German state established in 1949.
-        Aliases — BRD, FRG | Broader — Germany; Inherits — Germany | Related — Federal Republic of Germany (Period) | Dates — 1949–present | Geographic context — Germany | Use — Apply for the federal state as a political entity since 1949. West Germany is a context-sensitive shorthand for the pre-1990 state; period coverage is separately assessed.
+        Aliases — BRD, FRG, Federal Republic of Germany, Bundesrepublik Deutschland | Broader — Germany; Inherits — Germany | Related — Federal Republic of Germany (Period) | Dates — 1949–present | Geographic context — Germany | Use — Apply for the federal state as a political entity since 1949. West Germany is a context-sensitive shorthand for the pre-1990 state; period coverage is separately assessed.
       - **Franconia** · geo.franconia — Franconian region.
         Aliases — Franken | Broader — Germany; Inherits — Germany | Geographic context — Germany
         - **Nuremberg** · geo.nuremberg — City of Nuremberg.
           Aliases — Nürnberg, Nuernberg | Broader — Franconia; Inherits — Franconia | Geographic context — Franconia
       - **German Democratic Republic (State)** · geo.german-democratic-republic-state — East German state from 1949 to 1990.
-        Aliases — DDR, GDR | Broader — Germany; Inherits — Germany | Related — German Democratic Republic (Period) | Dates — 1949–1990 CE | Geographic context — Germany | Use — Apply for the East German polity as an entity. Add the corresponding period tag where the era itself is substantive.
+        Aliases — DDR, GDR, German Democratic Republic, Deutsche Demokratische Republik | Broader — Germany; Inherits — Germany | Related — German Democratic Republic (Period) | Dates — 1949–1990 CE | Geographic context — Germany | Use — Apply for the East German polity as an entity. Add the corresponding period tag where the era itself is substantive.
       - **German Empire** · geo.german-empire — German federal empire established in 1871.
         Aliases — Deutsches Kaiserreich | Broader — Germany; Inherits — Germany | Related — Imperial Germany | Dates — 1871–1918 CE | Geographic context — Germany | Use — Apply to the German imperial political entity of 1871–1918. Imperial Germany denotes its era; colonial territories are independently assigned.
       - **Hamburg** · geo.hamburg — Hamburg city and historical city-state.
@@ -471,16 +483,10 @@ Places, regions and historically situated political entities substantially exami
         Aliases — Wuerttemberg | Broader — Germany; Inherits — Germany | Geographic context — Germany
         - **Stuttgart** · geo.stuttgart — City of Stuttgart.
           Broader — Württemberg; Inherits — Württemberg | Geographic context — Württemberg
-    - **Habsburg Monarchy** · geo.habsburg-monarchy — Composite dynastic territories ruled by Habsburgs, including lands beyond Central Europe.
-      Broader — Central Europe; Inherits — None | Related — Central Europe | Geographic context — Central Europe
-    - **Holy Roman Empire** · geo.holy-roman-empire — Historical imperial polity of Central Europe until 1806.
-      Aliases — Heiliges Römisches Reich | Broader — Central Europe; Inherits — Central Europe | Related — Holy Roman Empire (Period) | Dates — 962–1806 CE | Geographic context — Central Europe
     - **Hungary** · geo.hungary — Hungarian lands and polity.
       Aliases — Magyarország | Broader — Central Europe; Inherits — Central Europe | Geographic context — Central Europe
       - **Budapest** · geo.budapest — City of Budapest.
         Broader — Hungary; Inherits — Hungary | Geographic context — Hungary
-    - **Kingdom of Hungary** · geo.kingdom-of-hungary — Historical Hungarian kingdom with changing borders.
-      Broader — Central Europe; Inherits — None | Related — Central Europe | Geographic context — Central Europe
     - **Liechtenstein** · geo.liechtenstein — Alpine principality.
       Broader — Central Europe; Inherits — Central Europe | Geographic context — Central Europe
     - **Moravia** · geo.moravia — Historical Moravian lands.
@@ -491,14 +497,10 @@ Places, regions and historically situated political entities substantially exami
         Aliases — Krakow, Cracow, Krakau | Broader — Poland; Inherits — Poland | Geographic context — Poland | Use — Poland is inherited as a historical geographical frame. Establish political control and polity separately for the period studied.
       - **Warsaw** · geo.warsaw — City of Warsaw.
         Aliases — Warszawa, Warschau | Broader — Poland; Inherits — Poland | Geographic context — Poland | Use — Poland is inherited as a historical geographical frame. Establish political control and polity separately for the period studied.
-    - **Polish-Lithuanian Commonwealth** · geo.polish-lithuanian-commonwealth — Historical federative Polish-Lithuanian polity.
-      Broader — Central Europe; Inherits — None | Related — Central Europe | Dates — 1569–1795 CE | Geographic context — Central Europe
     - **Pomerania** · geo.pomerania — Historic region on both sides of the present German-Polish border.
       Aliases — Pommern | Broader — Central Europe, Baltic Region; Inherits — Central Europe, Baltic Region | Geographic context — Central Europe, Baltic Region
     - **Posen Province** · geo.posen-province — Historical Prussian province centered on Poznań.
       Aliases — Provinz Posen | Broader — Central Europe; Inherits — Central Europe | Related — Prussia | Geographic context — Central Europe
-    - **Prussia** · geo.prussia — Historical Prussian polity with shifting territories in Central and Eastern Europe.
-      Aliases — Preußen | Broader — Central Europe; Inherits — None | Related — Danzig, Central Europe, East Prussia, West Prussia, Posen Province | Geographic context — Central Europe | Use — Germany may be added for German political history; present-day sovereignty is never inferred.
     - **Silesia** · geo.silesia — Historic transboundary Silesian region.
       Aliases — Schlesien, Śląsk | Broader — Central Europe; Inherits — Central Europe | Geographic context — Central Europe
       - **Breslau** · geo.breslau — Wrocław across its historical affiliations.
@@ -529,6 +531,12 @@ Places, regions and historically situated political entities substantially exami
       Broader — Eastern Europe; Inherits — Eastern Europe | Geographic context — Eastern Europe
   - **German-Speaking Europe** · geo.german-speaking-europe — German-language cultural regions across multiple states.
     Aliases — Deutschsprachiger Raum | Broader — Europe; Inherits — Europe | Geographic context — Europe
+  - **Habsburg Monarchy** · geo.habsburg-monarchy — Composite European territories of the Austrian Habsburg dynasty, including lands beyond Central Europe.
+    Broader — Europe; Inherits — Europe | Related — Central Europe | Geographic context — Europe | Use — Apply to the composite European territories of the Austrian Habsburg monarchy. Assess the Spanish Habsburg monarchy, overseas possessions, and specific European regions independently.
+  - **Holy Roman Empire** · geo.holy-roman-empire — Historical imperial polity centered in Central Europe with changing boundaries across Europe until 1806.
+    Aliases — Heiliges Römisches Reich | Broader — Europe; Inherits — Europe | Related — Holy Roman Empire (Period), Central Europe | Dates — 962–1806 CE | Geographic context — Europe | Use — Apply to the historical imperial polity across its changing European territories. Assess Central Europe and specific constituent lands independently.
+  - **Kingdom of Hungary** · geo.kingdom-of-hungary — Historical Hungarian kingdom with changing borders.
+    Broader — Europe; Inherits — Europe | Related — Central Europe | Geographic context — Europe | Use — Apply to the historical kingdom across its changing European territories. Assess contemporary Hungary and specific historical regions independently.
   - **Northern Europe** · geo.northern-europe — Northern European region.
     Broader — Europe; Inherits — Europe | Geographic context — Europe
     - **Finland** · geo.finland — Finnish territory and polity.
@@ -543,6 +551,10 @@ Places, regions and historically situated political entities substantially exami
         Broader — Scandinavia; Inherits — Scandinavia | Geographic context — Scandinavia
       - **Sweden** · geo.sweden — Swedish territory and polity.
         Broader — Scandinavia; Inherits — Scandinavia | Geographic context — Scandinavia
+  - **Polish-Lithuanian Commonwealth** · geo.polish-lithuanian-commonwealth — Historical federative Polish-Lithuanian polity.
+    Broader — Europe; Inherits — Europe | Related — Central Europe | Dates — 1569–1795 CE | Geographic context — Europe | Use — Apply to the historical federative polity across its changing European territories. Assess specific lands and modern successor states independently.
+  - **Prussia** · geo.prussia — Historical Prussian polity with shifting territories in Central and Eastern Europe.
+    Aliases — Preußen | Broader — Europe; Inherits — Europe | Related — Danzig, Central Europe, East Prussia, West Prussia, Posen Province | Geographic context — Europe | Use — Apply to the historical Prussian polity across its changing European territories. Assess German political history and specific territories independently.
   - **Southeastern Europe** · geo.southeastern-europe — Southeastern European region including the Balkans.
     Broader — Europe; Inherits — Europe | Geographic context — Europe
     - **Balkans** · geo.balkans — Balkan peninsula and neighboring historical region.
@@ -588,7 +600,7 @@ Places, regions and historically situated political entities substantially exami
     - **Belgium** · geo.belgium — Belgian territory and polity.
       Broader — Western Europe; Inherits — Western Europe | Geographic context — Western Europe
     - **France** · geo.france — French territory and polity.
-      Broader — Western Europe; Inherits — Western Europe | Geographic context — Western Europe
+      Aliases — Frankreich | Broader — Western Europe; Inherits — Western Europe | Geographic context — Western Europe
       - **Paris** · geo.paris — City of Paris.
         Broader — France; Inherits — France | Geographic context — France
     - **Lorraine** · geo.lorraine — Historical Lorraine with changing political affiliations.
@@ -639,7 +651,7 @@ Places, regions and historically situated political entities substantially exami
 - **Russian Empire** · geo.russian-empire — Imperial Russian polity spanning Europe and Asia.
   Dates — 1721–1917 CE
 - **Soviet Union** · geo.soviet-union — Union of Soviet Socialist Republics spanning Europe and Asia.
-  Aliases — USSR, UdSSR | Dates — 1922–1991 CE
+  Aliases — USSR, UdSSR, Sowjetunion | Dates — 1922–1991 CE
 - **Spanish Empire** · geo.spanish-empire — Spanish imperial territories.
 - **Turkey** · geo.turkey — Turkish state and its territories across Europe and Asia.
   Aliases — Türkiye | Related — Istanbul

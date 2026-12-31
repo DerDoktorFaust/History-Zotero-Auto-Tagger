@@ -1,6 +1,29 @@
 import type { VocabularyEngine } from "../vocabulary/engine.ts";
 import { principalPassage, type Passage } from "./evidence.ts";
 
+/** Resolve declined first adjectives against vocabulary nominatives. */
+export function titleAdjectiveVariants(title: string): string[] {
+  const adjective =
+    /(\b(?:im|in dem|in der|während des|während der|unter dem|zur zeit des|zur zeit der)\s+)(\p{L}{3,}?(?:en|em|es)\b)( \p{L}{3,}?(?:en|em|es)\b)?/giu;
+  return [
+    ...new Set([
+      title,
+      ...["er", "es", "e"].flatMap((ending) =>
+        [false, true].map((pair) =>
+          title.replace(
+            adjective,
+            (_match, prefix: string, first: string, second = "") =>
+              prefix +
+              first.slice(0, -2) +
+              ending +
+              (pair && second ? second.slice(0, -2) + ending : second),
+          ),
+        ),
+      ),
+    ]),
+  ];
+}
+
 /** Typographic/OCR normalization only: no edit distance or phonetic matching. */
 export function normalizeIdentity(text: string): string {
   return text

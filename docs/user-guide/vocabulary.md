@@ -9,7 +9,7 @@ valid terms and consistent identifiers do not establish a correct interpretation
 
 ## The built-in vocabulary
 
-The built-in **Scholarly History Vocabulary**, version **0.2.2**, contains **1,562
+The built-in **Scholarly History Vocabulary**, version **0.2.4**, contains **1,562
 terms** across eleven classification dimensions: geography and historical political
 entities; universal calendar chronology; historical periodization; historical
 subjects; analytical concepts and intellectual traditions; events and processes;
@@ -33,6 +33,20 @@ is not sufficient grounds to assign its matching term.
 does not. **Related** links connect associated terms without inheritance. Inherited
 terms follow validated relationships from accepted evidence-led assignments; they
 are not independent observations. Explicit rejections and conflicts matter.
+
+Bavaria inherits Germany, Central Europe and Europe. United States inherits
+North America and Americas when the publication substantively covers the
+United States in its North American frame. Assess the places studied directly
+when coverage centers solely on Hawaiʻi, overseas territories or activity abroad.
+An uncertain model judgment about a broader place by itself leaves the inherited
+tag in the proposal. A cited disagreement about scope is visible in review.
+
+The title or subtitle can establish direct geography when it clearly names
+where the subject is studied. For example, *Industrialization in Bavaria*
+establishes Bavaria, and *A History of France and Germany* establishes both
+countries. The classification retains that title evidence if inference fails.
+Content analysis can add places that the title omits. A place used in the name
+of a person, institution or quoted work needs independent scope evidence.
 
 Calendar chronology describes substantive historical coverage, not publication
 date. The built-in calendar uses inclusive operational bins: its first CE century

@@ -149,10 +149,8 @@ export class VocabularyRetrieval {
     this.expressions.set(first, bucket);
   }
 
-  matchText(text: string): MatchSignal[] {
-    const source = normalizeSpacing(text);
+  private *matches(source: string) {
     const tokens = tokenize(source);
-    const matched = new Map<IndexedExpression, number>();
     for (let index = 0; index < tokens.length; index++) {
       const first = tokens[index]!;
       for (const entry of this.expressions.get(fold(first[0])) ?? []) {
@@ -163,10 +161,30 @@ export class VocabularyRetrieval {
           fold(span) === entry.normalized &&
           (!entry.caseSensitive || span === normalizeSpacing(entry.expression))
         ) {
-          matched.set(entry, (matched.get(entry) ?? 0) + 1);
+          yield { entry, start: first.index, end: last.index + last[0].length };
         }
       }
     }
+  }
+
+  /** Offsets refer to the spelling in normalizeSpacing(text). */
+  matchSpans(text: string) {
+    return [...this.matches(normalizeSpacing(text))].map(
+      ({ entry, start, end }) => ({
+        expression: entry.expression,
+        kind: entry.kind,
+        candidateTermIds: entry.candidateTermIds,
+        caseSensitive: entry.caseSensitive,
+        start,
+        end,
+      }),
+    );
+  }
+
+  matchText(text: string): MatchSignal[] {
+    const matched = new Map<IndexedExpression, number>();
+    for (const { entry } of this.matches(normalizeSpacing(text)))
+      matched.set(entry, (matched.get(entry) ?? 0) + 1);
     return [...matched]
       .map(([entry, occurrences]) => ({
         expression: entry.expression,

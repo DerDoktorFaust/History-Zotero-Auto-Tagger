@@ -93,10 +93,7 @@ export class ClassificationReview {
             (original?.status === "direct" && !original.assessments.length) ||
             !!original?.assessments.some(
               (a) =>
-                !(
-                  original.status === "inherited" &&
-                  a.rejectionScope === "direct_only"
-                ) &&
+                !(original.status === "inherited" && a.rejectionScope) &&
                 (!a.rationale || !a.evidence.length),
             ) ||
             this.original.conflicts.some(

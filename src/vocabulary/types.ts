@@ -52,6 +52,12 @@ export interface ContextExpression {
   expression: string;
   candidate_term_ids: readonly string[];
   scope_note: string;
+  title_geography?: {
+    term_id: string;
+    /** When supplied, explicit title dates must fit, or a listed cue must be present in a title without dates. */
+    years?: readonly [number, number];
+    context?: readonly string[];
+  };
 }
 
 export interface Vocabulary {

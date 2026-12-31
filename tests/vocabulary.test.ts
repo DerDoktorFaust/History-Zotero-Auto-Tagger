@@ -29,11 +29,11 @@ const evaluate = (...decisions: Assessment[]) =>
   engine.evaluate({ publication, decisions });
 
 test("loads exact release, immutable index, controlled names and relationships", () => {
-  assert.equal(engine.vocabulary.vocabulary_version, "0.2.2");
+  assert.equal(engine.vocabulary.vocabulary_version, "0.2.4");
   assert.equal(engine.vocabulary.schema_version, "1.1.0");
   assert.equal(engine.vocabulary.term_count, 1562);
   assert.equal(engine.vocabulary.facets.length, 11);
-  assert.equal(engine.vocabulary.contextual_search_expressions.length, 34);
+  assert.equal(engine.vocabulary.contextual_search_expressions.length, 46);
   assert.equal(engine.lookup("  ＢＡＹＥＲＮ \t")?.id, "geo.bavaria");
   assert.equal(
     engine.lookup("RASSISCH DEFINIERTE STAATSBÜRGERSCHAFT")?.id,
@@ -192,7 +192,7 @@ test("actual transitive inheritance obeys explicit implies relationships", () =>
     ["1940s", ["20th Century"]],
     ["Racial Citizenship", ["Citizenship", "Race"]],
     ["Silesia", []],
-    ["Prussia", []],
+    ["Prussia", ["Europe"]],
     ["National Socialism", []],
   ] as [string, string[]][]) {
     const id = engine.lookup(label)!.id;
@@ -206,6 +206,116 @@ test("actual transitive inheritance obeys explicit implies relationships", () =>
           ["Germany", "Poland", "Fascism", "Nazi Period"].includes(name),
         ),
       );
+  }
+});
+
+test("geographic discovery inherits the closest safe frame and preserves historical identities", () => {
+  const cases = [
+    ["united-states", "north-america", "americas"],
+    ["france", "western-europe", "europe"],
+    ["india", "south-asia", "asia"],
+    ["afghanistan", "south-asia", "asia"],
+    ["anatolia", "west-asia", "asia"],
+    ["anatolia", "middle-east"],
+    ["prussia", "europe"],
+    ["holy-roman-empire", "europe"],
+    ["austria-hungary", "europe"],
+    ["austrian-empire", "europe"],
+    ["habsburg-monarchy", "europe"],
+    ["kingdom-of-hungary", "europe"],
+    ["polish-lithuanian-commonwealth", "europe"],
+    ["qing-empire", "asia"],
+    ["german-empire", "germany", "central-europe", "europe"],
+    [
+      "federal-republic-of-germany-state",
+      "germany",
+      "central-europe",
+      "europe",
+    ],
+    ["german-democratic-republic-state", "germany", "central-europe", "europe"],
+    ["german-east-africa", "east-africa", "africa"],
+    ["german-south-west-africa", "southern-africa", "africa"],
+    ["british-india", "south-asia", "asia"],
+    ["silesia", "central-europe", "europe"],
+    ["breslau", "silesia", "central-europe", "europe"],
+    ["danzig", "baltic-region", "europe"],
+    ["east-prussia", "baltic-region", "europe"],
+    ["kaliningrad", "baltic-region", "europe"],
+    ["konigsberg", "baltic-region", "europe"],
+  ].map((chain) => chain.map((id) => `geo.${id}`));
+  for (const root of new Set(cases.map(([root]) => root!))) {
+    const paths = cases.filter((p) => p[0] === root);
+    const result = evaluate(decision(root));
+    assert.deepEqual(result.assignedTermIds, [...new Set(paths.flat())].sort());
+    assert.equal(result.terms.find((t) => t.termId === root)?.status, "direct");
+    for (const path of paths)
+      assert.deepEqual(
+        result.terms.find((t) => t.termId === path.at(-1))?.inferencePaths,
+        [path],
+      );
+  }
+  for (const id of [
+    "assyrian-empire",
+    "carthage",
+    "british-empire",
+    "german-colonial-empire",
+    "french-colonial-empire",
+    "spanish-empire",
+    "ottoman-empire",
+    "mongol-empire",
+    "soviet-union",
+    "russia",
+    "turkey",
+    "istanbul",
+    "caucasus",
+  ]) {
+    const root = `geo.${id}`;
+    assert.deepEqual(evaluate(decision(root)).assignedTermIds, [root]);
+  }
+  assert.deepEqual(evaluate(decision("geo.puerto-rico")).assignedTermIds, [
+    "geo.americas",
+    "geo.caribbean",
+    "geo.latin-america",
+    "geo.puerto-rico",
+  ]);
+});
+
+test("every geographic hierarchy is acyclic and evaluates exactly its explicit implication closure", () => {
+  const geography = new Map(engine.facet("geography").map((t) => [t.id, t]));
+  function ancestors(
+    id: string,
+    edge: "broader" | "implies",
+    path: readonly string[] = [],
+  ): string[] {
+    assert.ok(!path.includes(id), `${edge} cycle through ${id}`);
+    const term = geography.get(id);
+    assert.ok(term, `Invalid geographic ${edge} target ${id}`);
+    return term[edge].flatMap((parent) => [
+      parent,
+      ...ancestors(parent, edge, [...path, id]),
+    ]);
+  }
+  for (const term of geography.values()) {
+    ancestors(term.id, "broader");
+    for (const edge of ["broader", "implies"] as const) {
+      assert.equal(new Set(term[edge]).size, term[edge].length);
+      for (const parent of term[edge])
+        assert.ok(
+          !term[edge].some(
+            (other) =>
+              other !== parent && ancestors(other, edge).includes(parent),
+          ),
+          `Redundant ${edge} link from ${term.id} to ${parent}`,
+        );
+    }
+    assert.ok(term.implies.every((id) => term.broader.includes(id)));
+    const result = evaluate(decision(term.id));
+    assert.deepEqual(
+      result.assignedTermIds,
+      [...new Set([term.id, ...ancestors(term.id, "implies")])].sort(),
+    );
+    assert.deepEqual(result.invalidIds, []);
+    assert.deepEqual(result.conflicts, []);
   }
 });
 

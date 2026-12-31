@@ -7,9 +7,9 @@ export interface Assessment {
   status: "direct" | "uncertain" | "rejected";
   evidence: readonly string[];
   rationale: string;
-  /** Below-threshold direct relevance is not a semantic veto on inheritance.
-   * Absent this marker, rejected/uncertain assessments retain review blocking. */
-  rejectionScope?: "direct_only";
+  /** A direct-only assessment cannot block inheritance. A cited geographic
+   * scope disagreement is reported for review while the implication survives. */
+  rejectionScope?: "direct_only" | "direct_only_scope_disagreement";
 }
 
 export interface MissingConcept {
@@ -36,7 +36,10 @@ export interface TermResult {
 
 export interface ClassificationConflict {
   termId: string;
-  kind: "review-disagreement" | "blocked-implication";
+  kind:
+    | "review-disagreement"
+    | "blocked-implication"
+    | "geographic-scope-disagreement";
   path?: string[];
 }
 
@@ -104,11 +107,20 @@ export function evaluateAssessment(
   for (const row of [...results.values()].sort((a, b) =>
     compareIds(a.termId, b.termId),
   )) {
-    const statuses = new Set(row.assessments.map((entry) => entry.status));
+    const decisions =
+      byId.get(row.termId)!.facet === "geography"
+        ? row.assessments.filter((entry) => !entry.rejectionScope)
+        : row.assessments;
+    const statuses = new Set(decisions.map((entry) => entry.status));
     if (statuses.size > 1) {
       row.status = "uncertain";
       conflicts.push({ termId: row.termId, kind: "review-disagreement" });
-    } else row.status = row.assessments[0]!.status;
+    } else
+      row.status =
+        decisions[0]?.status ??
+        (row.assessments.some((entry) => entry.status === "uncertain")
+          ? "uncertain"
+          : "rejected");
   }
   function traverse(path: string[]): void {
     const id = path[path.length - 1]!;
@@ -116,14 +128,11 @@ export function evaluateAssessment(
       const next = [...path, target];
       const row = get(target);
       const directOnly =
-        row.status === "rejected" &&
         row.assessments.length > 0 &&
-        row.assessments.every(
-          (a) => a.status === "rejected" && a.rejectionScope === "direct_only",
-        );
+        row.assessments.every((a) => a.rejectionScope);
       if (
-        row.status === "uncertain" ||
-        (row.status === "rejected" && !directOnly)
+        (row.status === "uncertain" || row.status === "rejected") &&
+        !directOnly
       ) {
         row.blockedInferencePaths.push(next);
         conflicts.push({
@@ -133,6 +142,16 @@ export function evaluateAssessment(
         });
         continue;
       }
+      if (
+        row.assessments.some(
+          (a) => a.rejectionScope === "direct_only_scope_disagreement",
+        )
+      )
+        conflicts.push({
+          termId: target,
+          kind: "geographic-scope-disagreement",
+          path: next,
+        });
       if (directOnly) row.status = "inherited";
       row.inferencePaths.push(next);
       traverse(next);

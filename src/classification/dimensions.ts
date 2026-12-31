@@ -348,11 +348,7 @@ export function reduceRedundant(
   );
   const blocked = new Set(
     decisions
-      .filter(
-        (d) =>
-          d.status !== "direct" &&
-          !(d.status === "rejected" && d.rejectionScope === "direct_only"),
-      )
+      .filter((d) => d.status !== "direct" && !d.rejectionScope)
       .map((d) => d.termId),
   );
   const inherited = new Set<string>();
@@ -366,10 +362,11 @@ export function reduceRedundant(
     }
   }
   for (const id of direct) if (!blocked.has(id)) visit(id);
-  // An explicit negative/uncertain assessment must continue to block inheritance.
+  // Keep independent geographic evidence and explicit review conflicts.
   return decisions.filter(
     (d) =>
       d.status !== "direct" ||
+      engine.get(d.termId)?.facet === "geography" ||
       !inherited.has(d.termId) ||
       decisions.some(
         (other) => other.termId === d.termId && other.status !== "direct",

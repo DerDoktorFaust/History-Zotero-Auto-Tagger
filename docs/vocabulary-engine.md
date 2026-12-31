@@ -26,16 +26,28 @@ Lexical matches describe candidate relevance and require scholarly evidence befo
 
 The engine's `evaluate(assessment)` retains the input publication identity, decisions with independent evidence and rationale, and proposed missing concepts alongside the computed result. Each known term has a direct, inherited, uncertain or rejected status, with its original assessments, successful inference paths and blocked paths. The result records vocabulary and schema versions, assigned canonical IDs, conflicts and invalid IDs. Unknown IDs are visible but excluded from traversal. Repeated assessments with the same status retain their independent evidence. Conflicting statuses for the same ID are conservatively marked uncertain, retaining all assessments and recording a review-disagreement conflict.
 
-Only explicit `implies` edges are traversed from accepted direct decisions. Every path is deterministic and deduplicated at the displayed-ID level. A path encountering an uncertain or rejected intermediate term stops and records a conflict. Another independent path or direct decision can still establish an assignment beyond that intermediate term. Calling `evaluate` again with changed decisions recomputes the entire result.
+Only explicit `implies` edges are traversed from accepted direct decisions. Every path is deterministic and deduplicated at the displayed-ID level. An unscoped uncertain or rejected intermediate assessment blocks that path and records a conflict. Another independent path or direct decision can still establish an assignment beyond that term. Calling `evaluate` again with changed decisions recomputes the entire result.
+
+In geography, model judgments of low relevance, uncertainty or insufficient evidence affect direct assignment only. An ancestor reached by implication retains its inherited status and paths unless it has independently accepted evidence, in which case it retains direct status as well as the paths. A model rejection that cites a scope contradiction records a geographic scope disagreement for review, with the cited assessment and the surviving path. Explicit review decisions and the existing direct evidence requirements retain their role.
+
+Deterministic title geography uses exact vocabulary matches in substantive
+English and German title positions. A custom vocabulary can use its own
+geographic labels and aliases with the same rules. Contextual expressions remain
+candidate signals unless an optional `title_geography` rule identifies a
+geographic member of the expression's candidate list. The rule accepts a
+`term_id`, optional inclusive CE `years` pair, and optional whole-phrase
+`context` cues for a title without dates. Direct title evidence and inherited
+paths have separate provenance in classification diagnostics.
 
 | Hypothetical direct term               | Automatic result                                                            |
 | -------------------------------------- | --------------------------------------------------------------------------- |
 | Bavaria                                | Germany → Central Europe → Europe                                           |
+| United States in its North American frame | North America → Americas                                                |
 | Eastern Front (Second World War)       | Second World War                                                            |
 | 1940s                                  | 20th Century                                                                |
 | Racial Citizenship                     | Race and Citizenship                                                        |
 | Argentina                              | Latin America → Americas and South America → Americas, retaining both paths |
-| Argentina with Latin America uncertain | The Latin America path stops, while South America → Americas survives       |
+| Argentina with Latin America held in review | The Latin America path stops, while South America → Americas survives  |
 
 Date hints, geographical scope, broader-only and related links never cause tag inheritance. The classification result remains an in-memory data structure. The engine itself does not persist or apply tags; application services handle reviewed writes separately.
 

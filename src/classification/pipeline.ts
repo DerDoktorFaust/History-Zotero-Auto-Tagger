@@ -12,6 +12,7 @@ import {
   type ChronologySummary,
 } from "./temporal-scope.ts";
 import { recognizePublicationTypes } from "./publication-types.ts";
+import { mapTitleGeography } from "./title-geography.ts";
 import { MULTI_SOURCE_INSTRUCTION } from "../document/roles.ts";
 import { protectEssentialCandidates } from "./essential.ts";
 import { adaptiveAdmission } from "./adaptive.ts";
@@ -581,6 +582,7 @@ export async function classifyPublication(
     passages,
     metadata.publicationDate,
   );
+  const titleGeography = mapTitleGeography(engine, passages);
   const principalFrames = principalFrameConstraints(metadata.title, engine);
   const diagnostics: ClassificationDiagnostics | undefined = options.diagnostics
     ? {
@@ -847,6 +849,11 @@ export async function classifyPublication(
   const temporalDecisions = calendarAssessments(engine, [
     ...temporalRoots.values(),
   ]);
+  diagnostics?.validation.push({
+    stage: "deterministic title geography",
+    decisions: snapshot(titleGeography),
+  });
+  const deterministic = [...temporalDecisions, ...titleGeography];
   // Independently verified scope is a valid original result, not a suggestion
   // that a later model may erase by omitting or rejecting its required parent.
   decisions.push(...temporalDecisions);
@@ -869,7 +876,7 @@ export async function classifyPublication(
   if (semanticMatches)
     rankings = fuseRankings(engine, rankings, semanticMatches, passages, {
       thorough: settings.thorough,
-      deterministicIds: temporalDecisions.map((d) => d.termId),
+      deterministicIds: deterministic.map((d) => d.termId),
       expansion: semanticExpansion,
     });
   const inventory = createInventory(
@@ -877,7 +884,7 @@ export async function classifyPublication(
     rankings,
     passages,
     settings.thorough,
-    temporalDecisions,
+    deterministic,
   );
   const verified = new Set(temporalDecisions.map((a) => a.termId));
   for (let i = inventory.length - 1; i >= 0; i--)

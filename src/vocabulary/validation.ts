@@ -360,7 +360,7 @@ export function validateVocabulary(data: unknown, custom = false): Vocabulary {
     const row = object(value, "contextual expression");
     knownFields(
       row,
-      ["expression", "scope_note", "candidate_term_ids"],
+      ["expression", "scope_note", "candidate_term_ids", "title_geography"],
       "contextual expression",
     );
     string(row.expression, "expression");
@@ -368,7 +368,10 @@ export function validateVocabulary(data: unknown, custom = false): Vocabulary {
     strings(row.candidate_term_ids, "contextual candidates");
     const key = normalize(row.expression);
     requireValid(
-      !aliases.has(key) && !contextual.has(key),
+      (!aliases.has(key) ||
+        (row.title_geography &&
+          row.candidate_term_ids.includes(names.get(key) ?? ""))) &&
+        !contextual.has(key),
       "ambiguous contextual expression " + row.expression,
     );
     requireValid(
@@ -381,6 +384,38 @@ export function validateVocabulary(data: unknown, custom = false): Vocabulary {
       !canonical || row.candidate_term_ids.includes(canonical),
       "context omits canonical label " + row.expression,
     );
+    if (row.title_geography !== undefined) {
+      const rule = object(row.title_geography, "title geography");
+      knownFields(rule, ["term_id", "years", "context"], "title geography");
+      string(rule.term_id, "title geography term");
+      requireValid(
+        row.candidate_term_ids.includes(rule.term_id) &&
+          byId.get(rule.term_id)?.facet === "geography",
+        "invalid title geography term " + rule.term_id,
+      );
+      if (rule.years !== undefined) {
+        const years = array(rule.years, "title geography years");
+        requireValid(
+          years.length === 2 &&
+            years.every(
+              (year) =>
+                typeof year === "number" &&
+                Number.isInteger(year) &&
+                year >= 1 &&
+                year <= 2099,
+            ) &&
+            Number(years[0]) <= Number(years[1]),
+          "invalid title geography years " + row.expression,
+        );
+      }
+      if (rule.context !== undefined) {
+        strings(rule.context, "title geography context");
+        requireValid(
+          !!rule.years && rule.context.length > 0,
+          "invalid title geography context " + row.expression,
+        );
+      }
+    }
     contextual.add(key);
   }
 

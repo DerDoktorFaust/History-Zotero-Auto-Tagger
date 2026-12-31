@@ -680,6 +680,59 @@ test("built-in updates retain old definitions and do not confuse imported select
   await updated.restore();
   assert.equal(updated.active().identity.id, "builtin-history");
 });
+test("imported geographic vocabularies keep explicit implications and intentional browsing links", async () => {
+  const { c } = await catalog();
+  const fixture = custom();
+  const [city, region] = fixture.terms;
+  const data = {
+    ...fixture,
+    facets: [{ ...fixture.facets[0], id: "geography" }],
+    term_count: 3,
+    terms: [
+      {
+        ...city,
+        id: "local.port",
+        label: "Local Port",
+        facet: "geography",
+        aliases: [],
+        broader: ["local.coast", "local.polity"],
+        implies: ["local.coast"],
+      },
+      ...[
+        ["local.coast", "Local Coast"],
+        ["local.polity", "Local Polity"],
+      ].map(([id, label]) => ({ ...region, id, label, facet: "geography" })),
+    ],
+  };
+  const id = await c.import(JSON.stringify(data));
+  await c.select(id);
+  const engine = c.active();
+  const result = engine.evaluate({
+    publication: metadata.publication,
+    decisions: [
+      {
+        termId: "local.port",
+        status: "direct",
+        rationale: "The port is the object of study.",
+        evidence: ["Title"],
+      },
+      {
+        termId: "local.coast",
+        status: "uncertain",
+        rejectionScope: "direct_only",
+        rationale: "Independent coast-wide scope is uncertain.",
+        evidence: [],
+      },
+    ],
+  });
+  assert.deepEqual(result.assignedTermIds, ["local.coast", "local.port"]);
+  assert.deepEqual(result.terms[0]!.inferencePaths, [
+    ["local.port", "local.coast"],
+  ]);
+  assert.deepEqual(result.conflicts, []);
+  assert.deepEqual(engine.get("local.port")!.broader, data.terms[0]!.broader);
+  assert.equal(engine.identity.version, fixture.vocabulary_version);
+});
 test("model output for an ID absent from the active vocabulary is excluded", async () => {
   const { c } = await catalog();
   const id = await c.import(JSON.stringify(custom()));

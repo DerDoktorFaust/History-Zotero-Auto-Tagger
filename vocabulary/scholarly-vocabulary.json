@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "vocabulary_version": "0.2.2",
+  "vocabulary_version": "0.2.4",
   "created": "2026-12-22",
   "name": "Scholarly History Vocabulary",
   "description": "A reviewed faceted vocabulary for historical scholarship and related intellectual and professional fields, with particular depth in German and Central European history, warfare, disability, gender, race, sovereignty and digital scholarship.",
@@ -78,8 +78,8 @@
     "Substantive relevance governs classification without arbitrary tag counts or mandatory population of every facet. Allow multiple applicable facets and multiple appropriate terms in each.",
     "Classify from title, abstract, metadata and representative text. Evidence of central treatment, explanatory importance or a meaningful portion of the work supports assignment. Incidental mention, authorship, publisher location and an existing collection alone do not.",
     "Store each item–term ID once with independent direct evidence, inference paths, and review status. Withhold uncertain or rejected assignments. Record evidence and rationale for each direct decision. New terms require separate approval.",
-    "Broader expresses a curated retrieval parent. Implies is the explicit subset eligible for automatic inheritance. Traverse implies from accepted direct IDs, stopping at uncertain or rejected IDs and flagging each conflicting path. Preserve other independent accepted paths and direct evidence, including direct support for inherited IDs. Deduplicate displayed tags and recompute paths when evidence or the graph changes. Related is symmetric and never inherited.",
-    "Geographic inheritance represents historical geographical frames and containment. Historical polity, former territory and modern sovereignty are separately assessed. Conditional broader links are browse-only whenever historical extent is variable.",
+    "Broader expresses a curated retrieval parent. Implies is the explicit subset eligible for automatic inheritance. Traverse implies from accepted direct IDs, stopping at IDs with review-blocking uncertain or rejected assessments and flagging each conflicting path. Preserve other independent accepted paths and direct evidence, including direct support for inherited IDs. Deduplicate displayed tags and recompute paths when evidence or the graph changes. Related is symmetric and never inherited.",
+    "Geographic inheritance represents historical geographical frames and containment. Historical polity, former territory and modern sovereignty are separately assessed. Conditional broader links are browse-only whenever historical extent is variable. A model assessment of independent direct relevance does not veto a valid geographic implication. A cited scope disagreement is surfaced for review.",
     "Calendar tags describe substantive historical coverage rather than publication date. Operational CE bins are 1–99 CE for 1st Century and (n−1)×100 through n×100−1 for subsequent centuries; 1800–1899 and 1900–1999 contain their listed decades. BCE bins run n×100 BCE through ((n−1)×100+1) BCE, inclusive, with no year zero.",
     "Assign all substantively supported calendar bins. Preserve the work’s original coverage statement and use date ranges to suggest provisional finer bins when continuous treatment is unconfirmed. Named periods and events have descriptive dates and imply no calendar tags. Date overlap alone never assigns a period. Show inclusive calendar ranges in review.",
     "Events inherit only substantively entailed broader events or categories. Never propagate assignments down to subordinate campaigns or participants.",
@@ -125,15 +125,15 @@
       "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
       "aliases": [],
       "broader": [
-        "geo.asia"
+        "geo.south-asia"
       ],
       "implies": [
-        "geo.asia"
+        "geo.south-asia"
       ],
       "related": [],
       "authority_refs": [],
       "geographical_scope": [
-        "geo.asia"
+        "geo.south-asia"
       ]
     },
     {
@@ -231,17 +231,17 @@
         "Asia Minor"
       ],
       "broader": [
-        "geo.asia",
+        "geo.west-asia",
         "geo.middle-east"
       ],
       "implies": [
-        "geo.asia",
+        "geo.west-asia",
         "geo.middle-east"
       ],
       "related": [],
       "authority_refs": [],
       "geographical_scope": [
-        "geo.asia",
+        "geo.west-asia",
         "geo.middle-east"
       ]
     },
@@ -406,14 +406,12 @@
       "label": "Assyrian Empire",
       "facet": "geography",
       "definition": "Ancient Assyrian imperial polities.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "scope_note": "Apply to the Assyrian imperial polities, including phases extending into Egypt. Assess West Asia, North Africa, and specific regions according to the coverage.",
       "aliases": [],
       "broader": [
         "geo.west-asia"
       ],
-      "implies": [
-        "geo.west-asia"
-      ],
+      "implies": [],
       "related": [],
       "authority_refs": [],
       "geographical_scope": [
@@ -478,14 +476,16 @@
       "label": "Austria-Hungary",
       "facet": "geography",
       "definition": "Dual monarchy from 1867 to 1918.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "scope_note": "Apply to the European dual monarchy. Assess any overseas concessions or activities and specific European regions independently.",
       "aliases": [
         "Österreich-Ungarn"
       ],
       "broader": [
-        "geo.central-europe"
+        "geo.europe"
       ],
-      "implies": [],
+      "implies": [
+        "geo.europe"
+      ],
       "related": [
         "geo.central-europe"
       ],
@@ -496,7 +496,7 @@
         "inherit_calendar": false
       },
       "geographical_scope": [
-        "geo.central-europe"
+        "geo.europe"
       ]
     },
     {
@@ -504,14 +504,16 @@
       "label": "Austrian Empire",
       "facet": "geography",
       "definition": "Habsburg imperial state from 1804 to 1867.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "scope_note": "Apply to the European Habsburg imperial state of 1804 to 1867. Assess its constituent lands and regional coverage independently.",
       "aliases": [
         "Kaisertum Österreich"
       ],
       "broader": [
-        "geo.central-europe"
+        "geo.europe"
       ],
-      "implies": [],
+      "implies": [
+        "geo.europe"
+      ],
       "related": [
         "geo.central-europe"
       ],
@@ -522,7 +524,7 @@
         "inherit_calendar": false
       },
       "geographical_scope": [
-        "geo.central-europe"
+        "geo.europe"
       ]
     },
     {
@@ -1149,14 +1151,12 @@
       "label": "Carthage",
       "facet": "geography",
       "definition": "Ancient Punic city and polity in North Africa.",
-      "scope_note": "Use for ancient Carthage and its political society; Mediterranean may be independently assigned.",
+      "scope_note": "Apply to ancient Carthage and its political society, including the wider Punic polity. Assign North Africa for treatment of the city or African territories and the Mediterranean where independently warranted.",
       "aliases": [],
       "broader": [
         "geo.north-africa"
       ],
-      "implies": [
-        "geo.north-africa"
-      ],
+      "implies": [],
       "related": [],
       "authority_refs": [],
       "geographical_scope": [
@@ -1256,7 +1256,8 @@
         "geo.austria-hungary",
         "geo.polish-lithuanian-commonwealth",
         "geo.kingdom-of-hungary",
-        "geo.prussia"
+        "geo.prussia",
+        "geo.holy-roman-empire"
       ],
       "authority_refs": [],
       "geographical_scope": [
@@ -1847,7 +1848,9 @@
       "scope_note": "Apply for the federal state as a political entity since 1949. West Germany is a context-sensitive shorthand for the pre-1990 state; period coverage is separately assessed.",
       "aliases": [
         "BRD",
-        "FRG"
+        "FRG",
+        "Federal Republic of Germany",
+        "Bundesrepublik Deutschland"
       ],
       "broader": [
         "geo.germany"
@@ -1893,7 +1896,9 @@
       "facet": "geography",
       "definition": "French territory and polity.",
       "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
-      "aliases": [],
+      "aliases": [
+        "Frankreich"
+      ],
       "broader": [
         "geo.western-europe"
       ],
@@ -2058,7 +2063,9 @@
       "scope_note": "Apply for the East German polity as an entity. Add the corresponding period tag where the era itself is substantive.",
       "aliases": [
         "DDR",
-        "GDR"
+        "GDR",
+        "German Democratic Republic",
+        "Deutsche Demokratische Republik"
       ],
       "broader": [
         "geo.germany"
@@ -2310,19 +2317,21 @@
       "id": "geo.habsburg-monarchy",
       "label": "Habsburg Monarchy",
       "facet": "geography",
-      "definition": "Composite dynastic territories ruled by Habsburgs, including lands beyond Central Europe.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "definition": "Composite European territories of the Austrian Habsburg dynasty, including lands beyond Central Europe.",
+      "scope_note": "Apply to the composite European territories of the Austrian Habsburg monarchy. Assess the Spanish Habsburg monarchy, overseas possessions, and specific European regions independently.",
       "aliases": [],
       "broader": [
-        "geo.central-europe"
+        "geo.europe"
       ],
-      "implies": [],
+      "implies": [
+        "geo.europe"
+      ],
       "related": [
         "geo.central-europe"
       ],
       "authority_refs": [],
       "geographical_scope": [
-        "geo.central-europe"
+        "geo.europe"
       ]
     },
     {
@@ -2410,19 +2419,20 @@
       "id": "geo.holy-roman-empire",
       "label": "Holy Roman Empire",
       "facet": "geography",
-      "definition": "Historical imperial polity of Central Europe until 1806.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "definition": "Historical imperial polity centered in Central Europe with changing boundaries across Europe until 1806.",
+      "scope_note": "Apply to the historical imperial polity across its changing European territories. Assess Central Europe and specific constituent lands independently.",
       "aliases": [
         "Heiliges Römisches Reich"
       ],
       "broader": [
-        "geo.central-europe"
+        "geo.europe"
       ],
       "implies": [
-        "geo.central-europe"
+        "geo.europe"
       ],
       "related": [
-        "period.holy-roman-empire-period"
+        "period.holy-roman-empire-period",
+        "geo.central-europe"
       ],
       "authority_refs": [],
       "historical_dates": {
@@ -2431,7 +2441,7 @@
         "inherit_calendar": false
       },
       "geographical_scope": [
-        "geo.central-europe"
+        "geo.europe"
       ]
     },
     {
@@ -2862,18 +2872,20 @@
       "label": "Kingdom of Hungary",
       "facet": "geography",
       "definition": "Historical Hungarian kingdom with changing borders.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "scope_note": "Apply to the historical kingdom across its changing European territories. Assess contemporary Hungary and specific historical regions independently.",
       "aliases": [],
       "broader": [
-        "geo.central-europe"
+        "geo.europe"
       ],
-      "implies": [],
+      "implies": [
+        "geo.europe"
+      ],
       "related": [
         "geo.central-europe"
       ],
       "authority_refs": [],
       "geographical_scope": [
-        "geo.central-europe"
+        "geo.europe"
       ]
     },
     {
@@ -4154,12 +4166,14 @@
       "label": "Polish-Lithuanian Commonwealth",
       "facet": "geography",
       "definition": "Historical federative Polish-Lithuanian polity.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "scope_note": "Apply to the historical federative polity across its changing European territories. Assess specific lands and modern successor states independently.",
       "aliases": [],
       "broader": [
-        "geo.central-europe"
+        "geo.europe"
       ],
-      "implies": [],
+      "implies": [
+        "geo.europe"
+      ],
       "related": [
         "geo.central-europe"
       ],
@@ -4170,7 +4184,7 @@
         "inherit_calendar": false
       },
       "geographical_scope": [
-        "geo.central-europe"
+        "geo.europe"
       ]
     },
     {
@@ -4298,14 +4312,16 @@
       "label": "Prussia",
       "facet": "geography",
       "definition": "Historical Prussian polity with shifting territories in Central and Eastern Europe.",
-      "scope_note": "Germany may be added for German political history; present-day sovereignty is never inferred.",
+      "scope_note": "Apply to the historical Prussian polity across its changing European territories. Assess German political history and specific territories independently.",
       "aliases": [
         "Preußen"
       ],
       "broader": [
-        "geo.central-europe"
+        "geo.europe"
       ],
-      "implies": [],
+      "implies": [
+        "geo.europe"
+      ],
       "related": [
         "geo.danzig",
         "geo.central-europe",
@@ -4315,7 +4331,7 @@
       ],
       "authority_refs": [],
       "geographical_scope": [
-        "geo.central-europe"
+        "geo.europe"
       ]
     },
     {
@@ -4345,12 +4361,14 @@
       "label": "Qing Empire",
       "facet": "geography",
       "definition": "Multiethnic Qing dynastic empire encompassing China and Inner Asian territories.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "scope_note": "Apply to the Qing dynastic polity across its Asian territories. Assess East Asia, Inner Asia, and specific lands according to the coverage.",
       "aliases": [],
       "broader": [
-        "geo.east-asia"
+        "geo.asia"
       ],
-      "implies": [],
+      "implies": [
+        "geo.asia"
+      ],
       "related": [
         "geo.east-asia"
       ],
@@ -4361,7 +4379,7 @@
         "inherit_calendar": false
       },
       "geographical_scope": [
-        "geo.east-asia"
+        "geo.asia"
       ]
     },
     {
@@ -5021,7 +5039,8 @@
       "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
       "aliases": [
         "USSR",
-        "UdSSR"
+        "UdSSR",
+        "Sowjetunion"
       ],
       "broader": [],
       "implies": [],
@@ -5501,7 +5520,8 @@
       "definition": "United Kingdom political entity.",
       "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
       "aliases": [
-        "UK"
+        "UK",
+        "Vereinigtes Königreich"
       ],
       "broader": [
         "geo.british-isles"
@@ -5522,8 +5542,8 @@
       "id": "geo.united-states",
       "label": "United States",
       "facet": "geography",
-      "definition": "United States polity and territories in the North American historical frame.",
-      "scope_note": "Use for United States as a polity and historical frame. Separately establish North America or overseas spatial coverage where relevant.",
+      "definition": "United States polity and lands in their North American geographic and historical frame.",
+      "scope_note": "Apply when the United States is substantively examined in its North American frame, including Alaska. For coverage centered solely on Hawaiʻi, overseas territories, or U.S. activity abroad, assess the places studied independently. U.S. administration, affiliation, or participation alone is insufficient.",
       "aliases": [
         "USA",
         "United States of America"
@@ -5531,7 +5551,9 @@
       "broader": [
         "geo.north-america"
       ],
-      "implies": [],
+      "implies": [
+        "geo.north-america"
+      ],
       "related": [
         "geo.north-america"
       ],
@@ -28939,6 +28961,220 @@
         "actor.world-health-organization"
       ],
       "scope_note": "Require the original uppercase acronym and evidence of the named organization in prose."
+    },
+    {
+      "expression": "Nazi Germany",
+      "candidate_term_ids": [
+        "geo.germany",
+        "period.nazi-period"
+      ],
+      "scope_note": "Use Germany for the historical geographic frame and Nazi Period for substantive coverage of the era.",
+      "title_geography": {
+        "term_id": "geo.germany"
+      }
+    },
+    {
+      "expression": "Third Reich",
+      "candidate_term_ids": [
+        "geo.germany",
+        "period.nazi-period"
+      ],
+      "scope_note": "Use Germany for the historical geographic frame and Nazi Period for substantive coverage of the era.",
+      "title_geography": {
+        "term_id": "geo.germany"
+      }
+    },
+    {
+      "expression": "Drittes Reich",
+      "candidate_term_ids": [
+        "geo.germany",
+        "period.nazi-period"
+      ],
+      "scope_note": "Use Germany for the historical geographic frame and Nazi Period for substantive coverage of the era.",
+      "title_geography": {
+        "term_id": "geo.germany"
+      }
+    },
+    {
+      "expression": "Nationalsozialistisches Deutschland",
+      "candidate_term_ids": [
+        "geo.germany",
+        "period.nazi-period"
+      ],
+      "scope_note": "Use Germany for the historical geographic frame and Nazi Period for substantive coverage of the era.",
+      "title_geography": {
+        "term_id": "geo.germany"
+      }
+    },
+    {
+      "expression": "American South",
+      "candidate_term_ids": [
+        "geo.united-states"
+      ],
+      "scope_note": "Regional scope in the southern United States. Assign United States for geographic discovery when the region is substantively studied.",
+      "title_geography": {
+        "term_id": "geo.united-states"
+      }
+    },
+    {
+      "expression": "Amerikanischer Süden",
+      "candidate_term_ids": [
+        "geo.united-states"
+      ],
+      "scope_note": "Regional scope in the southern United States. Assign United States for geographic discovery when the region is substantively studied.",
+      "title_geography": {
+        "term_id": "geo.united-states"
+      }
+    },
+    {
+      "expression": "West Germany",
+      "candidate_term_ids": [
+        "geo.federal-republic-of-germany-state",
+        "geo.germany"
+      ],
+      "scope_note": "Distinguish the state during German division from a directional reference to part of Germany.",
+      "title_geography": {
+        "term_id": "geo.federal-republic-of-germany-state",
+        "years": [
+          1949,
+          1990
+        ],
+        "context": [
+          "Iron Curtain",
+          "Eiserner Vorhang",
+          "Eisernen Vorhang",
+          "Cold War",
+          "Kalter Krieg",
+          "Kalten Krieg",
+          "Kalten Krieges",
+          "German reunification",
+          "deutsche Wiedervereinigung",
+          "East Germany",
+          "Ostdeutschland",
+          "GDR",
+          "DDR"
+        ]
+      }
+    },
+    {
+      "expression": "Westdeutschland",
+      "candidate_term_ids": [
+        "geo.federal-republic-of-germany-state",
+        "geo.germany"
+      ],
+      "scope_note": "Distinguish the state during German division from a directional reference to part of Germany.",
+      "title_geography": {
+        "term_id": "geo.federal-republic-of-germany-state",
+        "years": [
+          1949,
+          1990
+        ],
+        "context": [
+          "Iron Curtain",
+          "Eiserner Vorhang",
+          "Eisernen Vorhang",
+          "Cold War",
+          "Kalter Krieg",
+          "Kalten Krieg",
+          "Kalten Krieges",
+          "German reunification",
+          "deutsche Wiedervereinigung",
+          "East Germany",
+          "Ostdeutschland",
+          "GDR",
+          "DDR"
+        ]
+      }
+    },
+    {
+      "expression": "East Germany",
+      "candidate_term_ids": [
+        "geo.german-democratic-republic-state",
+        "geo.germany"
+      ],
+      "scope_note": "Distinguish the state during German division from a directional reference to part of Germany.",
+      "title_geography": {
+        "term_id": "geo.german-democratic-republic-state",
+        "years": [
+          1949,
+          1990
+        ],
+        "context": [
+          "Iron Curtain",
+          "Eiserner Vorhang",
+          "Eisernen Vorhang",
+          "Cold War",
+          "Kalter Krieg",
+          "Kalten Krieg",
+          "Kalten Krieges",
+          "German reunification",
+          "deutsche Wiedervereinigung",
+          "West Germany",
+          "Westdeutschland",
+          "FRG",
+          "BRD"
+        ]
+      }
+    },
+    {
+      "expression": "Ostdeutschland",
+      "candidate_term_ids": [
+        "geo.german-democratic-republic-state",
+        "geo.germany"
+      ],
+      "scope_note": "Distinguish the state during German division from a directional reference to part of Germany.",
+      "title_geography": {
+        "term_id": "geo.german-democratic-republic-state",
+        "years": [
+          1949,
+          1990
+        ],
+        "context": [
+          "Iron Curtain",
+          "Eiserner Vorhang",
+          "Eisernen Vorhang",
+          "Cold War",
+          "Kalter Krieg",
+          "Kalten Krieg",
+          "Kalten Krieges",
+          "German reunification",
+          "deutsche Wiedervereinigung",
+          "West Germany",
+          "Westdeutschland",
+          "FRG",
+          "BRD"
+        ]
+      }
+    },
+    {
+      "expression": "Deutsches Reich",
+      "candidate_term_ids": [
+        "geo.german-empire",
+        "geo.germany"
+      ],
+      "scope_note": "Use German Empire only for the 1871–1918 polity. The name also covered later regimes. Germany remains a historical geographic frame.",
+      "title_geography": {
+        "term_id": "geo.german-empire",
+        "years": [
+          1871,
+          1918
+        ]
+      }
+    },
+    {
+      "expression": "German Reich",
+      "candidate_term_ids": [
+        "geo.german-empire",
+        "geo.germany"
+      ],
+      "scope_note": "Use German Empire only for the 1871–1918 polity. The name also covered later regimes. Germany remains a historical geographic frame.",
+      "title_geography": {
+        "term_id": "geo.german-empire",
+        "years": [
+          1871,
+          1918
+        ]
+      }
     }
   ]
 }

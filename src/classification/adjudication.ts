@@ -417,11 +417,12 @@ export function candidateCoverage(
   );
   const unresolved = count(
     (c) =>
-      (!c.judgment && c.adjudicationStatus !== "deterministic") ||
-      (c.adjudicationStatus !== "deterministic" &&
-        c.judgment?.score === null) ||
-      c.validationStatus === "withheld" ||
-      c.validationStatus === "pending",
+      !(c.dimension === "geography" && c.assignmentSource === "inherited") &&
+      ((!c.judgment && c.adjudicationStatus !== "deterministic") ||
+        (c.adjudicationStatus !== "deterministic" &&
+          c.judgment?.score === null) ||
+        c.validationStatus === "withheld" ||
+        c.validationStatus === "pending"),
   );
   return {
     retrieved: inventory.length,
@@ -584,7 +585,10 @@ export function createInventory(
         evidenceState: "available",
         priority: true,
         admitted: true,
-        admissionReason: "Verified deterministic calendar evidence",
+        admissionReason:
+          t.facet === "geography"
+            ? "Verified bibliographic title geography"
+            : "Verified deterministic calendar evidence",
         offered: 0,
         adjudicationStatus: "not_offered",
         validationStatus: "not_required",
@@ -594,10 +598,25 @@ export function createInventory(
     }
   for (const d of deterministic) {
     const c = inventory.find((c) => c.id === d.termId)!;
+    const geographic = c.dimension === "geography";
     c.protectedAdmission = {
-      reasons: ["Verified deterministic calendar evidence"],
+      reasons: [
+        geographic
+          ? "Verified bibliographic title geography"
+          : "Verified deterministic calendar evidence",
+      ],
       evidenceRefs: d.evidence.map((e) => e.split(" —")[0]!),
     };
+    if (geographic) {
+      c.admissionReason = c.protectedAdmission.reasons[0]!;
+      c.adjudicationStatus = "deterministic";
+      c.validationStatus = "accepted";
+      c.deterministic = d.rationale;
+      c.assessment = d;
+      c.evidenceRefs = [
+        ...new Set([...c.protectedAdmission.evidenceRefs, ...c.evidenceRefs]),
+      ];
+    }
   }
   return inventory;
 }
@@ -854,7 +873,7 @@ export async function adjudicate(input: AdjudicationInput) {
       const proof = temporal.find((d) => d.termId === c.id);
       if (proof || (!c.judgment && assigned.assignedTermIds.includes(c.id))) {
         c.adjudicationStatus = "deterministic";
-        c.deterministic =
+        c.deterministic ??=
           c.structuralEvidence?.outcome === "deterministic"
             ? c.structuralEvidence.reason
             : proof
@@ -875,6 +894,7 @@ export async function adjudicate(input: AdjudicationInput) {
         }
       }
     }
+    return assigned;
   };
   refreshDerived();
   const configuredSize = budget.settings.adjudicationBatchSize ?? 12;
@@ -1028,6 +1048,9 @@ export async function adjudicate(input: AdjudicationInput) {
           role: "system",
           content:
             rubric +
+            (dims.includes("geography")
+              ? " For geographic candidates, judge independent direct assignment within the supplied term scope. Use score 1 for incidental coverage or lack of independent relevance. If the source explicitly contradicts the geographic scope, use score 0 and cite the conflicting evidence. Software computes geographic inheritance."
+              : "") +
             (passages.some((p) => p.source?.contextual)
               ? " " + MULTI_SOURCE_INSTRUCTION
               : ""),
@@ -1371,13 +1394,18 @@ export async function adjudicate(input: AdjudicationInput) {
           evidence: citations(j.evidence, evidence, c.dimension).evidence,
         };
       } else if (j.score <= 1) {
+        const citation = citations(j.evidence, evidence, c.dimension);
         c.validationStatus = "not_required";
         c.assessment = {
           termId: id,
           status: "rejected",
-          ...(j.score === 1 ? { rejectionScope: "direct_only" as const } : {}),
+          ...(c.dimension === "geography" && j.score === 0 && citation.valid
+            ? { rejectionScope: "direct_only_scope_disagreement" as const }
+            : j.score === 1
+              ? { rejectionScope: "direct_only" as const }
+              : {}),
           rationale: `Score ${j.score} (${j.score === 0 ? "inapplicable" : "incidental"}): ${j.rationale}`,
-          evidence: citations(j.evidence, evidence, c.dimension).evidence,
+          evidence: citation.evidence,
         };
       } else {
         c.validationStatus = "pending";
@@ -1502,6 +1530,8 @@ export async function adjudicate(input: AdjudicationInput) {
           ];
         }
       }
+      if (c.dimension === "geography" && c.assessment.status !== "direct")
+        c.assessment.rejectionScope ??= "direct_only";
       c.history.push({
         batch: b.id,
         judgment: j,
@@ -1604,7 +1634,18 @@ export async function adjudicate(input: AdjudicationInput) {
         issues: c.validationIssues,
       })),
     });
-  refreshDerived();
+  const finalAssignments = refreshDerived();
+  const inheritedGeography = new Set(
+    finalAssignments.terms
+      .filter(
+        (t) =>
+          t.status === "inherited" &&
+          engine.get(t.termId)?.facet === "geography",
+      )
+      .map((t) => t.termId),
+  );
+  for (const c of inventory)
+    if (inheritedGeography.has(c.id)) c.assignmentSource = "inherited";
   const dimensions: DimensionAssessment[] = facets.map((id) => {
     const rows = inventory.filter((c) => c.admitted && c.dimension === id),
       check =
@@ -1633,10 +1674,11 @@ export async function adjudicate(input: AdjudicationInput) {
       ),
       uncertain = rows.filter(
         (c) =>
-          (c.judgment?.score === null &&
+          !inheritedGeography.has(c.id) &&
+          ((c.judgment?.score === null &&
             c.adjudicationStatus !== "deterministic") ||
-          c.validationStatus === "withheld" ||
-          c.validationStatus === "pending",
+            c.validationStatus === "withheld" ||
+            c.validationStatus === "pending"),
       );
     const positives = rows.filter((c) => c.validationStatus === "accepted");
     const excludedCalendar =
