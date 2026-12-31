@@ -13,8 +13,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 6345,
-      "sha256": "61b18f34148c786ca7b752f61c8fc9f687cedddaafae0de3651846e7efe68e9a"
+      "bytes": 6535,
+      "sha256": "5e52bb1c2f594d82097d2704e8e655270674f22e7c83f337eda0daf4f2ad1488"
     },
     {
       "path": "CITATION.cff",
@@ -523,13 +523,13 @@
     },
     {
       "path": "src/classification/chronology-inference.ts",
-      "bytes": 11520,
-      "sha256": "75effa8aefaab3b1e87df6149b2a2c3d5d7ffc9515a26e2a89c7732c25fdaa36"
+      "bytes": 12101,
+      "sha256": "6f19ab442a35bee1bdcf5ff907dd55c9ccd1b040164e65c548701639863a363b"
     },
     {
       "path": "src/classification/chronology.ts",
-      "bytes": 70269,
-      "sha256": "dfab792e10333dc6d24d2fdca489b8f3962752e34cd340390ae6c53d40e26561"
+      "bytes": 72173,
+      "sha256": "da9d230622812c75362061ed514aaa9b872d45e3a5b6e45d58a0a2122881f562"
     },
     {
       "path": "src/classification/compact-diagnostics.ts",
@@ -578,8 +578,8 @@
     },
     {
       "path": "src/classification/pipeline.ts",
-      "bytes": 38936,
-      "sha256": "bde64425e02ef253b0317ed369be7e77d92413adb40252e91d4efcf83deeb353"
+      "bytes": 38983,
+      "sha256": "06bc2200f202a75c41b62a24593a0d12a2cd2400efc934f4ee44192e82a9208f"
     },
     {
       "path": "src/classification/presentation.ts",
@@ -608,8 +608,8 @@
     },
     {
       "path": "src/classification/temporal-scope.ts",
-      "bytes": 27915,
-      "sha256": "f09a39506bb7572357d2b6459d60a7cd6956c41ab3f780e2c6507513526fceb4"
+      "bytes": 30499,
+      "sha256": "47c50498955c71bf5a0e2e6589b4b9a6a800f989da9bd7c27429a59252b97f55"
     },
     {
       "path": "src/classification/trace.ts",
@@ -674,7 +674,7 @@
     {
       "path": "src/history/batch-selection.ts",
       "bytes": 13315,
-      "sha256": "037079211071d4de775e9e1c2857d15c5e70086b5d24a6779dd5bf091a20c7d7"
+      "sha256": "998efafedb5bcc9346a02c1b3db0972503b5ed3a5fddf001710b1613b32fc477"
     },
     {
       "path": "src/history/records.ts",
@@ -1079,7 +1079,7 @@
     {
       "path": "tests/bibliographic-forms-5j12.test.ts",
       "bytes": 10614,
-      "sha256": "7b7f1d98512a7293508489d8bdf3131164a353eb3b40f5b221276cd1322d1cf3"
+      "sha256": "60e9093c9735f873b2ee769c38299a81f05df2605a1815c6613c28c7da06a94d"
     },
     {
       "path": "tests/cache-management-5f3.test.ts",
@@ -1133,8 +1133,8 @@
     },
     {
       "path": "tests/dedicated-chronology-5j2.test.ts",
-      "bytes": 30920,
-      "sha256": "be0ee814637ada0451a761ce3865962a7b7654fb60b319dd646888691e57f840"
+      "bytes": 34990,
+      "sha256": "d7d1b6fdd44e641c186823572cc7dc3fb8e52ee6ce1398523e68e80993888513"
     },
     {
       "path": "tests/dimensions.test.ts",
@@ -1359,7 +1359,7 @@
     {
       "path": "tests/vocabulary-supplement-5j11.test.ts",
       "bytes": 10880,
-      "sha256": "d785e4b71cb11646dea747344d771e3263bf732c423f560ca18cefe3f42d32d4"
+      "sha256": "cb4f02babc8536887869e0794b484a16c678c6f6340cb2ecf7201fc0e72d2c42"
     },
     {
       "path": "tests/vocabulary.test.ts",
@@ -1383,8 +1383,8 @@
     },
     {
       "path": "updates.json",
-      "bytes": 1044,
-      "sha256": "5cfea65cf58ca21724784e1a081f72eead115a331dbc07603992abf67e197ce1"
+      "bytes": 1511,
+      "sha256": "eb4f2917082367df1d36acb6c1f949131bc888767e002bc533b9a63dd5d556de"
     },
     {
       "path": "vocabulary/scholarly-vocabulary.json",
