@@ -8,8 +8,7 @@ authorized GitHub release sends an event to Zenodo, which processes the tagged
 source and assigns a version DOI within the existing version series. Ordinary
 commits and pushes do not create an archive. The stable concept DOI is
 [10.5281/zenodo.25764297](https://doi.org/10.5281/zenodo.25764297); each archived
-version has its own DOI. Archival is separate from plugin updates: XPI
-installation and upgrades remain manual.
+version has its own DOI. Follow the separate [Zotero update feed procedure](release-packaging.md#publish-and-verify-the-zotero-update-feed) after verifying the public XPI.
 
 ## Before a future release
 

@@ -12,15 +12,15 @@ Definitions, relationships and attributable evidence support consistent
 organization across subjects, places, periods, methods and publication forms.
 You review the proposals and explicitly choose when to change Zotero tags.
 
-**Version 1.1.0 · algorithm 8b1.6 · vocabulary 0.2.2.**
+**Version 1.1.1 · algorithm 8b1.6 · vocabulary 0.2.2.**
 [Source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger) ·
 [GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases) ·
-[Version 1.1.0 notes](docs/releases/1.1.0.md)
+[Version 1.1.1 notes](docs/releases/1.1.1.md)
 
-Published **2026-12-31**. [Download the production XPI](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.1.0/history-zotero-auto-tagger-1.1.0.xpi)
+Published **2026-12-31**. [Download the production XPI](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.1.1/history-zotero-auto-tagger-1.1.1.xpi)
 and verify its checksum against the release notes or
-[SHA256SUMS](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.1.0/SHA256SUMS).
-Installation and upgrades remain manual.
+[SHA256SUMS](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.1.1/SHA256SUMS).
+Install 1.1.1 manually to enable Zotero’s [native plugin updates](docs/releases/1.1.1.md).
 
 [Get started](docs/user-guide/getting-started.md) ·
 [All documentation](docs/index.md) ·
@@ -55,7 +55,7 @@ _A completed synthetic job is ready for review and explicit tag application; pro
    classification model. Locally available readable PDF/EPUB attachments improve
    evidence; metadata-only classification is possible.
 2. **Install the production XPI manually.** Download
-   `history-zotero-auto-tagger-1.1.0.xpi` from GitHub Releases and compare its
+   `history-zotero-auto-tagger-1.1.1.xpi` from GitHub Releases and compare its
    SHA-256 checksum with the release notes. Open **Tools → Plugins** in Zotero and drag the
    installation file into that window. Follow the host prompts. Developers can
    [build from source](docs/developer-guide/development-testing.md).
@@ -174,14 +174,17 @@ For academic use, record the project title, exact software
 version and vocabulary version, and describe your model/configuration and human
 review procedure without exposing credentials or private texts.
 
-Installation and upgrades remain manual. Version 1.1.0 uses classification
+Zotero can receive later compatible releases through its plugin updater once
+1.1.1 is installed. Version 1.1.1 uses classification
 revision **8b1.6** and vocabulary **0.2.2**. Saved classifications and compatible
 embeddings remain available. Read the
 [upgrade instructions](docs/user-guide/getting-started.md#upgrade-and-preserve-your-work).
 
 ## How to Cite
 
-For version **1.1.0**, cite the [tagged release](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.1.0) using [CITATION.cff](CITATION.cff).
+For version **1.1.1**, use the [tagged release](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.1.1) and [CITATION.cff](CITATION.cff).
+
+For version **1.1.0**, cite the [tagged release](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.1.0) using its [CITATION.cff](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/blob/v1.1.0/CITATION.cff).
 
 For research using version **1.0.0**, cite the version DOI:
 

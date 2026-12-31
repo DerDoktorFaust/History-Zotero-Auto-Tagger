@@ -4,10 +4,10 @@
 
 [Project home](../../README.md) · [Model connections](connections.md) · [Privacy and security](privacy-security.md)
 
-This guide describes version **1.1.0**, with classification revision **8b1.6** and
+This guide describes version **1.1.1**, with classification revision **8b1.6** and
 built-in vocabulary **0.2.2**. The public
 [source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
-contains the source and documentation. Version 1.1.0 uses manual XPI installation.
+contains the source and documentation. Install the 1.1.1 XPI manually to enable Zotero’s native plugin updates.
 
 ## What the plugin does
 
@@ -39,7 +39,7 @@ You need:
 
 - Zotero desktop in the declared **11.0–11.x** range.
 - A trusted production `.xpi` installation file. Download
-  `history-zotero-auto-tagger-1.1.0.xpi` from the repository's
+  `history-zotero-auto-tagger-1.1.1.xpi` from the repository's
   [Releases page](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases)
   and compare its SHA-256 checksum with the release notes before installation.
 - A running model server with an OpenAI-compatible chat-completions interface,
@@ -166,19 +166,19 @@ organization more consistent; they do not make classification infallible.
 
 ## Upgrade and preserve your work
 
-Upgrades are manual. Download the production
-XPI from the repository’s Releases page, verify its checksum and install it
-through **Tools → Plugins** using the same plugin identity. No automatic update
-service is configured. Version 1.1.0 uses algorithm **8b1.6** and vocabulary
-**0.2.2**. Saved classifications, historical job version labels and compatible
-embeddings remain available.
+Version 1.1.1 is the first version with Zotero’s native plugin update checks.
+Install it manually. From 1.1.1 onward, Zotero checks
+the project’s GitHub-hosted update feed and verifies the SHA-256 checksum before
+installing a compatible update. You can also check for updates in **Tools → Plugins**
+or install a verified XPI manually. Version 1.1.1 uses algorithm **8b1.6** and
+vocabulary **0.2.2**.
 
 1. Record your installed version and review the new version's compatibility and
    upgrade notes. Make a backup appropriate to your Zotero library **and profile**
    before upgrading; see [backup considerations](privacy-security.md#backup-and-recovery).
-2. Install the trusted newer XPI through **Tools → Plugins** using the same plugin
-   identity, and restart if requested. Automatic updates are deliberately disabled
-   in the current manifest; no working automatic-update service is promised.
+2. For a manual upgrade, download the versioned production XPI from GitHub Releases,
+   check its SHA-256 against `SHA256SUMS`, and install through **Tools → Plugins**.
+   From 1.1.1 onward you can also use Zotero’s update check. Restart if requested.
 3. Confirm the new version, active connection and vocabulary in settings. Reopen
    the Manager's saved history before deciding whether to resume interrupted work.
 

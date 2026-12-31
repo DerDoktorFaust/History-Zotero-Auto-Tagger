@@ -210,8 +210,9 @@ covering library and relevant profile-local plugin files. **Entry:** **Tools →
 
 1. Record current version, active connections/vocabulary and unfinished work. Export
    important history as a supplementary record.
-2. Install the supported newer XPI; restart if requested. Current automatic updates
-   are disabled; a public distribution/update policy remains a release decision.
+2. Manually install the verified 1.1.1 XPI. From 1.1.1 onward,
+   use Zotero’s plugin updater or install a verified newer XPI manually.
+   Restart if requested.
 3. Verify version/settings, retained history/vocabulary and cache status. Check
    queue compatibility before choosing explicit recovery.
 4. If an algorithm or stored identity changed, preserve old history and start a new

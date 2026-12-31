@@ -6,6 +6,7 @@ import { unzipSync, strFromU8 } from "fflate";
 import { createContext, runInContext } from "node:vm";
 import process from "node:process";
 import { Buffer } from "node:buffer";
+import { readUpdateEntries } from "../scripts/update-policy.mjs";
 import { URL } from "node:url";
 import { TextDecoder, TextEncoder } from "node:util";
 import { preferencesFixture } from "./fixtures/preferences-dom.ts";
@@ -56,8 +57,18 @@ test("production XPI contains only plugin assets and is byte-reproducible", asyn
   const manifest = JSON.parse(strFromU8(files["manifest.json"]));
   assert.equal(manifest.applications.zotero.strict_min_version, "11.0");
   assert.equal(manifest.applications.zotero.strict_max_version, "11.*");
-  assert.ok(
-    manifest.applications.zotero.update_url.startsWith("https://127.0.0.1:1/"),
+  assert.equal(
+    manifest.applications.zotero.id,
+    "history-auto-tagger@history-zotero-auto-tagger",
+  );
+  assert.equal(
+    manifest.applications.zotero.update_url,
+    "https://raw.githubusercontent.com/DerDoktorFaust/History-Zotero-Auto-Tagger/main/updates.json",
+  );
+  readUpdateEntries(
+    JSON.parse(
+      await readFile(new URL("../updates.json", import.meta.url), "utf8"),
+    ),
   );
   const defaultPrefs = new Map();
   runInContext(

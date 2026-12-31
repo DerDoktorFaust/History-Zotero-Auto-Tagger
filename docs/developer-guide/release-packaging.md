@@ -18,13 +18,11 @@ The manifest declares Zotero 11.0–11.x; exact native compatibility evidence is
 separate requirement. Review name, description, target runtime and compatibility
 alongside the release candidate.
 
-Version 1.0 retains **manual XPI installation and manual upgrades**. Automatic
-updating remains deliberately disabled by the existing loopback HTTPS update
-endpoint; it is not a distribution service. A real automatic update service
-requires separate owner approval and verification. Downloads belong in the
-established repository's Releases page after publication. Package metadata is
-private for npm; an XPI release does
-not imply npm publication.
+Version 1.1.1 is the first XPI configured for Zotero’s native plugin updater.
+Installations through 1.1.0 require a manual upgrade to 1.1.1. Keep the XPI’s
+`update_url` pointed at the root `updates.json` on the public repository’s
+`main` branch. Maintain the feed independently of tagged releases. Package
+metadata remains private for npm.
 
 ## Candidate build and explicit inclusion
 
@@ -34,7 +32,7 @@ For an authorized packaging task, install locked tools and run checks first:
 npm ci
 npm run check
 npm run build
-npm run release:verify -- dist/history-zotero-auto-tagger-1.0.0.xpi 1.0.0
+npm run release:verify -- dist/history-zotero-auto-tagger-1.1.1.xpi 1.1.1
 ```
 
 The verification example matches the prepared release version; substitute the
@@ -65,8 +63,9 @@ for changed artifact bytes. Preserve original artifacts and recorded digests.
 
 The independent XPI verifier inspects actual ZIP bytes, exact members, version,
 size/duplicate limits and forbidden source-map, credential, owner configuration
-and harness markers. Review notices, production imports and actual archive
-contents as well. Record a SHA-256 digest using a local checksum tool. Pattern
+and harness markers. It also checks the plugin ID, Zotero compatibility and update
+URL, and prints the SHA-256 of the inspected XPI. Review notices, production
+imports and actual archive contents as well. Pattern
 checks do not prove every unknown secret is absent.
 
 ## Dependencies, licenses and source verification
@@ -107,6 +106,35 @@ the actual release; add a version DOI only after one has been assigned. Follow
 [automatic Zenodo archiving and DOI updates](zenodo-archiving.md), including
 removing the previous version DOI before tagging a new version. Version 1.0.0
 is archived; affiliation does not imply institutional endorsement.
+
+## Publish and verify the Zotero update feed
+
+1. Keep the candidate out of `updates.json` throughout preparation. The initial
+   feed has an empty update list. Run a native upgrade test in the guarded
+   disposable profile, including an invalid checksum and a check of retained data.
+2. After release authorization, manually publish the new version tag and its
+   verified production XPI plus `SHA256SUMS` on GitHub Releases. Confirm the
+   published tag, asset filename and checksum. Use the exact local XPI that was
+   verified for the release.
+3. Run the update helper after the versioned asset is anonymously downloadable.
+
+   ```sh
+   npm run release:update-manifest -- dist/history-zotero-auto-tagger-1.1.1.xpi 1.1.1
+   ```
+
+   The helper verifies the local XPI, downloads the exact version-specific public
+   asset, and compares size and SHA-256. It updates the local feed only after a
+   match. Existing entries are retained and their checksums are immutable. The
+   helper edits a local file and requires no GitHub credentials.
+4. Review the feed diff and verify the public-source snapshot. Commit and push
+   the feed to `main` with publication authorization. Fetch the raw feed
+   anonymously, confirm the version, compatibility and SHA-256, and recheck the
+   public asset against that digest. Retry verification if the raw feed is still
+   cached. For releases after 1.1.1, confirm that a supported Zotero installation
+   running an older update-enabled plugin can see the update. Retain versioned
+   assets for advertised entries.
+
+The JSON feed follows [Zotero’s plugin update format](https://www.zotero.org/support/dev/zotero_7_for_developers).
 
 ## Version 1.0 publication checkpoint
 

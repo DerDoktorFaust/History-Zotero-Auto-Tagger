@@ -1,14 +1,14 @@
 {
   "manifest_version": 2,
   "name": "History Zotero Auto-Tagger",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "History Zotero Auto-Tagger: multi-model classification, saved comparison and reversible consolidation.",
   "applications": {
     "zotero": {
       "id": "history-auto-tagger@history-zotero-auto-tagger",
       "strict_min_version": "11.0",
       "strict_max_version": "11.*",
-      "update_url": "https://127.0.0.1:1/history-zotero-auto-tagger/updates.json"
+      "update_url": "https://raw.githubusercontent.com/DerDoktorFaust/History-Zotero-Auto-Tagger/main/updates.json"
     }
   }
 }

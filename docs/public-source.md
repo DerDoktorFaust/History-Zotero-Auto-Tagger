@@ -77,10 +77,10 @@ owner rights/citation decisions or the open 8C.5B native safety gate.
    formats and compatibility/migration logic. Set package/lockfile/manifest version
    1.0 consistently; verify an upgrade preserves saved history, queues, vocabulary
    choices and settings in the authorized disposable profile.
-5. Version 1.0 retains manual XPI installation/upgrades. Preserve the deliberately
-   disabled loopback HTTPS update_url; no automatic endpoint is approved. Use the
-   established repository for source/releases and the actual publication date for
-   release citation metadata.
+5. Version 1.0 used manual XPI installation and upgrades with a disabled loopback
+   update URL. The [current release procedure](developer-guide/release-packaging.md)
+   covers Zotero’s update feed from 1.1.1 onward. Use the established repository for
+   releases and the actual publication date for release citation metadata.
 6. Make the public project the sole active development project at the authorized
    cutover. Restore verified local-only research/configuration and safety policy
    beside it before native operations or future Codex sessions. Retain the same

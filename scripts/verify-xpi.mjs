@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { pluginId, updateUrl, zoteroSupport } from "./update-policy.mjs";
 import { unzipSync, strFromU8 } from "fflate";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -93,6 +95,18 @@ export function verifyProductionXpi(bytes, expectedVersion) {
     throw new Error(
       "Production XPI version differs from the requested candidate.",
     );
+  const zotero = manifest.applications?.zotero;
+  if (
+    manifest.manifest_version !== 2 ||
+    zotero?.id !== pluginId ||
+    zotero.update_url !== updateUrl ||
+    !Object.entries(zoteroSupport).every(
+      ([key, value]) => zotero[key] === value,
+    )
+  )
+    throw new Error(
+      "Production XPI has incorrect Zotero identity, compatibility range or update URL.",
+    );
   for (const [name, contents] of Object.entries(files)) {
     const text = strFromU8(contents);
     // Decode literal JS/JSON escapes as well as scanning the original bytes.
@@ -105,7 +119,12 @@ export function verifyProductionXpi(bytes, expectedVersion) {
       if (pattern.test(text) || pattern.test(decoded))
         throw new Error(`Production XPI rejected: ${name} (${rule}).`);
   }
-  return { version: manifest.version, members: names, bytes: bytes.length };
+  return {
+    version: manifest.version,
+    members: names,
+    bytes: bytes.length,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+  };
 }
 
 if (

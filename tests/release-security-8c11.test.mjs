@@ -1,24 +1,41 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   verifyProductionXpi,
   verifyProductionInputs,
   productionMembers,
 } from "../scripts/verify-xpi.mjs";
+import { updateManifest } from "../scripts/update-manifest.mjs";
 import { Buffer } from "node:buffer";
 import { fileURLToPath, URL } from "node:url";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 import { existsSync } from "node:fs";
 
+const manifest = {
+  manifest_version: 2,
+  version: "1.2.3",
+  applications: {
+    zotero: {
+      id: "history-auto-tagger@history-zotero-auto-tagger",
+      strict_min_version: "11.0",
+      strict_max_version: "11.*",
+      update_url:
+        "https://raw.githubusercontent.com/DerDoktorFaust/History-Zotero-Auto-Tagger/main/updates.json",
+    },
+  },
+};
 const files = Object.fromEntries(
   productionMembers.map((key) => [
     key,
     strToU8(
       key === "manifest.json"
-        ? '{"version":"1.2.3"}'
+        ? JSON.stringify(manifest)
         : "// generic synthetic asset",
     ),
   ]),
@@ -51,6 +68,97 @@ test("8C.1.1 production package verifier uses archive bytes, exact members and e
   assert.throws(() => verifyProductionXpi(archive(), "1.2.4"), /version/u);
   assert.throws(() => verifyProductionXpi(strToU8("not a zip"), "1.2.3"));
 });
+test("production verifier rejects changed Zotero identity, compatibility or update endpoint", () => {
+  for (const [key, value] of Object.entries({
+    id: "other@example.com",
+    strict_min_version: "10.0",
+    strict_max_version: "*",
+    update_url: "https://example.org/updates.json",
+  })) {
+    const candidate = globalThis.structuredClone(manifest);
+    candidate.applications.zotero[key] = value;
+    assert.throws(
+      () =>
+        verifyProductionXpi(
+          archive({ "manifest.json": JSON.stringify(candidate) }),
+          "1.2.3",
+        ),
+      /identity, compatibility range or update URL/u,
+    );
+  }
+});
+
+test("update manifest requires the exact public XPI and preserves advertised digests", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "update-manifest-"));
+  t.after(() => rm(root, { recursive: true }));
+  const path = join(root, "updates.json");
+  const id = manifest.applications.zotero.id;
+  const blank = JSON.stringify({ addons: { [id]: { updates: [] } } });
+  await writeFile(path, blank);
+  const bytes = archive();
+  const url =
+    "https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.2.3/history-zotero-auto-tagger-1.2.3.xpi";
+  const download =
+    (asset, status = 200) =>
+    async (requested) => {
+      assert.equal(requested, url);
+      return {
+        status,
+        ok: status === 200,
+        url: "https://release-assets.githubusercontent.com/synthetic-asset",
+        arrayBuffer: async () => asset,
+      };
+    };
+  const changedBytes = archive({ "bootstrap.js": "// other synthetic asset" });
+  await assert.rejects(
+    updateManifest(path, bytes, "1.1.0", download(bytes)),
+    /begin with/u,
+  );
+  await assert.rejects(
+    updateManifest(path, bytes, "1.2.3", download(null, 404)),
+    /404/u,
+  );
+  await assert.rejects(
+    updateManifest(path, bytes, "1.2.3", download(changedBytes)),
+    /differs/u,
+  );
+  await assert.rejects(
+    updateManifest(
+      path,
+      archive({ "bootstrap.js": "//# sourceMappingURL=fixture" }),
+      "1.2.3",
+      download(bytes),
+    ),
+    /source-map/u,
+  );
+  assert.equal(await readFile(path, "utf8"), blank);
+
+  assert.equal(
+    (await updateManifest(path, bytes, "1.2.3", download(bytes))).changed,
+    true,
+  );
+  const written = await readFile(path, "utf8");
+  assert.deepEqual(JSON.parse(written).addons[id].updates, [
+    {
+      version: "1.2.3",
+      update_link: url,
+      update_hash: "sha256:" + createHash("sha256").update(bytes).digest("hex"),
+      applications: {
+        zotero: { strict_min_version: "11.0", strict_max_version: "11.*" },
+      },
+    },
+  ]);
+  assert.equal(
+    (await updateManifest(path, bytes, "1.2.3", download(bytes))).changed,
+    false,
+  );
+  await assert.rejects(
+    updateManifest(path, changedBytes, "1.2.3", download(changedBytes)),
+    /Refusing to replace/u,
+  );
+  assert.equal(await readFile(path, "utf8"), written);
+});
+
 for (const [category, payload] of [
   ["literal-credential", 'const token="synthetic-private-credential";'],
   [

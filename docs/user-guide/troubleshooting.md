@@ -109,7 +109,8 @@ the plugin package. Tags remain Zotero data. Persistence is not a guarantee of
 arbitrary upgrade/downgrade or queue compatibility. Read release notes, retain a
 proper library/profile backup and inspect compatibility before resuming. Reinstall
 is not a cache-clearing operation, and sync is not proof of a plugin-file backup.
-Current automatic updates are disabled. See [Getting started](getting-started.md)
+Install version 1.1.1 manually to enable Zotero’s plugin updater.
+See [Getting started](getting-started.md)
 and [Upgrade workflow](workflows.md#k-upgrade-while-preserving-compatible-data).
 
 ## Related guides and how it works

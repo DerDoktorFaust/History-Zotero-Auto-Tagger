@@ -4,14 +4,14 @@ message: >-
   exact software and vocabulary versions used.
 type: software
 title: History Zotero Auto-Tagger
-version: 1.1.0
+version: 1.1.1
+date-released: "2026-12-31"
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25764297
     description: Concept DOI representing all versions of the software.
 repository-code: https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger
 url: https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger
-date-released: "2026-12-31"
 authors:
   - given-names: Christopher Thomas
     family-names: Goodwin

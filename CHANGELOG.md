@@ -4,6 +4,13 @@ User-visible functionality and upgrade considerations. Version **1.0.0** was
 published on **2026-12-29**; historical development artifacts are not promised as
 public downloads.
 
+## 1.1.1 — 2026-12-31
+
+- Enable Zotero's native plugin update checks for verified GitHub Releases.
+  Install 1.1.1 manually to start receiving compatible updates.
+- Same-identity upgrades preserve settings, classification history, vocabulary,
+  compatible embeddings and accepted tags.
+
 ## 1.1.0 — 2026-12-31
 
 - New classifications use the dedicated chronology request automatically across

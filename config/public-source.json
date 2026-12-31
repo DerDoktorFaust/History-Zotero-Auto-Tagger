@@ -56,6 +56,7 @@
     "docs/public-source.md": "docs/public-source.md",
     "docs/releases/1.0.0.md": "docs/releases/1.0.0.md",
     "docs/releases/1.1.0.md": "docs/releases/1.1.0.md",
+    "docs/releases/1.1.1.md": "docs/releases/1.1.1.md",
     "docs/releasing.md": "docs/releasing.md",
     "docs/roadmap.md": "docs/roadmap.md",
     "docs/scholarly-vocabulary.md": "docs/scholarly-vocabulary.md",
@@ -87,6 +88,8 @@
     "scripts/classification_evidence.py": "scripts/classification_evidence.py",
     "scripts/public-source.mjs": "scripts/public-source.mjs",
     "scripts/retain-xpi.mjs": "scripts/retain-xpi.mjs",
+    "scripts/update-manifest.mjs": "scripts/update-manifest.mjs",
+    "scripts/update-policy.mjs": "scripts/update-policy.mjs",
     "scripts/validate_and_render.py": "scripts/validate_and_render.py",
     "scripts/verify-xpi.mjs": "scripts/verify-xpi.mjs",
     "scripts/zotero-test.mjs": "scripts/zotero-test.mjs",
@@ -270,6 +273,7 @@
     "tests/zotero-launcher.test.mjs": "tests/zotero-launcher.test.mjs",
     "tests/zotero-pdf-source.test.ts": "tests/zotero-pdf-source.test.ts",
     "tsconfig.json": "tsconfig.json",
+    "updates.json": "updates.json",
     "vocabulary/scholarly-vocabulary.json": "vocabulary/scholarly-vocabulary.json"
   }
 }

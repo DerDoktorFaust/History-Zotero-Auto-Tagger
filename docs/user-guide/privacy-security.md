@@ -48,6 +48,11 @@ its use during those later classification jobs; it is not a promise to ask befor
 every passage. This is user-directed network activity, distinct from unsolicited
 background transmission.
 
+From version 1.1.1 onward, Zotero’s native plugin updater requests the update
+feed from GitHub and downloads a compatible release XPI when updating. These
+requests are separate from classification and embedding requests. See the
+[upgrade instructions](getting-started.md#upgrade-and-preserve-your-work).
+
 ## Same computer versus private network
 
 With a loopback address such as `http://127.0.0.1:1234/v1`, the plugin's request is

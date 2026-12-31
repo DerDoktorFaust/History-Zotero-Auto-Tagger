@@ -1,6 +1,6 @@
 {
   "name": "history-zotero-auto-tagger",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "description": "History Zotero Auto-Tagger: multi-model classification, saved comparison and reversible consolidation.",
@@ -10,8 +10,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts tests",
-    "format": "prettier --write --ignore-unknown src plugin scripts/*.mjs tests package.json tsconfig.json eslint.config.mjs",
-    "format:check": "prettier --check --ignore-unknown src plugin scripts/*.mjs tests package.json tsconfig.json eslint.config.mjs",
+    "format": "prettier --write --ignore-unknown src plugin scripts/*.mjs tests package.json updates.json tsconfig.json eslint.config.mjs",
+    "format:check": "prettier --check --ignore-unknown src plugin scripts/*.mjs tests package.json updates.json tsconfig.json eslint.config.mjs",
     "test": "node --experimental-transform-types --test tests/*.test.ts tests/*.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "build": "node scripts/build.mjs",
@@ -19,6 +19,7 @@
     "zotero:test:check": "node scripts/zotero-test.mjs --check",
     "zotero:test": "node scripts/zotero-test.mjs",
     "release:verify": "node scripts/verify-xpi.mjs",
+    "release:update-manifest": "node scripts/update-manifest.mjs",
     "source:snapshot": "node scripts/public-source.mjs",
     "source:verify": "node scripts/public-source.mjs --verify"
   },
