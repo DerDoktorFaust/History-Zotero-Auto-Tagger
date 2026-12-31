@@ -9,7 +9,7 @@ valid terms and consistent identifiers do not establish a correct interpretation
 
 ## The built-in vocabulary
 
-The built-in **Scholarly History Vocabulary**, version **0.2.5**, contains **1,562
+The built-in **Scholarly History Vocabulary**, version **0.2.6**, contains **1,563
 terms** across eleven classification dimensions: geography and historical political
 entities; universal calendar chronology; historical periodization; historical
 subjects; analytical concepts and intellectual traditions; events and processes;
@@ -33,6 +33,13 @@ is not sufficient grounds to assign its matching term.
 does not. **Related** links connect associated terms without inheritance. Inherited
 terms follow validated relationships from accepted evidence-led assignments; they
 are not independent observations. Explicit rejections and conflicts matter.
+
+When a subject has independent support, the proposal retains its direct
+assessment and any paths that also reach it by inheritance. For example,
+Slavery can remain a directly supported subject of a book that also investigates
+Slave Trade. A controlled subject named in a table of contents and corroborated
+in the main text receives priority for review. Direct assignment still depends
+on substantive evidence.
 
 Bavaria inherits Germany, Central Europe and Europe. United States inherits
 North America and Americas when the publication substantively covers the

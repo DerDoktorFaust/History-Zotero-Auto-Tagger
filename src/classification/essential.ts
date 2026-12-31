@@ -25,6 +25,13 @@ export function protectEssentialCandidates(
   const primary = passages.filter(
     (p) => principalPassage(p) && p.source?.retrievalEligible !== false,
   );
+  const scopePriority = new Map(
+    primary.map((p) => [
+      p.id,
+      p.kind === "title" ? 0 : p.kind === "abstract" ? 1 : 2,
+    ]),
+  );
+  const subjectRequired = new Map<string, readonly string[]>();
   const protect = (
     id: string,
     reason: string,
@@ -70,11 +77,23 @@ export function protectEssentialCandidates(
     c.admissionRoute = c.semanticAdmission ? "both" : "lexical";
     c.admissionReason = `Protected essential candidate: ${c.protectedAdmission.reasons.join("; ")}`;
     c.adjudicationStatus = "not_offered";
-    c.evidenceRefs = [...new Set([...refs, ...c.evidenceRefs])];
+    const subject = term.facet === "subject";
+    const leading = subject
+      ? [...c.protectedAdmission.evidenceRefs]
+          .sort(
+            (a, b) => (scopePriority.get(a) ?? 3) - (scopePriority.get(b) ?? 3),
+          )
+          .slice(0, 2)
+      : refs;
+    if (subject && !subjectRequired.has(id))
+      subjectRequired.set(id, c.requiredEvidenceRefs ?? []);
+    const priorRequired =
+      subjectRequired.get(id) ?? c.requiredEvidenceRefs ?? [];
+    c.evidenceRefs = [...new Set([...leading, ...c.evidenceRefs, ...refs])];
     c.requiredEvidenceRefs = [
       ...new Set([
-        ...refs.slice(0, required),
-        ...(c.requiredEvidenceRefs ?? []),
+        ...leading.slice(0, subject ? 2 : required),
+        ...priorRequired,
       ]),
     ];
     c.signals.push({ source: reason, score: 1, boost: 0 });

@@ -670,7 +670,7 @@ test("native cache persists atomically and reports missing/stale/compatible cach
   assert.equal(writes.length, 1);
   assert.match(
     await embeddingCacheStatus(host, config),
-    /1562 terms, 3 dimensions/,
+    /1563 terms, 3 dimensions/,
   );
   assert.match(
     await embeddingCacheStatus(host, { ...config, modelIdentifier: "another" }),

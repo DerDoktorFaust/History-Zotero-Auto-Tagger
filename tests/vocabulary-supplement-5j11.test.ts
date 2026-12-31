@@ -35,8 +35,8 @@ const document = {
 };
 const newIDs = ["genre.book-chapter", "genre.journal-article"];
 test("new stable genre entries have aliases, explicit parent scope and no false hierarchy", () => {
-  assert.equal(engine.vocabulary.vocabulary_version, "0.2.5");
-  assert.equal(engine.vocabulary.term_count, 1562);
+  assert.equal(engine.vocabulary.vocabulary_version, "0.2.6");
+  assert.equal(engine.vocabulary.term_count, 1563);
   for (const [id, alias] of [
     ["genre.journal-article", "Zeitschriftenaufsatz"],
     ["genre.book-chapter", "Buchkapitel"],
@@ -48,7 +48,7 @@ test("new stable genre entries have aliases, explicit parent scope and no false 
     assert.deepEqual(t.broader, []);
     assert.deepEqual(t.implies, []);
   }
-  assert.equal(CLASSIFICATION_REVISION, "8b1.11");
+  assert.equal(CLASSIFICATION_REVISION, "8b1.12");
 });
 for (const [itemType, id] of [
   ["journalArticle", "genre.journal-article"],
@@ -195,7 +195,7 @@ test("unknown types and attachment-only type evidence cannot establish determini
   assert.equal(inv.length, 0);
 });
 test("additive vocabulary migration embeds only two additions, reuses document/term vectors, then works offline", async () => {
-  // Preserve the original two-term migration fixture independently of later additions.
+  // Isolate the two form additions while retaining unrelated current terms in both snapshots.
   const release = JSON.parse(JSON.stringify(engine.vocabulary));
   release.terms = release.terms.filter(
     (t: { id: string }) =>
@@ -266,7 +266,10 @@ test("additive vocabulary migration embeds only two additions, reuses document/t
   );
   assert.match(
     migrated.diagnostics.cacheReason!,
-    /reused 1556 unchanged term vectors; embedding 2 additions/,
+    new RegExp(
+      `reused ${before.ids.length} unchanged term vectors; embedding 2 additions`,
+      "u",
+    ),
   );
   assert.equal(inputs.filter((s) => s.includes("Aliases:")).length, 2);
   assert.ok(ps.every((p) => !inputs.includes(p.text)));

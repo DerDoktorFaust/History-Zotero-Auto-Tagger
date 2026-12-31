@@ -5,7 +5,7 @@ import type { BatchEntry, BatchStatus } from "../batch.ts";
 import { PREF_PREFIX, type Preferences } from "../llm/settings.ts";
 // Identifies the unchanged classification instructions/engine, not the UI release.
 // Bump only when classification instructions or substantive engine behavior change.
-export const CLASSIFICATION_REVISION = "8b1.11";
+export const CLASSIFICATION_REVISION = "8b1.12";
 export const BATCH_MODE_KEY = PREF_PREFIX + "batchSelection";
 export type ProcessingMode = "all" | "new_changed" | "changed_only" | "retry";
 export const modeLabels: Record<ProcessingMode, string> = {

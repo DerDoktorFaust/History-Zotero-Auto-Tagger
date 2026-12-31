@@ -29,9 +29,9 @@ const evaluate = (...decisions: Assessment[]) =>
   engine.evaluate({ publication, decisions });
 
 test("loads exact release, immutable index, controlled names and relationships", () => {
-  assert.equal(engine.vocabulary.vocabulary_version, "0.2.5");
+  assert.equal(engine.vocabulary.vocabulary_version, "0.2.6");
   assert.equal(engine.vocabulary.schema_version, "1.1.0");
-  assert.equal(engine.vocabulary.term_count, 1562);
+  assert.equal(engine.vocabulary.term_count, 1563);
   assert.equal(engine.vocabulary.facets.length, 11);
   assert.equal(engine.vocabulary.contextual_search_expressions.length, 46);
   assert.equal(engine.lookup("  ＢＡＹＥＲＮ \t")?.id, "geo.bavaria");

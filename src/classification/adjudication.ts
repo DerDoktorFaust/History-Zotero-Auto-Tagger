@@ -500,6 +500,24 @@ export function createInventory(
       const strongestSemantic = c.semanticEvidence?.find(
         (e) => e.score >= 0.3 && passages.some((p) => p.id === e.ref),
       );
+      const chapterBody = c.chapterEvidenceRef
+        ? lexical.find(
+            (p) =>
+              p.kind === "body" &&
+              principalPassage(p) &&
+              engine.retrieval
+                .matchText(p.text)
+                .some(
+                  (hit) =>
+                    hit.candidateTermIds.length === 1 &&
+                    hit.candidateTermIds[0] === c.id,
+                ),
+          )
+        : undefined;
+      const chapterEvidence =
+        c.chapterEvidenceRef && chapterBody
+          ? [c.chapterEvidenceRef, chapterBody.id]
+          : [];
       inventory.push({
         id: term.id,
         label: term.label,
@@ -510,7 +528,9 @@ export function createInventory(
         rank: c.rank,
         retrievalScore: c.score,
         signals: c.signals,
-        evidenceRefs: relevant.map((p) => p.id),
+        evidenceRefs: [
+          ...new Set([...chapterEvidence, ...relevant.map((p) => p.id)]),
+        ],
         lexicalBaselineAdmission: baseline,
         semanticAdmission,
         semanticExpansion: !baseline && semanticAdmission,

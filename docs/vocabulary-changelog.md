@@ -1,5 +1,25 @@
 # Scholarly vocabulary changelog
 
+## 0.2.6 — Principal subject discovery
+
+All existing term IDs remain stable. The vocabulary adds **Environmental
+Policy**, with English and German aliases, for substantive studies of
+environmental regulation, conservation policy, and administration. The subject
+is distinct from environmental movements, material environmental change, and
+environmental history as a scholarly approach.
+
+- Environmentalism → Environmental Change, Food History → Everyday Life and
+  Material Culture, and War Aims → Foreign Policy are now related links.
+  A study of a movement, food provisioning, or the aims of an internal conflict
+  need not investigate those associated subjects.
+- Repatriation inherits Migration. Nazi Racial Policy reaches Politics through
+  Racial Persecution and Political Repression.
+
+The classifier retains independently evidenced subject assignments alongside
+their inheritance paths. Chapter topics named in a table of contents and
+corroborated in the principal text compete ahead of body repetition within the
+existing subject allocation. Both kinds of evidence still require adjudication.
+
 ## 0.2.5 — Historical periodization
 
 All 1,562 term IDs remain stable. Among the 81 period entries:

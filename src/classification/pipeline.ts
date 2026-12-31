@@ -56,6 +56,7 @@ import {
   selectPassages,
   metadataContext,
   documentScope,
+  principalPassage,
   type Passage,
   type PublicationMetadata,
 } from "./evidence.ts";
@@ -320,6 +321,41 @@ export function retrieveCandidates(
     .filter((p) => p.section && !p.publicationForm)
     .map((p) => p.text)
     .join("\n");
+  // Give a named chapter subject a slot ahead of body repetition only when
+  // the same approved expression is supported in the principal text.
+  const chapterSubjects = new Map<string, string>();
+  if (engine.vocabulary.facets.some((facet) => facet.id === "subject")) {
+    for (const p of passages.filter(
+      (p) =>
+        p.kind === "contents" &&
+        principalPassage(p) &&
+        p.source?.retrievalEligible !== false,
+    ))
+      for (const hit of engine.retrieval.matchText(p.text))
+        if (
+          hit.candidateTermIds.length === 1 &&
+          engine.get(hit.candidateTermIds[0]!)?.facet === "subject" &&
+          !chapterSubjects.has(hit.candidateTermIds[0]!)
+        )
+          chapterSubjects.set(hit.candidateTermIds[0]!, p.id);
+    if (chapterSubjects.size) {
+      const unconfirmed = new Set(chapterSubjects.keys());
+      for (const p of passages) {
+        if (
+          p.kind !== "body" ||
+          p.publicationForm ||
+          !principalPassage(p) ||
+          p.source?.retrievalEligible === false
+        )
+          continue;
+        for (const hit of engine.retrieval.matchText(p.text))
+          if (hit.candidateTermIds.length === 1)
+            unconfirmed.delete(hit.candidateTermIds[0]!);
+        if (!unconfirmed.size) break;
+      }
+      for (const id of unconfirmed) chapterSubjects.delete(id);
+    }
+  }
   // Calendar retrieval is literal/date based only. Semantic nearest neighbours
   // cannot create calendar questions (e.g. BCE centuries from modern prose).
   const calendarAllowed = new Set(
@@ -487,13 +523,32 @@ export function retrieveCandidates(
       for (const id of calendarAllowed)
         if (!scores.has(id)) scores.set(id, 180);
     }
+    if (facet.id === "subject")
+      for (const id of chapterSubjects.keys()) {
+        if (!scores.has(id)) scores.set(id, 0);
+        signals?.set(id, [
+          ...(signals.get(id) ?? []),
+          {
+            source: "Chapter subject corroborated in principal text",
+            score: 1,
+            boost: 0,
+          },
+        ]);
+      }
+    const ranked = [...scores]
+      .sort(
+        (a, b) =>
+          Number(chapterSubjects.has(b[0])) -
+            Number(chapterSubjects.has(a[0])) ||
+          b[1] - a[1] ||
+          a[0].localeCompare(b[0]),
+      )
+      .map(([id]) => id);
     if (onFacet) {
       const ordered = [
         ...new Set([
           ...priority.filter((id) => engine.get(id)?.facet === facet.id),
-          ...[...scores]
-            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-            .map(([id]) => id),
+          ...ranked,
         ]),
       ];
       onFacet({
@@ -504,6 +559,9 @@ export function retrieveCandidates(
           score: scores.get(id) ?? null,
           priority: priority.includes(id),
           signals: signals?.get(id) ?? [],
+          ...(chapterSubjects.has(id)
+            ? { chapterEvidenceRef: chapterSubjects.get(id) }
+            : {}),
           evidenceRefs: analysis.concepts
             .filter(
               (c) =>
@@ -520,11 +578,7 @@ export function retrieveCandidates(
         })),
       });
     }
-    byFacet.push(
-      [...scores]
-        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-        .map(([id]) => id),
-    );
+    byFacet.push(ranked);
   }
   const ordered: string[] = [];
   for (let rank = 0; byFacet.some((list) => rank < list.length); rank++)

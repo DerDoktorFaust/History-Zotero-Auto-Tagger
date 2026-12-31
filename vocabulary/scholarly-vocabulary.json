@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "vocabulary_version": "0.2.5",
+  "vocabulary_version": "0.2.6",
   "created": "2026-12-22",
   "name": "Scholarly History Vocabulary",
   "description": "A reviewed faceted vocabulary for historical scholarship and related intellectual and professional fields, with particular depth in German and Central European history, warfare, disability, gender, race, sovereignty and digital scholarship.",
@@ -89,7 +89,7 @@
     "Retrieve candidates across facets using labels, exact aliases, contextual expressions, definitions, evidence and broader or related links. Supply shared assignment rules once per facet and contrast distinct subject and approach candidates. Validate IDs and compute inheritance outside the language model.",
     "Stable IDs are opaque identifiers pinned in the released JSON. Preserve existing IDs across label revisions. Record versioned successors for splits or merges and review earlier assignments. Optional authority references require verified identity."
   ],
-  "term_count": 1562,
+  "term_count": 1563,
   "terms": [
     {
       "id": "geo.abbasid-caliphate",
@@ -11514,6 +11514,28 @@
       "broader": [],
       "implies": [],
       "related": [
+        "method.environmental-history",
+        "subject.environmentalism",
+        "subject.environmental-policy"
+      ],
+      "authority_refs": []
+    },
+    {
+      "id": "subject.environmental-policy",
+      "label": "Environmental Policy",
+      "facet": "subject",
+      "definition": "Historical policies, regulations and administration governing environmental protection, resource use or conservation.",
+      "scope_note": "Apply to substantive study of institutional decisions, regulation or administration affecting the environment. Evaluate environmental movements, material environmental change and environmental history as an approach independently.",
+      "aliases": [
+        "Environmental Regulation",
+        "Umweltpolitik",
+        "Umweltregulierung"
+      ],
+      "broader": [],
+      "implies": [],
+      "related": [
+        "subject.environmental-change",
+        "subject.environmentalism",
         "method.environmental-history"
       ],
       "authority_refs": []
@@ -11523,17 +11545,18 @@
       "label": "Environmentalism",
       "facet": "subject",
       "definition": "Movements seeking environmental conservation or protection.",
-      "scope_note": "Apply when the topic is substantively investigated in historical context. Methodological use alone requires the corresponding approach where available.",
+      "scope_note": "Apply to environmental movements, campaigns, advocacy or their ideologies when substantively examined. Assess environmental policy and environmental change independently when they are subjects of study.",
       "aliases": [],
       "broader": [
-        "subject.environmental-change",
         "subject.political-movements"
       ],
       "implies": [
-        "subject.environmental-change",
         "subject.political-movements"
       ],
-      "related": [],
+      "related": [
+        "subject.environmental-change",
+        "subject.environmental-policy"
+      ],
       "authority_refs": []
     },
     {
@@ -11637,7 +11660,8 @@
         "subject.social-history"
       ],
       "related": [
-        "method.history-of-everyday-life"
+        "method.history-of-everyday-life",
+        "subject.food-history"
       ],
       "authority_refs": []
     },
@@ -11791,17 +11815,14 @@
       "label": "Food History",
       "facet": "subject",
       "definition": "Food production, preparation and consumption practices.",
-      "scope_note": "Apply when the topic is substantively investigated in historical context. Methodological use alone requires the corresponding approach where available.",
+      "scope_note": "Apply when food production, provisioning, preparation or consumption are historical subjects. Assess material objects and everyday practices independently when the publication investigates them.",
       "aliases": [],
-      "broader": [
-        "subject.material-culture",
-        "subject.everyday-life"
+      "broader": [],
+      "implies": [],
+      "related": [
+        "subject.everyday-life",
+        "subject.material-culture"
       ],
-      "implies": [
-        "subject.material-culture",
-        "subject.everyday-life"
-      ],
-      "related": [],
       "authority_refs": []
     },
     {
@@ -11883,7 +11904,9 @@
       "implies": [
         "subject.international-relations"
       ],
-      "related": [],
+      "related": [
+        "subject.war-aims"
+      ],
       "authority_refs": []
     },
     {
@@ -12935,7 +12958,9 @@
       "implies": [
         "subject.cultural-history"
       ],
-      "related": [],
+      "related": [
+        "subject.food-history"
+      ],
       "authority_refs": []
     },
     {
@@ -13576,12 +13601,10 @@
         "NS-Rassenpolitik"
       ],
       "broader": [
-        "subject.racial-persecution",
-        "subject.politics"
+        "subject.racial-persecution"
       ],
       "implies": [
-        "subject.racial-persecution",
-        "subject.politics"
+        "subject.racial-persecution"
       ],
       "related": [],
       "authority_refs": []
@@ -14594,8 +14617,12 @@
       "definition": "Organized or individual return of people to their country of origin or recognized home country.",
       "scope_note": "Apply to substantive return processes. Establish coercion, captivity, military discharge or later reintegration independently.",
       "aliases": [],
-      "broader": [],
-      "implies": [],
+      "broader": [
+        "subject.migration"
+      ],
+      "implies": [
+        "subject.migration"
+      ],
       "related": [
         "subject.war-captivity",
         "subject.refugees-and-displacement",
@@ -15401,20 +15428,19 @@
       "label": "War Aims",
       "facet": "subject",
       "definition": "Political and strategic objectives pursued through war.",
-      "scope_note": "Apply when the topic is substantively investigated in historical context. Methodological use alone requires the corresponding approach where available.",
+      "scope_note": "Apply when a work substantively examines the political or strategic objectives of war. Assess foreign policy independently, including when the study concerns domestic or civil conflict.",
       "aliases": [
         "Kriegsziele"
       ],
       "broader": [
-        "subject.military-history",
-        "subject.foreign-policy"
+        "subject.military-history"
       ],
       "implies": [
-        "subject.military-history",
-        "subject.foreign-policy"
+        "subject.military-history"
       ],
       "related": [
-        "method.fischer-controversy"
+        "method.fischer-controversy",
+        "subject.foreign-policy"
       ],
       "authority_refs": []
     },
@@ -25315,7 +25341,8 @@
         "method.historical-methodology"
       ],
       "related": [
-        "subject.environmental-change"
+        "subject.environmental-change",
+        "subject.environmental-policy"
       ],
       "authority_refs": []
     },

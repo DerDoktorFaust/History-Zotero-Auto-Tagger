@@ -199,6 +199,7 @@ export function fuseRankings(
           semanticExpansion: expansion.has(id),
           semanticExclusionReason: selected ? undefined : exclusion,
           evidenceRefs: l?.evidenceRefs ?? [],
+          chapterEvidenceRef: l?.chapterEvidenceRef,
           semanticEvidence: supported ? m!.evidence : [],
           ...(named.has(facet.id) && supported
             ? { identityEvidenceRefs: identity.get(id) ?? [] }

@@ -362,11 +362,13 @@ export function reduceRedundant(
     }
   }
   for (const id of direct) if (!blocked.has(id)) visit(id);
-  // Keep independent geographic evidence and explicit review conflicts.
+  // Keep independent scope evidence and explicit review conflicts.
   return decisions.filter(
     (d) =>
       d.status !== "direct" ||
-      ["geography", "period"].includes(engine.get(d.termId)?.facet ?? "") ||
+      ["geography", "period", "subject"].includes(
+        engine.get(d.termId)?.facet ?? "",
+      ) ||
       !inherited.has(d.termId) ||
       decisions.some(
         (other) => other.termId === d.termId && other.status !== "direct",

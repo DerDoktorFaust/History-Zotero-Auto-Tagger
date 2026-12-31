@@ -37,6 +37,7 @@ export interface CandidateRanking {
     score: number | null;
     priority: boolean;
     evidenceRefs?: string[];
+    chapterEvidenceRef?: string;
     lexicalBaselineAdmission?: boolean;
     lexicalRank?: number;
     lexicalScore?: number | null;

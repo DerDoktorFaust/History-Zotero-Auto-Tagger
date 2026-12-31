@@ -1,6 +1,6 @@
 # Scholarly History Vocabulary
 
-Reviewed version **0.2.5** · **1,562 terms** · created 2026-12-22.
+Reviewed version **0.2.6** · **1,563 terms** · created 2026-12-22.
 
 Each term has a stable ID and definition. Contextual expressions are listed separately and require evidence-led selection. Terms appear once under a representative broader heading in their primary facet. All broader links and additional relationships are listed explicitly. **Inherits** shows the only automatic parents. Reference links occur on verified authority entries. See [provenance and licensing](provenance.md) for attribution and review boundaries.
 
@@ -9,7 +9,7 @@ Each term has a stable ID and definition. Contextual expressions are listed sepa
 | Geography and historical political entities | 292 |
 | Universal calendar chronology | 95 |
 | Historical periodization | 81 |
-| Historical subjects | 314 |
+| Historical subjects | 315 |
 | Analytical concepts and intellectual traditions | 125 |
 | Historical events and processes | 175 |
 | Institutions, organizations and social actors | 146 |
@@ -17,7 +17,7 @@ Each term has a stable ID and definition. Contextual expressions are listed sepa
 | Historiography, theory and methodology | 100 |
 | Scholarly publication types | 31 |
 | Other academic and professional disciplines | 109 |
-| **Total** | **1,562** |
+| **Total** | **1,563** |
 
 ## Classification rules
 
@@ -1016,7 +1016,7 @@ Historically named eras and regimes, locally situated and potentially overlappin
 - **Yuan Dynasty Period** · period.yuan-dynasty-period — Chinese dynastic period associated with Yuan rule.
   Dates — 1271–1368 CE | Geographic context — Yuan China
 
-## Historical subjects (314)
+## Historical subjects (315)
 
 Historical topics, social practices, structures and fields of inquiry as objects of study. Apply when the topic is substantively investigated in historical context. Methodological use alone requires the corresponding approach where available.
 
@@ -1057,11 +1057,9 @@ Historical topics, social practices, structures and fields of inquiry as objects
     - **Historical Fiction** · subject.historical-fiction — Literary representation of the historical past.
       Broader — Literary Culture; Inherits — Literary Culture
   - **Material Culture** · subject.material-culture — Objects and their social meanings, production and use.
-    Broader — Cultural History; Inherits — Cultural History
+    Broader — Cultural History; Inherits — Cultural History | Related — Food History
     - **Architecture** · subject.architecture — Built environments, architectural forms and their contexts.
       Broader — Material Culture, Art History; Inherits — Material Culture, Art History
-    - **Food History** · subject.food-history — Food production, preparation and consumption practices.
-      Broader — Material Culture, Everyday Life; Inherits — Material Culture, Everyday Life
   - **Media History** · subject.media-history — Historical development of communication media and institutions.
     Broader — Cultural History; Inherits — Cultural History
     - **Journalism** · subject.journalism — News production, circulation and journalistic practice.
@@ -1155,17 +1153,19 @@ Historical topics, social practices, structures and fields of inquiry as objects
   - **Settler Colonialism** · subject.settler-colonialism — Colonial domination through permanent settlement and displacement.
     Broader — Empire and Colonialism; Inherits — Empire and Colonialism
 - **Environmental Change** · subject.environmental-change — Historical changes to environments and human-environment relations.
-  Related — Environmental History
+  Related — Environmental History, Environmentalism, Environmental Policy
   - **Climate History** · subject.climate-history — Historical climate variation and societal responses.
     Broader — Environmental Change; Inherits — Environmental Change
-  - **Environmentalism** · subject.environmentalism — Movements seeking environmental conservation or protection.
-    Broader — Environmental Change, Political Movements; Inherits — Environmental Change, Political Movements
+- **Environmental Policy** · subject.environmental-policy — Historical policies, regulations and administration governing environmental protection, resource use or conservation.
+  Aliases — Environmental Regulation, Umweltpolitik, Umweltregulierung | Related — Environmental Change, Environmentalism, Environmental History | Use — Apply to substantive study of institutional decisions, regulation or administration affecting the environment. Evaluate environmental movements, material environmental change and environmental history as an approach independently.
 - **Ethnicity** · subject.ethnicity — Socially constructed ethnic identities and group boundaries.
   Aliases — Ethnizität
   - **Ethnic Minorities** · subject.ethnic-minorities — Experiences and status of minority ethnic populations.
     Broader — Ethnicity; Inherits — Ethnicity
 - **Exile** · subject.exile — Compelled departure and life outside one's homeland.
   Related — Forced Migration
+- **Food History** · subject.food-history — Food production, preparation and consumption practices.
+  Related — Everyday Life, Material Culture | Use — Apply when food production, provisioning, preparation or consumption are historical subjects. Assess material objects and everyday practices independently when the publication investigates them.
 - **Gender** · subject.gender — Social constructions and relations of gender.
   Aliases — Geschlecht | Related — Queer Identities, Gender History
   - **Femininity** · subject.femininity — Historical constructions and practices of feminine identities.
@@ -1243,7 +1243,7 @@ Historical topics, social practices, structures and fields of inquiry as objects
   - **Economic Sanctions** · subject.economic-sanctions — Restrictions on economic relations for coercive political ends.
     Broader — International Relations, Economic History; Inherits — International Relations, Economic History
   - **Foreign Policy** · subject.foreign-policy — External political strategies and decision-making.
-    Aliases — Außenpolitik | Broader — International Relations; Inherits — International Relations | Use — Apply for substantial treatment of a state or political entity’s external strategies, policies or decisions; diplomacy may also be separately substantive.
+    Aliases — Außenpolitik | Broader — International Relations; Inherits — International Relations | Related — War Aims | Use — Apply for substantial treatment of a state or political entity’s external strategies, policies or decisions; diplomacy may also be separately substantive.
   - **International Governance** · subject.international-governance — Institutions and arrangements coordinating authority internationally.
     Aliases — Global Governance, Internationale Governance | Broader — International Relations; Inherits — International Relations | Related — International Bodies | Use — Apply for cross-border authority, coordination, administration or regulatory arrangements. Ordinary bilateral diplomacy may warrant only International Relations.
     - **International Administration** · subject.international-administration — Exercise of administrative authority through international arrangements.
@@ -1310,6 +1310,8 @@ Historical topics, social practices, structures and fields of inquiry as objects
       Broader — Forced Migration; Inherits — Forced Migration | Related — Refugees, Displaced Persons, Repatriation
   - **Immigration** · subject.immigration — Movement into a destination society.
     Aliases — Einwanderung, Immigration (History), Zuwanderung | Broader — Migration; Inherits — Migration
+  - **Repatriation** · subject.repatriation — Organized or individual return of people to their country of origin or recognized home country.
+    Broader — Migration; Inherits — Migration | Related — War Captivity, Refugees and Displacement, Demobilization, Veteran Reintegration | Use — Apply to substantive return processes. Establish coercion, captivity, military discharge or later reintegration independently.
 - **Military History** · subject.military-history — Armed forces, war and warfare as historical subjects.
   Aliases — Militärgeschichte (Subject) | Related — Military Commemoration, Military History (Approach), War and Society | Use — Apply for substantial study of armed forces, warfare or their social institutions. Use Military History (Approach) for explicit methodological or historiographical orientation.
   - **Blockades** · subject.blockades — Restriction of movement, trade or supplies through military and economic measures.
@@ -1407,7 +1409,7 @@ Historical topics, social practices, structures and fields of inquiry as objects
     - **Veterans' Organizations** · subject.veterans-organizations — Associations established by or for former service members.
       Broader — Veterans' Affairs; Inherits — Veterans' Affairs | Related — Stahlhelm
   - **War Aims** · subject.war-aims — Political and strategic objectives pursued through war.
-    Aliases — Kriegsziele | Broader — Military History, Foreign Policy; Inherits — Military History, Foreign Policy | Related — Fischer Controversy
+    Aliases — Kriegsziele | Broader — Military History; Inherits — Military History | Related — Fischer Controversy, Foreign Policy | Use — Apply when a work substantively examines the political or strategic objectives of war. Assess foreign policy independently, including when the study concerns domestic or civil conflict.
   - **War Economy** · subject.war-economy — Economic organization and production for warfare.
     Aliases — Kriegswirtschaft, Kriegsökonomie | Broader — Military History, Economic History; Inherits — Military History, Economic History
   - **War Injuries** · subject.war-injuries — Physical injuries resulting from military conflict.
@@ -1450,6 +1452,8 @@ Historical topics, social practices, structures and fields of inquiry as objects
     Broader — Politics; Inherits — Politics
     - **Abolitionism** · subject.abolitionism — Movements seeking to abolish slavery and slave trading.
       Broader — Political Movements, Slavery; Inherits — Political Movements, Slavery
+    - **Environmentalism** · subject.environmentalism — Movements seeking environmental conservation or protection.
+      Broader — Political Movements; Inherits — Political Movements | Related — Environmental Change, Environmental Policy | Use — Apply to environmental movements, campaigns, advocacy or their ideologies when substantively examined. Assess environmental policy and environmental change independently when they are subjects of study.
   - **Political Opposition** · subject.political-opposition — Organized dissent and resistance to governing authorities.
     Broader — Politics; Inherits — Politics
     - **Resistance** · subject.resistance — Opposition to dominant regimes through organized or everyday action.
@@ -1483,7 +1487,7 @@ Historical topics, social practices, structures and fields of inquiry as objects
     - **Racial Persecution** · subject.racial-persecution — Discriminatory and coercive targeting based on racial categorization.
       Broader — Racism, Political Repression; Inherits — Racism, Political Repression | Related — Ghettos, Anti-Jewish Persecution
       - **Nazi Racial Policy** · subject.nazi-racial-policy — Policies of racial classification, exclusion, persecution and murder under Nazi rule.
-        Aliases — NS-Rassenpolitik | Broader — Racial Persecution, Politics; Inherits — Racial Persecution, Politics
+        Aliases — NS-Rassenpolitik | Broader — Racial Persecution; Inherits — Racial Persecution
     - **Segregation** · subject.segregation — Institutionalized separation of populations by racial classification.
       Broader — Racism; Inherits — Racism
   - **Whiteness** · subject.whiteness — Social construction and privileges associated with whiteness.
@@ -1517,8 +1521,6 @@ Historical topics, social practices, structures and fields of inquiry as objects
     Broader — Religion; Inherits — Religion | Related — Political Repression
   - **Secularization** · subject.secularization — Transformation of religious authority and practice in society.
     Aliases — Säkularisierung | Broader — Religion; Inherits — Religion
-- **Repatriation** · subject.repatriation — Organized or individual return of people to their country of origin or recognized home country.
-  Related — War Captivity, Refugees and Displacement, Demobilization, Veteran Reintegration | Use — Apply to substantive return processes. Establish coercion, captivity, military discharge or later reintegration independently.
 - **Sexuality** · subject.sexuality — Sexual identities, practices and regulation.
   Aliases — Sexualität
   - **Heterosexuality** · subject.heterosexuality — Different-sex identities, relationships and social regulation.
@@ -1552,7 +1554,7 @@ Historical topics, social practices, structures and fields of inquiry as objects
     - **Population Policy** · subject.population-policy — State interventions affecting population composition or growth.
       Broader — Demography, Politics; Inherits — Demography, Politics
   - **Everyday Life** · subject.everyday-life — Ordinary social practices, routines and experiences.
-    Aliases — Alltag | Broader — Social History; Inherits — Social History | Related — History of Everyday Life
+    Aliases — Alltag | Broader — Social History; Inherits — Social History | Related — History of Everyday Life, Food History
     - **Rumor** · subject.rumor — Informal circulation of unverified or contested information.
       Aliases — Rumour, Gerüchte | Broader — Everyday Life; Inherits — Everyday Life
   - **Family** · subject.family — Kinship, households and family relationships.
@@ -2695,7 +2697,7 @@ Historical methods, research approaches, traditions and scholarly debates. Apply
   - **Entangled History** · method.entangled-history — Study of mutually constituted histories.
     Aliases — Histoire croisée, Verflechtungsgeschichte | Broader — Historical Methodology; Inherits — Historical Methodology
   - **Environmental History** · method.environmental-history — Historical study of interactions between societies and ecosystems.
-    Aliases — Umweltgeschichte | Broader — Historical Methodology; Inherits — Historical Methodology | Related — Environmental Change
+    Aliases — Umweltgeschichte | Broader — Historical Methodology; Inherits — Historical Methodology | Related — Environmental Change, Environmental Policy
     - **Animal History** · method.animal-history — History foregrounding animals and human-animal relations.
       Broader — Environmental History; Inherits — Environmental History
     - **Multispecies History** · method.multispecies-history — Historical inquiry foregrounding relationships among species.
