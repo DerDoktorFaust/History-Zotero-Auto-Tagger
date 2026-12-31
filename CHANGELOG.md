@@ -4,7 +4,7 @@ User-visible functionality and upgrade considerations. Version **1.0.0** was
 published on **2026-12-29**; historical development artifacts are not promised as
 public downloads.
 
-## Unreleased
+## 1.1.4 — 2026-12-31
 
 - Derive verified calendar tags from unambiguous date and period expressions
   in publication titles. Preserve additional coverage established by contents

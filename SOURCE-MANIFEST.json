@@ -1,0 +1,1395 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 775,
+      "sha256": "e5533f7936ab3d15bdeefc446556714b0a1ee32027290f8286f67ab5c966f82b"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1144,
+      "sha256": "f26c0f6679f0b59ac1a734ac1ce51b64e90f9621be9e5b9fc635c7846e2377b8"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 6345,
+      "sha256": "61b18f34148c786ca7b752f61c8fc9f687cedddaafae0de3651846e7efe68e9a"
+    },
+    {
+      "path": "CITATION.cff",
+      "bytes": 1263,
+      "sha256": "8de3ccf2759c599a186beeea9e761ea72a6ff5d3864b81cddbcb74440d39eee4"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 3791,
+      "sha256": "329e4507ddfc3156e0d9507970365962de14522e60df4c73373ae9320cbc08fd"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1078,
+      "sha256": "1111d226d699c54d14af8d1555038bb8fea0c30486b4632c1dbf53b806d1c892"
+    },
+    {
+      "path": "LICENSES/CC-BY-4.0.txt",
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    {
+      "path": "LICENSING.md",
+      "bytes": 1865,
+      "sha256": "6f2a2ae3f38358cc0d4f8d61c41d65838ec9df7cc1d866a1ac022275ab4743bc"
+    },
+    {
+      "path": "README.md",
+      "bytes": 13701,
+      "sha256": "867a02717177d6b78dd22865646d55fbc513041bb1f0dea8c1bb5c38072f7728"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 2758,
+      "sha256": "ddbed152684e1d743533aa88e9661def54ed9a89a9767d7be3cd30e0cb2a1926"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 40408,
+      "sha256": "27dd661638a7bbb4081d850216aded36d1ea5773ed1e0210b07fcfe20b9b2fe6"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES.md",
+      "bytes": 1628,
+      "sha256": "92b538918e1bee973ed85a1a5e9e7317565ff3bd308a53306cace2a587679920"
+    },
+    {
+      "path": "config/public-AGENTS.md",
+      "bytes": 1144,
+      "sha256": "f26c0f6679f0b59ac1a734ac1ce51b64e90f9621be9e5b9fc635c7846e2377b8"
+    },
+    {
+      "path": "config/public-source.json",
+      "bytes": 19225,
+      "sha256": "b23ff8883fbafe308ff364f77be29bb38277d49606521331bd5aa92e6fcb3162"
+    },
+    {
+      "path": "config/zotero-test.example.json",
+      "bytes": 273,
+      "sha256": "3ab58bbd72bacaabeb90116d12e367ae5d7c72a272e7e82afbcf6b21409ef5bd"
+    },
+    {
+      "path": "docs/architecture/classification.md",
+      "bytes": 26921,
+      "sha256": "cbd316ac276716fe64ee8f17e183e71434f38fe9cf8de90c9224f747520e7b6a"
+    },
+    {
+      "path": "docs/architecture/connections-privacy.md",
+      "bytes": 12084,
+      "sha256": "750fb599dfe4ebf36229a50460d20daa6f92b54fc279240ee1f81860c19fccc0"
+    },
+    {
+      "path": "docs/architecture/documents-evidence.md",
+      "bytes": 15683,
+      "sha256": "17b1d363ff3c913aaf56a7e96e4697d5152a2454bff5180ed4fcc09ed4668115"
+    },
+    {
+      "path": "docs/architecture/embeddings-caches.md",
+      "bytes": 17822,
+      "sha256": "82a9a4c43fcb97da5f8882806c17a94ecabe3f1ef112ccdccd035f2b89a8de60"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 6134,
+      "sha256": "da05900f6d0a49576d06d432bf3f1267229bda83fb0c5e45b8397e56a80cb278"
+    },
+    {
+      "path": "docs/architecture/integration-storage.md",
+      "bytes": 14903,
+      "sha256": "af65cbac88fcc053b7e3c5e2928f227fe80a15fd9675afd508c94be96ae87104"
+    },
+    {
+      "path": "docs/architecture/jobs-history.md",
+      "bytes": 13394,
+      "sha256": "86edbc8554502a3b34bb035ff2159acf4982afbd436a73175c59648e186e1949"
+    },
+    {
+      "path": "docs/architecture/overview.md",
+      "bytes": 10063,
+      "sha256": "e5be68580cf828279ef1582a006dd46b9079e666046ab681d8909f56b58ab864"
+    },
+    {
+      "path": "docs/architecture/reports-statistics.md",
+      "bytes": 14408,
+      "sha256": "1f795e6a71a96722ccd38c6e1740f018d7baf186fa9077c4722a71f0ef8e378f"
+    },
+    {
+      "path": "docs/architecture/tags-comparison.md",
+      "bytes": 15144,
+      "sha256": "24965d850f0ed595fb34fef4c54d306b462153bf0c058a4442ef96d35574d3a1"
+    },
+    {
+      "path": "docs/architecture/vocabulary-retrieval.md",
+      "bytes": 15534,
+      "sha256": "eefc4d14487e82ae120664798692cbe5486433ce16e4aae09ed50c413fe05905"
+    },
+    {
+      "path": "docs/assets/screenshots/README.md",
+      "bytes": 6460,
+      "sha256": "3c06f8b3b54e01fc44a248e748c7bc564a5345f6333563e204e13141217f85b9"
+    },
+    {
+      "path": "docs/assets/screenshots/classification-history.png",
+      "bytes": 224588,
+      "sha256": "24e139b7de4b9150b0bf906f3460aafbccec06ad21499ff021a4d7c00d3a2dee"
+    },
+    {
+      "path": "docs/assets/screenshots/classification-manager-completed.png",
+      "bytes": 241507,
+      "sha256": "05c0a03eafe61b78ddce5c09245705b491e9732e791e002e5535186d74517bce"
+    },
+    {
+      "path": "docs/assets/screenshots/classification-manager-progress.png",
+      "bytes": 235091,
+      "sha256": "bedeecbe907cacd635f5ce7418ffde6b6832f25d802ce00bf761c18858b51332"
+    },
+    {
+      "path": "docs/assets/screenshots/classification-manager-results.png",
+      "bytes": 288508,
+      "sha256": "ddf1c7b8e1109cd09510270a2b43d5a34c3968f8ce70fdedcd4120978bf031ea"
+    },
+    {
+      "path": "docs/assets/screenshots/classification-review-dimensions.png",
+      "bytes": 296120,
+      "sha256": "86e1adf71e0fec376122bc9fc2c19646ef0d082520a54e3582b8cdc40a278dd5"
+    },
+    {
+      "path": "docs/assets/screenshots/classification-review-evidence.png",
+      "bytes": 224812,
+      "sha256": "72f8506ac70b31183d53df40d7a4e8aeb927dbb0164152062a5f0d0474edea95"
+    },
+    {
+      "path": "docs/assets/screenshots/model-comparison.png",
+      "bytes": 329146,
+      "sha256": "e0cdd9d4ddcd9187ff33703928e49bb95d91938abb79c82907bb745cc4dd86fb"
+    },
+    {
+      "path": "docs/assets/screenshots/vocabulary-explorer.png",
+      "bytes": 309403,
+      "sha256": "fc66e3019add73cfcee5a09048bb2a28959b2344a7ef290534da8018bac2eba7"
+    },
+    {
+      "path": "docs/compact-diagnostics-v1.schema.json",
+      "bytes": 156835,
+      "sha256": "29affd428343d5b1f0a34d8608996b6ae437b31221eb73141fbcfc54c14e2f1b"
+    },
+    {
+      "path": "docs/dependency-licenses.json",
+      "bytes": 12601,
+      "sha256": "ae8afab4a59699c8e967d228b27cf5fae0321755a535904d88fd3e54636090e8"
+    },
+    {
+      "path": "docs/developer-guide/development-testing.md",
+      "bytes": 10579,
+      "sha256": "ed41aed45d5c931f9e3193d42c15db2b7394ae4cf0aa8d56e6a0fb63ec0fcaa0"
+    },
+    {
+      "path": "docs/developer-guide/index.md",
+      "bytes": 1662,
+      "sha256": "f1f3c8135a481bf67a4f7ef06c0f3bf653378deb4217260ded354422a1d615fd"
+    },
+    {
+      "path": "docs/developer-guide/release-packaging.md",
+      "bytes": 11591,
+      "sha256": "657e6fd97e7e9bd1586eef30fb9a28494b2c3862c34c2106f309a4b537e81e70"
+    },
+    {
+      "path": "docs/developer-guide/zenodo-archiving.md",
+      "bytes": 3966,
+      "sha256": "934b34f2d1d37450679f998b123b06a992f9c49a91e1a6b7eba9a1bd36e394a1"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 7463,
+      "sha256": "b34dd44c935cceba34a07a91b164d6f37a2de34f165398100b5f7b97e3397797"
+    },
+    {
+      "path": "docs/planning/8c2-architecture-inventory.md",
+      "bytes": 47033,
+      "sha256": "f690c2d50698d8def3918a6a5e1bdd1300841e442e9f270ea86a09bd68d6c2b4"
+    },
+    {
+      "path": "docs/planning/8c2-documentation-plan.md",
+      "bytes": 106729,
+      "sha256": "3a25c044126faec5cc14401ed18145032d4a1a562700de56951b1aef36b82856"
+    },
+    {
+      "path": "docs/planning/8c2-feature-inventory.md",
+      "bytes": 65665,
+      "sha256": "4e69fad39480c1969da57053cfec3c4545da229caa9344494daa4ae666d2a815"
+    },
+    {
+      "path": "docs/planning/8c2-settings-inventory.md",
+      "bytes": 51401,
+      "sha256": "9491ad13addc052677ca471af62e8a7195db362b62be7cd923999d39263ad3de"
+    },
+    {
+      "path": "docs/planning/8c5b-screenshot-checklist.md",
+      "bytes": 8187,
+      "sha256": "472a9753ad9b43d53123ff7a546a25aa9a8fb99b413b9e803cc265e99dcd476c"
+    },
+    {
+      "path": "docs/planning/8c5b-visual-review.md",
+      "bytes": 7696,
+      "sha256": "fb48d8d852477d99a912ed276390da4405a51270c5016cbbc8d2b32714a7a96a"
+    },
+    {
+      "path": "docs/planning/8c6-documentation-verification.md",
+      "bytes": 10648,
+      "sha256": "317c53e45440cddedbf3c38d36adadcbb0b20f5751d8f03a997422f9f984b0c5"
+    },
+    {
+      "path": "docs/planning/zenodo-metadata.md",
+      "bytes": 5639,
+      "sha256": "8f5298a1c95598fa8b1cf14c44cafb0faeead27dc0d722c34b765a8482cb38e6"
+    },
+    {
+      "path": "docs/plugin-development.md",
+      "bytes": 423,
+      "sha256": "155fbd0fd20b18ca4b92974d60aaaaec0f6543b9fe51ae5e09fa4cc774011fa9"
+    },
+    {
+      "path": "docs/provenance.md",
+      "bytes": 4321,
+      "sha256": "4739a0dd83ac3b78e349dbe58a0d67d48edc66381772653c0fec94fd39042c0b"
+    },
+    {
+      "path": "docs/public-source.md",
+      "bytes": 7898,
+      "sha256": "5c7db7546d553d4b0ce05c16e880db900a8dbc3bf66ba34aa0bf3bd9b7b6200f"
+    },
+    {
+      "path": "docs/releases/1.0.0.md",
+      "bytes": 3808,
+      "sha256": "31a0e64013961d72d80f279f6f98afe225ac8c8cb7a8aa2b9dc8ac8faf6f054a"
+    },
+    {
+      "path": "docs/releases/1.1.0.md",
+      "bytes": 1500,
+      "sha256": "770cabc591dd329aa3dc4b8a274647a4e9b1a024998fb5bafa8c2dce206de51b"
+    },
+    {
+      "path": "docs/releases/1.1.1.md",
+      "bytes": 2206,
+      "sha256": "95d075dc0d7533d88ddbd9ca8d0444a9b80bd6fb9df05822d42bf710ba496f4e"
+    },
+    {
+      "path": "docs/releases/1.1.4.md",
+      "bytes": 976,
+      "sha256": "8fd83cafd46a8b04e09a1ef9db56ccaa367d8570b942885f728f7a540d1fafd6"
+    },
+    {
+      "path": "docs/releasing.md",
+      "bytes": 508,
+      "sha256": "511ec65cc4a0aa706fd6789022f362c32e9a8e07f4f067986b5429b541d7942b"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "bytes": 28226,
+      "sha256": "a4befa4be55f5e25eb7ce5dc6efa93c4ce46aecf97cf00f1d7fa6df33159f0ca"
+    },
+    {
+      "path": "docs/scholarly-vocabulary.md",
+      "bytes": 336534,
+      "sha256": "c4762e5738229d45567b5118ffa7a33f5b2b45d9ca3f5c82c152c5174e37eded"
+    },
+    {
+      "path": "docs/user-guide/batches-history.md",
+      "bytes": 18459,
+      "sha256": "cde93f8441e494832778f236251cc47fe1a11643326a02920bd538292ee22b2c"
+    },
+    {
+      "path": "docs/user-guide/classifying.md",
+      "bytes": 12105,
+      "sha256": "d2db2cf12e8455f52adea4ca31f2819baf6c6da700ab3dd588a86dbf1d3bbf59"
+    },
+    {
+      "path": "docs/user-guide/comparing-models.md",
+      "bytes": 9212,
+      "sha256": "8f8e9855db7c36f87c154919a55529ee9c073d252c728889fb176089c1d1afaa"
+    },
+    {
+      "path": "docs/user-guide/connections.md",
+      "bytes": 16418,
+      "sha256": "57b49b05ca420800bd89bd16d67f11aca12a4b630aa3de1a76094bb8a3abafc1"
+    },
+    {
+      "path": "docs/user-guide/embeddings.md",
+      "bytes": 12579,
+      "sha256": "6d99b9e21bde5b7f2e580095392ba98dcb17b773bcb4e61302ce6415f0f4b3e3"
+    },
+    {
+      "path": "docs/user-guide/getting-started.md",
+      "bytes": 12581,
+      "sha256": "631b1e0247b18df2ecb23470d6ee733a2589ef8e213164a9d36dbe30e23b2553"
+    },
+    {
+      "path": "docs/user-guide/limitations.md",
+      "bytes": 8889,
+      "sha256": "718acb0c71c6997e6e6abe8be1fdb090fae929597cf289c40d4b66f8247a3849"
+    },
+    {
+      "path": "docs/user-guide/privacy-security.md",
+      "bytes": 16021,
+      "sha256": "923a368e624ebdb63c996cee5ab05559fdf7bf3d8bc9a1a666e133f201149472"
+    },
+    {
+      "path": "docs/user-guide/reports-statistics.md",
+      "bytes": 10006,
+      "sha256": "1756ddfd6c6774a58c744de2c8267d2214b259f2ac2be85bba82b4c7dec356fe"
+    },
+    {
+      "path": "docs/user-guide/review-tags.md",
+      "bytes": 14608,
+      "sha256": "800a3f6197b3187f6b8f2ffe19e291a60f1669dee810a81dd8338033be2f3553"
+    },
+    {
+      "path": "docs/user-guide/settings.md",
+      "bytes": 45751,
+      "sha256": "bed13d065fa28439d530f5de6c9ff889bb5fd2ab129fee315ef796b830397b78"
+    },
+    {
+      "path": "docs/user-guide/troubleshooting.md",
+      "bytes": 19979,
+      "sha256": "1ffd8be9d61c4d91f3d981934b942bc74b67bfef72f2294d6ab83d79eccf1c44"
+    },
+    {
+      "path": "docs/user-guide/vocabulary.md",
+      "bytes": 10920,
+      "sha256": "a5a27e419ac9bd1d3914ded0f02fac65dae2a316ff89023cf8aeb7c58a5e61b5"
+    },
+    {
+      "path": "docs/user-guide/workflows.md",
+      "bytes": 13987,
+      "sha256": "309ecb78414cf0c65217cee70043ed63106a9f055769967c4d14de7fcbd1bbf9"
+    },
+    {
+      "path": "docs/vocabulary-changelog.md",
+      "bytes": 4516,
+      "sha256": "42f5b8c174d11658ab9d474e91847457942431f0ecafc66215588d3829500e09"
+    },
+    {
+      "path": "docs/vocabulary-engine.md",
+      "bytes": 7420,
+      "sha256": "d8533bc69eba2e9cdf0df600993182d40d9cb8a24f099e19cb477eee361885e6"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "bytes": 536,
+      "sha256": "7b47cf3b8755c262a68a1e37f7e57cbc99ca60e5c9d626d75f0aa2d5cdc05dc4"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 62486,
+      "sha256": "9ea31b207e955e7e83d82205ee4b6c25a0fd59cbceabf8b500a62076e51418ad"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1890,
+      "sha256": "64015347dee6e35a2f85afa7465119160663fdb1f5d0c15f7434be2b0a372d8d"
+    },
+    {
+      "path": "plugin/content/preferences.xhtml",
+      "bytes": 31830,
+      "sha256": "85918a4f663d3a5cd01aa7bdaaf7c5bcc7f6fe03628763c6c75b6dac6b1d76c4"
+    },
+    {
+      "path": "plugin/content/review.css",
+      "bytes": 16356,
+      "sha256": "61595d344ceeabdf86a9b55e761d8ce901887938929d9d152867f18ed7d77cfc"
+    },
+    {
+      "path": "plugin/content/review.xhtml",
+      "bytes": 389,
+      "sha256": "0f03c0761633bcd3018191977cb5b07ce23c397076ba538aa545a19cb69db817"
+    },
+    {
+      "path": "plugin/manifest.json",
+      "bytes": 510,
+      "sha256": "3c6a82f73b84c1cc85760ac0d56e8d5a6cea31c74be5ace30883b809ba01008a"
+    },
+    {
+      "path": "plugin/prefs.js",
+      "bytes": 782,
+      "sha256": "381e80da4e72e6ea1a847a8522ba5a44ab69f80c665c06252e810433682747fd"
+    },
+    {
+      "path": "scripts/build.mjs",
+      "bytes": 3753,
+      "sha256": "39c4fe6d4f37bd6cad3bef4c4c2332a0779a3d3aaad5806bd5fea067f8ed5c81"
+    },
+    {
+      "path": "scripts/classification_evidence.py",
+      "bytes": 2087,
+      "sha256": "603aba44699c3b95f8663c9fa0d3d5b189a5ea04608c75180f4fdc8aac16fd09"
+    },
+    {
+      "path": "scripts/public-source.mjs",
+      "bytes": 6735,
+      "sha256": "cd23d62b85bd35958a6f064fa9a3f5dbb8b35325cb7c4d4850d239d890a95c17"
+    },
+    {
+      "path": "scripts/release-metadata.mjs",
+      "bytes": 11486,
+      "sha256": "e7adef7de3f9401b94be003080b658374c74cde37b9e13749981ff391801ed96"
+    },
+    {
+      "path": "scripts/release.mjs",
+      "bytes": 32164,
+      "sha256": "3c967b82d4fb0fdca7a7cb60013377016fffebb750cf456005f312ce08442ae6"
+    },
+    {
+      "path": "scripts/retain-xpi.mjs",
+      "bytes": 686,
+      "sha256": "174421326448c2e9187987e586dbdd13afd89b1d8757b78379965e034fa48edd"
+    },
+    {
+      "path": "scripts/update-manifest.mjs",
+      "bytes": 2821,
+      "sha256": "6082b5e8140051521aaf31907cebcd73bacc6d93756c906da3deca1552908ff6"
+    },
+    {
+      "path": "scripts/update-policy.mjs",
+      "bytes": 2166,
+      "sha256": "d42f731d0a2a4f205aa6cb26b0a11a2783bf5e16608565fe8e31e2155e54c83e"
+    },
+    {
+      "path": "scripts/validate_and_render.py",
+      "bytes": 14955,
+      "sha256": "963a56319dced68fe9b3fac78b4ac67ff4edf837d6102bdc75ba01f915fbdfbb"
+    },
+    {
+      "path": "scripts/verify-xpi.mjs",
+      "bytes": 4898,
+      "sha256": "67f629e74eb1284ee786b454ae39f1c591c681a132891c796d3504b6539f8d37"
+    },
+    {
+      "path": "scripts/zotero-test.mjs",
+      "bytes": 16257,
+      "sha256": "d6c689ab14afe1b76cc35a83a4cd82fe6e05da933be76600ba3661ef13af2f8a"
+    },
+    {
+      "path": "src/application/operations.ts",
+      "bytes": 36112,
+      "sha256": "71b806e81a35709cec5383fdd4ac32b44e3511dfa98dc4fbcd63926db923c9db"
+    },
+    {
+      "path": "src/application/service.ts",
+      "bytes": 11780,
+      "sha256": "95d5f623411d9119a1b53a6a2149fca6fc49fad5251e614ec046b25966572eef"
+    },
+    {
+      "path": "src/batch-reports.ts",
+      "bytes": 9863,
+      "sha256": "81decc923d671a26962bc101669046f8d1d99f7aa83adbeebb46279b18b3af33"
+    },
+    {
+      "path": "src/batch.ts",
+      "bytes": 9710,
+      "sha256": "b041d2aae60164201ae4da9720315ea38ae046e2abc37d4bab5071378cd2c651"
+    },
+    {
+      "path": "src/bootstrap.ts",
+      "bytes": 19683,
+      "sha256": "ee8300b84bed09a5f134ce5df0b82d79a01f432180ae7761d66d68565b85ce15"
+    },
+    {
+      "path": "src/classification/adaptive.ts",
+      "bytes": 8927,
+      "sha256": "46bb480094776566ed6221a82caadf8305d8f73958d5658d315318830f52a67a"
+    },
+    {
+      "path": "src/classification/adjudication.ts",
+      "bytes": 62490,
+      "sha256": "eeb806d6497552afb532431500441a130b06d8ed27856ad42ac3761e79505ba9"
+    },
+    {
+      "path": "src/classification/admission-diagnostics.ts",
+      "bytes": 2122,
+      "sha256": "379e14e593d80881dcc869e2925755c3663327e12452d4400d57a861ffa74790"
+    },
+    {
+      "path": "src/classification/admission.ts",
+      "bytes": 1215,
+      "sha256": "bd9320fe30230920638265e8e956d73fa6a5fc2c137c7d84b4c75908a323bf6a"
+    },
+    {
+      "path": "src/classification/chronology-inference.ts",
+      "bytes": 11520,
+      "sha256": "75effa8aefaab3b1e87df6149b2a2c3d5d7ffc9515a26e2a89c7732c25fdaa36"
+    },
+    {
+      "path": "src/classification/chronology.ts",
+      "bytes": 70269,
+      "sha256": "dfab792e10333dc6d24d2fdca489b8f3962752e34cd340390ae6c53d40e26561"
+    },
+    {
+      "path": "src/classification/compact-diagnostics.ts",
+      "bytes": 16813,
+      "sha256": "a572fd3950e193c4d7792190366806181375e3202d547544179a056d5e21ffcd"
+    },
+    {
+      "path": "src/classification/compact-schema.ts",
+      "bytes": 12772,
+      "sha256": "3577485f95ff0795a4e4a75e61e3bf180f14ff8039e2e13d37953531204f297c"
+    },
+    {
+      "path": "src/classification/completion.ts",
+      "bytes": 1002,
+      "sha256": "7920112abc99270889114288d746ed09fb11f77df2dfa15bcd976c5899ff21b4"
+    },
+    {
+      "path": "src/classification/diagnostics.ts",
+      "bytes": 12430,
+      "sha256": "e119ea68b5671272778ecf00e85d2fa20428e4e1c05b818a768e74b60d8572d1"
+    },
+    {
+      "path": "src/classification/dimensions.ts",
+      "bytes": 12093,
+      "sha256": "36c8826c62a0481859af02e5464be42f7fbc29d8a1ea71303b9ee729c2da6bcc"
+    },
+    {
+      "path": "src/classification/essential.ts",
+      "bytes": 7165,
+      "sha256": "5cfeb07080192399c133451012461f775c83173e81826b674c40f8073de53b02"
+    },
+    {
+      "path": "src/classification/evidence.ts",
+      "bytes": 22849,
+      "sha256": "bd2eac4a72ef647661aabf91a41465a8c68d85c2761b468d80586ba8ce609d63"
+    },
+    {
+      "path": "src/classification/genre.ts",
+      "bytes": 12014,
+      "sha256": "94871c2bbfea5296a35c803c98c869b28b314f71773098c2213047d557b8f55f"
+    },
+    {
+      "path": "src/classification/identity.ts",
+      "bytes": 4998,
+      "sha256": "870072b903a56bb0d50e9621fa891d8d2028a48a3ce18ced2f4c11d2123de572"
+    },
+    {
+      "path": "src/classification/pipeline.ts",
+      "bytes": 38936,
+      "sha256": "bde64425e02ef253b0317ed369be7e77d92413adb40252e91d4efcf83deeb353"
+    },
+    {
+      "path": "src/classification/presentation.ts",
+      "bytes": 3176,
+      "sha256": "e86b2a9c298c0fd31c2c6d1d592438bcf4997a13fb10105ffc2752ce4da0806d"
+    },
+    {
+      "path": "src/classification/publication-types.ts",
+      "bytes": 11543,
+      "sha256": "da1679db2812820e0c2e55024e031c285d57494a3eb6a130c15e98ae3e9a8d64"
+    },
+    {
+      "path": "src/classification/relevance.ts",
+      "bytes": 3206,
+      "sha256": "4a444bca353478926c3d6b4a1ad5acc85fe18721d658e0d8a66cabba6ffa9b7e"
+    },
+    {
+      "path": "src/classification/responses.ts",
+      "bytes": 17554,
+      "sha256": "85646257b7dbd9a1cb7e9dc902904aba94a81b24e24b4e9f056babe76e8b35bc"
+    },
+    {
+      "path": "src/classification/scholarly.ts",
+      "bytes": 4500,
+      "sha256": "00cafec953d270eeb39d91d42205d8a794861d8414bd730b19c9de10666fcef7"
+    },
+    {
+      "path": "src/classification/temporal-scope.ts",
+      "bytes": 27915,
+      "sha256": "f09a39506bb7572357d2b6459d60a7cd6956c41ab3f780e2c6507513526fceb4"
+    },
+    {
+      "path": "src/classification/trace.ts",
+      "bytes": 2027,
+      "sha256": "f7017a0b57aa5851c874dc807cbeef518be5c9426bd765e70819bc02a64b728d"
+    },
+    {
+      "path": "src/classification/wordforms.ts",
+      "bytes": 2100,
+      "sha256": "861d2c80c880eade9b45a80286d569fc70945d27eb0ff438c91817e9a8fcc8b1"
+    },
+    {
+      "path": "src/compact-report.ts",
+      "bytes": 8651,
+      "sha256": "430af81782626a561d61533e7a145879233c5b01a308ff4e7cb42e9ee000ac65"
+    },
+    {
+      "path": "src/comparison/identity.ts",
+      "bytes": 3972,
+      "sha256": "66c0e2ff35918be7a5fae506bef1885a44b7d7f7d98667da4e417ca6b667249a"
+    },
+    {
+      "path": "src/comparison/model.ts",
+      "bytes": 19413,
+      "sha256": "b932fc4005c2eaf4c706b50086c39d79c6f6abc78e59f6ea2a7810e440c05b4e"
+    },
+    {
+      "path": "src/comparison/selection.ts",
+      "bytes": 1661,
+      "sha256": "077e64a40b2538a71fdc0a9ff3b72571848c4eaaeed1755d9611d92e55a8d529"
+    },
+    {
+      "path": "src/comparison/service.ts",
+      "bytes": 12011,
+      "sha256": "36d7e4a3fd0c06c96150d0f2dd83472975a09d83355d6c94dd9c28f57db19210"
+    },
+    {
+      "path": "src/document/epub.ts",
+      "bytes": 4696,
+      "sha256": "4b4dd8cdba21569aca8b93887c750bbc6b51dc8f21bbea3d6aa39afc9f4165e0"
+    },
+    {
+      "path": "src/document/extraction.ts",
+      "bytes": 10834,
+      "sha256": "c32bed6af519ffd4f2b8eaed6eb3848a319ded42c6d38a558dae8eebe29b0af2"
+    },
+    {
+      "path": "src/document/policy.ts",
+      "bytes": 766,
+      "sha256": "05ee9c4697aa1c432ad98c8e04f0d69baa4988d015653be9977551f7d0f4eef1"
+    },
+    {
+      "path": "src/document/roles.ts",
+      "bytes": 7860,
+      "sha256": "1d3a3509663117bd241cad91d652fbb19511997ba59310d86f45ea2fdfc791fe"
+    },
+    {
+      "path": "src/document/types.ts",
+      "bytes": 2853,
+      "sha256": "8278a7d3b607e8c27c309779d083b255ea77d7c1fbe1d9f2b59d97639f9e008a"
+    },
+    {
+      "path": "src/history/batch-selection.ts",
+      "bytes": 13315,
+      "sha256": "037079211071d4de775e9e1c2857d15c5e70086b5d24a6779dd5bf091a20c7d7"
+    },
+    {
+      "path": "src/history/records.ts",
+      "bytes": 16155,
+      "sha256": "dadb7fc826081678a0219590c0a14621a6f57941f06f775b7bb4cd7c39de9478"
+    },
+    {
+      "path": "src/llm/client.ts",
+      "bytes": 15168,
+      "sha256": "9fea115f5126f3f3f942a85906537243068a646d10ef4c8f5e532a21fc6250f9"
+    },
+    {
+      "path": "src/llm/probe.ts",
+      "bytes": 5083,
+      "sha256": "515300852d0e060eec155d0eb4445a45a7ca4757b043fd3e9ab94ff9d02e06e6"
+    },
+    {
+      "path": "src/llm/profiles.ts",
+      "bytes": 12854,
+      "sha256": "b865affbaacaf5cfa21de1c65dce2ce4d5f5b64f2e058103bad5987bebfcec31"
+    },
+    {
+      "path": "src/llm/settings.ts",
+      "bytes": 4807,
+      "sha256": "b7a63d3d443d8df9487febaece0facfa7595ab17eede4426232bdf7bc67ffc3a"
+    },
+    {
+      "path": "src/manager/model.ts",
+      "bytes": 7606,
+      "sha256": "412b19aea7092c25c5ca1f37828c735e4a0845f5092eb729418ed138cec52bad"
+    },
+    {
+      "path": "src/pdf/diagnostics.ts",
+      "bytes": 2321,
+      "sha256": "7a60273e51805b6b6b73c6259f3f7cc2cbb98c6adc05758b1966fe4b50ede073"
+    },
+    {
+      "path": "src/pdf/extraction.ts",
+      "bytes": 12707,
+      "sha256": "0da27c178c31bf1ca1d3874297b404d8b4cfe01d69b983dcd77cb7e1518704b5"
+    },
+    {
+      "path": "src/persistent-queue.ts",
+      "bytes": 3729,
+      "sha256": "741a8ca88e996acfea6baa95219b4ecec7e9464f944979b10fef0e2445d2db6e"
+    },
+    {
+      "path": "src/review/state.ts",
+      "bytes": 8637,
+      "sha256": "7a56a82adf545602bf486081fda0c7e02522bb232cb3e90aad79e8d660d89cb8"
+    },
+    {
+      "path": "src/review/summary.ts",
+      "bytes": 1750,
+      "sha256": "87507059cd893867c419fda5188c7ce8c3e767714294d7588c56f3f16fec0600"
+    },
+    {
+      "path": "src/selection.ts",
+      "bytes": 1920,
+      "sha256": "c1967e641fa4e5499d562a144d33425d3920e8d7e156ada25d2e1676057007c2"
+    },
+    {
+      "path": "src/semantic/cache-management.ts",
+      "bytes": 3890,
+      "sha256": "dc8ddc0b0c45c5a39bdadbb699e5cf3bb8fc9fd91f6da92009028dad5b445ed5"
+    },
+    {
+      "path": "src/semantic/cache.ts",
+      "bytes": 5047,
+      "sha256": "2cc0d494b0db72911686d6142f16397f8c7450e3f72afa9af021465da97d249e"
+    },
+    {
+      "path": "src/semantic/client.ts",
+      "bytes": 6440,
+      "sha256": "46b143533e6dbe47ff2edce1cef5a1bf2e6125a396cfe34b8d695d0bde0cff3d"
+    },
+    {
+      "path": "src/semantic/document-cache.ts",
+      "bytes": 10326,
+      "sha256": "a7fe3454143c6a5260651297d0e9744f5476496b9a6ac20a0bc049c90fe45abc"
+    },
+    {
+      "path": "src/semantic/preembedding.ts",
+      "bytes": 5370,
+      "sha256": "f312bfa8fb0b48e458ee6544f9a928e438dddf8397c1369eaddf4695cb9a606a"
+    },
+    {
+      "path": "src/semantic/quality.ts",
+      "bytes": 5773,
+      "sha256": "c69155618ce354de75aa9a2112ea03c596903dbbd770fd3906fd2aab8449293f"
+    },
+    {
+      "path": "src/semantic/retrieval.ts",
+      "bytes": 8515,
+      "sha256": "63afc429042d0fc311e1e9d44e6efdf69d7e96688ecef1cd4f58e279a4743106"
+    },
+    {
+      "path": "src/semantic/service.ts",
+      "bytes": 10511,
+      "sha256": "51d4a8be237bd58ece23b2f11d5c6a19a4e38afb8b84defd7dd94c1b8b3e068d"
+    },
+    {
+      "path": "src/semantic/settings.ts",
+      "bytes": 5405,
+      "sha256": "891914b34a975d0f6e844ab8a65c64cacaaab01f1182745e2b6d3e508fc45dd2"
+    },
+    {
+      "path": "src/share-safe-report.ts",
+      "bytes": 7868,
+      "sha256": "8eda07caf32bf86fb6bab95d45ea45c553dcb140099444235fd71134e2dd43f7"
+    },
+    {
+      "path": "src/statistics/export.ts",
+      "bytes": 6249,
+      "sha256": "f4c10e8fce67ee75a1ead5b6219a5340a9cb208ca0d609d3317ef1948af53ef3"
+    },
+    {
+      "path": "src/statistics/model.ts",
+      "bytes": 7882,
+      "sha256": "8365b988037578177e3163a77edc3b002adce12166e73e9aa95319423e907087"
+    },
+    {
+      "path": "src/statistics/service.ts",
+      "bytes": 16936,
+      "sha256": "97f8092b67be3be680c451ec36ddb772bed26570dff36d5ff5e8c04264fbf967"
+    },
+    {
+      "path": "src/statistics/types.ts",
+      "bytes": 3110,
+      "sha256": "535bb0dc322bdf1d06b69870b5c92b9dcfa32caa82ace6448e7cd514a32897f3"
+    },
+    {
+      "path": "src/version.ts",
+      "bytes": 388,
+      "sha256": "08fd60a1d46b69df164b08731835c740f01a0088f73e38f101a396cbabdd6b5e"
+    },
+    {
+      "path": "src/vocabulary/catalog.ts",
+      "bytes": 8978,
+      "sha256": "bc57fc4c3606e6335b3ac09bf1fa9939dc1a9a29ce032452789beba5b7a2331b"
+    },
+    {
+      "path": "src/vocabulary/classification.ts",
+      "bytes": 4678,
+      "sha256": "41e19134e84a851066cc6ff3d398b9826374c9bd3cffe2532bdc352175d4a895"
+    },
+    {
+      "path": "src/vocabulary/diagnostics.ts",
+      "bytes": 2345,
+      "sha256": "634a80a96381e5036c958a0183ec1d33b25e107f297518217429997a28930841"
+    },
+    {
+      "path": "src/vocabulary/engine.ts",
+      "bytes": 8674,
+      "sha256": "1f88ec6a7d7855a4d12585a406c69a98433fa4db83e4e8fc9f8247874b414d96"
+    },
+    {
+      "path": "src/vocabulary/explorer.ts",
+      "bytes": 4047,
+      "sha256": "6177ce066c598c88743569dda1d5c1534ea04cf82a4538c3fe27f7e41ba3c066"
+    },
+    {
+      "path": "src/vocabulary/fingerprint.ts",
+      "bytes": 3173,
+      "sha256": "60b7dd5031ab258f8c7780faac286102e54f93b83d0e0b1ce927b6223fc9b42f"
+    },
+    {
+      "path": "src/vocabulary/normalization.ts",
+      "bytes": 5033,
+      "sha256": "f87edb1d8cd0d3f6da1b08dcdf2d9294bb42859ae2868751c429cbcde3350172"
+    },
+    {
+      "path": "src/vocabulary/retrieval.ts",
+      "bytes": 9187,
+      "sha256": "6f83967b6d9de27ed2e96488b37bbbeecc540b2cb523d520de023f9345d161fc"
+    },
+    {
+      "path": "src/vocabulary/types.ts",
+      "bytes": 1870,
+      "sha256": "7c5ea934e6f4357efa0168e53d7fe4a36acd40ad6da93a3c239afba4884b7857"
+    },
+    {
+      "path": "src/vocabulary/validation.ts",
+      "bytes": 15173,
+      "sha256": "6dfb57a35085bfd6d0fffc88740e39bbe7a8e54d14cad32d4c4ef8870a42a42d"
+    },
+    {
+      "path": "src/zotero/admission-preferences.ts",
+      "bytes": 1631,
+      "sha256": "0819870f5a297dc4c4cc335a4b72d2ac2faca3c7e2db9cce8c41aa1873fb9555"
+    },
+    {
+      "path": "src/zotero/api.ts",
+      "bytes": 2178,
+      "sha256": "4c03216850b8fd3dbd98d911e1c73111333b2f856d5aea7caf10c17902752adf"
+    },
+    {
+      "path": "src/zotero/batch-selection-window.ts",
+      "bytes": 9059,
+      "sha256": "e70f4a899426a1d85a144d580f9d42075fe16a0b9f110a4387b03701257f8558"
+    },
+    {
+      "path": "src/zotero/batch-storage.ts",
+      "bytes": 30273,
+      "sha256": "beb83bd24333abc69860dfb6625ee5ff02fa3b6613ea15a7ea2d7154cd289f48"
+    },
+    {
+      "path": "src/zotero/batch-window.ts",
+      "bytes": 753,
+      "sha256": "bed3dbb9906706eb4e173f8dfacf0b6685dc0aada92e7165aac1a1fbcd1a3a6c"
+    },
+    {
+      "path": "src/zotero/bulk-review.ts",
+      "bytes": 1849,
+      "sha256": "8f3c761b55f649c83ce4441a74c7d0a30d1350f8d702ba8a04575a1a5488c17f"
+    },
+    {
+      "path": "src/zotero/classification-manager.ts",
+      "bytes": 46736,
+      "sha256": "6fa2658ac4d6e28aafc4fee0abecfef721af3b1cd40d734d973ab076a57241b9"
+    },
+    {
+      "path": "src/zotero/comparison-panel.ts",
+      "bytes": 17436,
+      "sha256": "b487575dadfee51761371823718be01a0a8a1333c44584a48693481cdfab584f"
+    },
+    {
+      "path": "src/zotero/document-cache-storage.ts",
+      "bytes": 10009,
+      "sha256": "a47fa26956e80ad8d9661744210bad7d48923068a201d3e856f6fd83c67673a0"
+    },
+    {
+      "path": "src/zotero/epub-source.ts",
+      "bytes": 1610,
+      "sha256": "05051b3215ed673a01d135e2890b33f11b49c380eac47f0d826986a602f021c9"
+    },
+    {
+      "path": "src/zotero/history-column.ts",
+      "bytes": 17360,
+      "sha256": "b3a0cb8f8631780162c5df07025dea76b89dfe226ddf6ec4b83a0deb983ffc95"
+    },
+    {
+      "path": "src/zotero/history-context.ts",
+      "bytes": 5447,
+      "sha256": "b9d6c9c7811deff85e8d389b36036888a0f09207d498f509bf61452b0bd71724"
+    },
+    {
+      "path": "src/zotero/history-preferences.ts",
+      "bytes": 1408,
+      "sha256": "2b2531791b7bbf9b73685979b3626e420e2568a0ee971a362915c4bb8b8a707b"
+    },
+    {
+      "path": "src/zotero/history-window.ts",
+      "bytes": 1285,
+      "sha256": "6abcf2317d4fa9e64ef0b1de8ca894e7da9df86b8621ae192aa06f2399c978be"
+    },
+    {
+      "path": "src/zotero/local-transport.ts",
+      "bytes": 14106,
+      "sha256": "3676de56f78122caf2552095384ceb802140a529c0be91241bce5791746032aa"
+    },
+    {
+      "path": "src/zotero/managed-tags.ts",
+      "bytes": 8669,
+      "sha256": "ca3ef0650c655e9fa7d531aacc85cab5ff2d3d6d85b1224515b361f5809ef62c"
+    },
+    {
+      "path": "src/zotero/metadata.ts",
+      "bytes": 2802,
+      "sha256": "34e8ed2c0c78dd4a368d96b8c9ca21ec7a0d1053f63ae903716857d490020e27"
+    },
+    {
+      "path": "src/zotero/pdf-source.ts",
+      "bytes": 11762,
+      "sha256": "3c136f99b673f61cd245417eb20d28843daa3a77b17da4320090b211ebd23d32"
+    },
+    {
+      "path": "src/zotero/phase4.ts",
+      "bytes": 81337,
+      "sha256": "6851558be50223c526709ec8d4dbe0d9bf2c023ace3708cc01a7fb933169af61"
+    },
+    {
+      "path": "src/zotero/plugin.ts",
+      "bytes": 19669,
+      "sha256": "eb6d107f84cef6a631aaf303aba9930ba11f9bf9d2753be13d995c4148140560"
+    },
+    {
+      "path": "src/zotero/preferences-autosave.ts",
+      "bytes": 4456,
+      "sha256": "c56487a3d8a747f318feb699849c65f649fdab0e9f7165e07903cd4b28c8f300"
+    },
+    {
+      "path": "src/zotero/preferences-overview.ts",
+      "bytes": 6592,
+      "sha256": "0b5904688f10d9598479b18c36599ae7bde36f5f3dc39de397aaa4f40e7469d4"
+    },
+    {
+      "path": "src/zotero/preferences.ts",
+      "bytes": 20001,
+      "sha256": "2b9a28bae847154fcba0a7c76352b11a18772424fbfdc4fd2eabbd3212a25542"
+    },
+    {
+      "path": "src/zotero/review-source.ts",
+      "bytes": 611,
+      "sha256": "77ca610a4140fb67aad3fdbe64796aba9801a0d3797e27942ee611fc99b0ce67"
+    },
+    {
+      "path": "src/zotero/review-window.ts",
+      "bytes": 34142,
+      "sha256": "047ff10d925526af6d6b18baff828bac68587d0f4d0c1b9bc3a240ce5a5d57bd"
+    },
+    {
+      "path": "src/zotero/semantic-preferences.ts",
+      "bytes": 19911,
+      "sha256": "2ef7a834b3e3479fcfba5bb6cca11681eab974224565b83c18c246db87008300"
+    },
+    {
+      "path": "src/zotero/semantic.ts",
+      "bytes": 8682,
+      "sha256": "4335c7720f407028ad35b7456380d868d79ffa98876954d288245dd6a846f8d5"
+    },
+    {
+      "path": "src/zotero/statistics-source.ts",
+      "bytes": 10275,
+      "sha256": "1b7890e5beaa257c713bfdacce941a017e50bcb5e90cc3db8b5efb2373b20562"
+    },
+    {
+      "path": "src/zotero/statistics-window.ts",
+      "bytes": 30356,
+      "sha256": "aee26b3de05c979f729dcdccc7c8401d8de6d8e6abf212f08088e281e574eb63"
+    },
+    {
+      "path": "src/zotero/tag-journal.ts",
+      "bytes": 6739,
+      "sha256": "e0a1c7a96e6bc359dfdc0dd95362651c8692d3c4573473c30ab9d317ff19d91f"
+    },
+    {
+      "path": "src/zotero/tag-management-window.ts",
+      "bytes": 18355,
+      "sha256": "67d853680b56b4e96944244d0d6a5884402f567aaa2478da70ee891af69e6b69"
+    },
+    {
+      "path": "src/zotero/tag-store.ts",
+      "bytes": 11537,
+      "sha256": "e8a02dc8f77dfcf8d5d03fa009bb7d495b54d00b4ae54602a52b7783e4ff0005"
+    },
+    {
+      "path": "src/zotero/vocabulary-explorer.ts",
+      "bytes": 15779,
+      "sha256": "bbb4911263167d111d3b9ef519d5e3c3efef2c5b9532024d3a746352ccc1664f"
+    },
+    {
+      "path": "src/zotero/vocabulary-preferences.ts",
+      "bytes": 5190,
+      "sha256": "505de51542571a62972ff09f1307bc683c42047b02725ac5331f8117fbcda3f7"
+    },
+    {
+      "path": "src/zotero/vocabulary-search.ts",
+      "bytes": 2053,
+      "sha256": "0db2ae342738b9900d513495dab40b39e67b377d689beeae8b967afbbb9b2995"
+    },
+    {
+      "path": "src/zotero/vocabulary-storage.ts",
+      "bytes": 1797,
+      "sha256": "38e353847c163ee4e94072b22849fc68f769c69fe47ca6f649364fcb42c2129f"
+    },
+    {
+      "path": "tests/acceptance-8b11.test.ts",
+      "bytes": 5297,
+      "sha256": "5dff98a542df31542f352a029f9f822fbc1f8099843c11df55687fdf8deb8e45"
+    },
+    {
+      "path": "tests/additive-retrieval.test.ts",
+      "bytes": 19225,
+      "sha256": "e138b516838cd48f5a6f3e5b73fcce992ae9d68068388b77442be3383f9e4c6d"
+    },
+    {
+      "path": "tests/adjudication.test.ts",
+      "bytes": 22969,
+      "sha256": "4251718194035dcc67626c3af6b1843283dfa0f9b5fc4329cfc454ef33ba88d9"
+    },
+    {
+      "path": "tests/application.test.ts",
+      "bytes": 12546,
+      "sha256": "ee427cf9f518c78641c9f905907740e6ca7e06b2f826adcdd64592f793d3268e"
+    },
+    {
+      "path": "tests/attention-8a1.test.ts",
+      "bytes": 4498,
+      "sha256": "9a73924a8fc9f7f69968f0c24b442a2557e8b26c3d4d2a6bae59cd356683e0ed"
+    },
+    {
+      "path": "tests/batch-5f.test.ts",
+      "bytes": 10337,
+      "sha256": "bbc3e3e943ebd09e9e80d102791257955442ec34af9d2db8cf7b017cd7a45558"
+    },
+    {
+      "path": "tests/batch-selection-5i.test.ts",
+      "bytes": 24027,
+      "sha256": "e4836c46557cf7318af9f8f43f9e9a25a389c211f121b59d0bc0472e85392678"
+    },
+    {
+      "path": "tests/bibliographic-forms-5j12.test.ts",
+      "bytes": 10614,
+      "sha256": "7b7f1d98512a7293508489d8bdf3131164a353eb3b40f5b221276cd1322d1cf3"
+    },
+    {
+      "path": "tests/cache-management-5f3.test.ts",
+      "bytes": 17013,
+      "sha256": "1dfe919db8804eba9376c714572c90b2be2ac0e97a36678e12ee59bb5f15e958"
+    },
+    {
+      "path": "tests/candidate-evidence.test.ts",
+      "bytes": 12594,
+      "sha256": "554a44ab06d7d69f63ec0cd1df9f110a17a689688a3ff19d5756aab5548ed44a"
+    },
+    {
+      "path": "tests/chronology-foundation.test.ts",
+      "bytes": 28680,
+      "sha256": "2fdec3d705ba62b3f772ae4f7c2b7091de07dc8da5f7ca9eef9a30ee06416bdf"
+    },
+    {
+      "path": "tests/chronology-reliability.test.ts",
+      "bytes": 32290,
+      "sha256": "c6c1217b5e81a28c24fa638affb0e924676eb5575928471d46c8b246e7c32071"
+    },
+    {
+      "path": "tests/classification-manager-6c.test.ts",
+      "bytes": 32047,
+      "sha256": "f16ca073bcdc8c0552dda789a082f9bf4cd0c283585d7cae1f50206e03a82924"
+    },
+    {
+      "path": "tests/compact-diagnostics-7a.test.ts",
+      "bytes": 42899,
+      "sha256": "5cbf93beb4fe6d5821063e4357c42ba53d0fcb8d6216a281c2c59e8c5c79111d"
+    },
+    {
+      "path": "tests/configurable-vocabulary-5k.test.ts",
+      "bytes": 24601,
+      "sha256": "119f66c6ab814441d4a8fc9dc89b523f3a9c92876db7f5b90df5ded553778822"
+    },
+    {
+      "path": "tests/connections.test.ts",
+      "bytes": 14915,
+      "sha256": "6d4022ce3c5306fc99569f1592a0fe806829315b0dfb9472b0cc96d235e6006b"
+    },
+    {
+      "path": "tests/consistency-5e31.test.ts",
+      "bytes": 18343,
+      "sha256": "446af29b52c0d1f3f59cd657aad5c6d6950f5dfdbc2cc297968090a9fc603f10"
+    },
+    {
+      "path": "tests/correctness-5e2.test.ts",
+      "bytes": 22735,
+      "sha256": "be5c0520f4b90acd026cdf47535d9a68c847cd6d2347b1059af431a0dbc83c70"
+    },
+    {
+      "path": "tests/dedicated-chronology-5j2.test.ts",
+      "bytes": 30920,
+      "sha256": "be0ee814637ada0451a761ce3865962a7b7654fb60b319dd646888691e57f840"
+    },
+    {
+      "path": "tests/dimensions.test.ts",
+      "bytes": 16008,
+      "sha256": "2e9479fe0543136238eaaf8877994fd7e7942a55ed78460708f764940200a147"
+    },
+    {
+      "path": "tests/document-cache-5f.test.ts",
+      "bytes": 8900,
+      "sha256": "cd2dfebc098185d367d9d8ba360e36e36933922223945745f7554bd998622c70"
+    },
+    {
+      "path": "tests/essential-validation-5g1.test.ts",
+      "bytes": 18972,
+      "sha256": "4c233e09e28be00c007e796697cfb40631771a4dae6f7e67744c2477b29a5d08"
+    },
+    {
+      "path": "tests/final-acceptance.test.ts",
+      "bytes": 15565,
+      "sha256": "713de145389ba237b24d5c776821693fdc275401b7a11e27f14e5cd0f9c8ac44"
+    },
+    {
+      "path": "tests/final-chronology.test.ts",
+      "bytes": 13065,
+      "sha256": "23a611fa769374dd8bc751b4aec723d65b454ec1821e20d02e072256a0bb5f41"
+    },
+    {
+      "path": "tests/fixtures/adjudication.ts",
+      "bytes": 1642,
+      "sha256": "78af3dd80680307216e3a56a70c7c03ea42382be81e1ff8cdceea54be715c2fc"
+    },
+    {
+      "path": "tests/fixtures/batch.ts",
+      "bytes": 2279,
+      "sha256": "bd2e6d929572c9e089cf46e0b2f8b04da4bafff8cb9319e20bf36ba0a8824f5d"
+    },
+    {
+      "path": "tests/fixtures/multidimensional.ts",
+      "bytes": 2523,
+      "sha256": "1c05a215d2e2dc02d2d6f24b9cc0c43dec9e05bd26415cfb3eff4236ac047d69"
+    },
+    {
+      "path": "tests/fixtures/preferences-dom.ts",
+      "bytes": 3804,
+      "sha256": "5c8e05aff0019b28b8e7067c3c58d24c9d1d448cdbe1f5130f63a8a029c1422e"
+    },
+    {
+      "path": "tests/fixtures/readiness.ts",
+      "bytes": 3682,
+      "sha256": "5e82ebb19e63a49b8d29878aa620b3cbe0051fa04b4824c909e0951c0b5a0f12"
+    },
+    {
+      "path": "tests/fixtures/statistics-dom.ts",
+      "bytes": 2254,
+      "sha256": "d2c86ec242f334ec75852e9fe93ca41110271d68ec69adb59595b9c655ee32b2"
+    },
+    {
+      "path": "tests/history-5h.test.ts",
+      "bytes": 19677,
+      "sha256": "e70f9ed5f7859d0a00b3b3ae7a054849425516ba8aa02879e440a9262b890e68"
+    },
+    {
+      "path": "tests/multi-attachment-5f1.test.ts",
+      "bytes": 21415,
+      "sha256": "8a1d5e2c03ad2c6d1b6331a688ca38287d81722ce412c0738ebbf4e526c6b3e8"
+    },
+    {
+      "path": "tests/multi-model-7d.test.ts",
+      "bytes": 52185,
+      "sha256": "fec5821b152d7eee930fa990c0465f1c774dc67c82fd16a536f40b8b56c49f75"
+    },
+    {
+      "path": "tests/native-inference-fixture.mjs",
+      "bytes": 5132,
+      "sha256": "72408ae69a3d1f6c0fec64bf933ce6b58f410d83e8d39ddeabfbf957bcbae46a"
+    },
+    {
+      "path": "tests/offline-semantic-cache.test.ts",
+      "bytes": 11253,
+      "sha256": "b9a8cfd3f30bf36fc2d54cba2df85e8f224fa1e7a45e0bd5b5c1d04328c747b6"
+    },
+    {
+      "path": "tests/operational-8b13.test.ts",
+      "bytes": 25848,
+      "sha256": "1d05d075cef1e1552330b7f3ed6cb74175319f37a66125526c555e20a0ec1149"
+    },
+    {
+      "path": "tests/package.test.mjs",
+      "bytes": 17869,
+      "sha256": "624a412a541d6e7fc8d3ae048afbbad924c8fb48720bf1aa920c890edf171a63"
+    },
+    {
+      "path": "tests/pdf-extraction.test.ts",
+      "bytes": 8285,
+      "sha256": "67e33a4879f49bce4f24ccb3a9c66da86ef872259b2550f239a470fa4a8e8696"
+    },
+    {
+      "path": "tests/persistent-queue-6a.test.ts",
+      "bytes": 24391,
+      "sha256": "205667001aa8fc9e9632f201b7317f212d8c02ab3094c69683e741c9978a83a5"
+    },
+    {
+      "path": "tests/phase4.test.ts",
+      "bytes": 23744,
+      "sha256": "c92dfbd3e09075cc24d3c5247edbdc80d5069297c83db7e005e640e5836484d3"
+    },
+    {
+      "path": "tests/plugin.test.ts",
+      "bytes": 7654,
+      "sha256": "d552a210ae7011346eab7101afc807733f5bc5dc86cfd2f32eb386bc3dfe2130"
+    },
+    {
+      "path": "tests/preferences-5f2.test.ts",
+      "bytes": 15168,
+      "sha256": "d3d9d78fa396d4d93a9b1289510c9ae6232da30e17603384df068cdaa2b49e29"
+    },
+    {
+      "path": "tests/preferences-autosave.test.ts",
+      "bytes": 24043,
+      "sha256": "569b67ec9fc6d038aa52d80581ed9dd72fedaf9c38a61354c396139a9038f555"
+    },
+    {
+      "path": "tests/public-source-8c12.test.mjs",
+      "bytes": 4632,
+      "sha256": "df6406019255f542add59b253532ef1d7ba795e1cc4fa9b14f1d7e4a192e349f"
+    },
+    {
+      "path": "tests/publication-types-5j1.test.ts",
+      "bytes": 12966,
+      "sha256": "2b98e7f0d568b4727f8e712f7c31f68761895a703ec62ec1f38f18541f125a8c"
+    },
+    {
+      "path": "tests/readiness-8a.test.ts",
+      "bytes": 7868,
+      "sha256": "9907195b9145733ce7304517dd4a732abba4396c5112582e8840b96dba7c5839"
+    },
+    {
+      "path": "tests/readiness-exports-8a.ts",
+      "bytes": 5362,
+      "sha256": "b9be00243c3f20db9250de39aa2dddc4fdbdd785b26f047fcf3b735dc83255c1"
+    },
+    {
+      "path": "tests/release-security-8c11.test.mjs",
+      "bytes": 9913,
+      "sha256": "735441110a733dcc335c73f9be6a53c6657aaae0ee3a1aba8c3fc3b01bb13c38"
+    },
+    {
+      "path": "tests/release-workflow.test.mjs",
+      "bytes": 15526,
+      "sha256": "2dceef2942ae2aaeaff397b34fe36b7628b53dc6db1c2b08af57671d0d1aa8fd"
+    },
+    {
+      "path": "tests/relevance-5e3.test.ts",
+      "bytes": 13525,
+      "sha256": "ec663119a8ea02e09d38788cb8540e59ef1a858765a7ef48702aee921d91426d"
+    },
+    {
+      "path": "tests/retain-xpi.test.mjs",
+      "bytes": 1616,
+      "sha256": "b4dd757ca215818f0f9b32fbc56b2fbab32782693a04402eca101fa6d9c8b2e1"
+    },
+    {
+      "path": "tests/review-dom.ts",
+      "bytes": 1530,
+      "sha256": "5226ef1d06929e5f949d82bee408644be438ca0e7c1a6139c2dcc8bfe9d08ac3"
+    },
+    {
+      "path": "tests/review-window.test.ts",
+      "bytes": 13954,
+      "sha256": "30fa9909e7396b246e9b67d971a6a42bedb4fc26dfbc8b725c749ff09ac0af6d"
+    },
+    {
+      "path": "tests/review.test.ts",
+      "bytes": 11691,
+      "sha256": "bbe63d5ffeafa81823bf4701e84f4fb6d0fc502f8860f16ec5eae7e4d54b4cea"
+    },
+    {
+      "path": "tests/security-8c11.test.ts",
+      "bytes": 14688,
+      "sha256": "1db077db8fd7a3c0eb45320352ee02d8c8f6d682da59891b00aca2a85cabe2af"
+    },
+    {
+      "path": "tests/selection.test.ts",
+      "bytes": 1722,
+      "sha256": "dd800597ce912ba337630f710edb1041ecb2934539a22c4f76078806dc16fafa"
+    },
+    {
+      "path": "tests/semantic.test.ts",
+      "bytes": 26433,
+      "sha256": "33703ede683ad12af817cf45612ef15701d2d4859b5169fc6f87045c75bd5d05"
+    },
+    {
+      "path": "tests/statistics-7c.test.ts",
+      "bytes": 39666,
+      "sha256": "9d1b126dd67e9767170eff29fdcae94c90775f306e8e135c0c996003a8052a8d"
+    },
+    {
+      "path": "tests/tag-management-6b.test.ts",
+      "bytes": 28900,
+      "sha256": "cfb86fe8111de9eea2095532c606b977ccf3fc820f69b6acaba45a25b1e73b17"
+    },
+    {
+      "path": "tests/tag-management-ui-6b.test.ts",
+      "bytes": 9130,
+      "sha256": "e028e5468ec1d6daad8720a15a8048e613085bc9e3eb570dcc4f28d522be728d"
+    },
+    {
+      "path": "tests/unattended-8a1.test.ts",
+      "bytes": 6170,
+      "sha256": "b50a8651bbc4b0a4c5ecbc43b4d8bac8ae5f1a10461c6a9e64d945328ba57a69"
+    },
+    {
+      "path": "tests/unified-classification-8b4.test.ts",
+      "bytes": 9022,
+      "sha256": "1d91fac6a3d1e8a5e92244f31edbb315020ab3f041b3de4e2c2bfda0721e14c7"
+    },
+    {
+      "path": "tests/vocabulary-explorer-7b.test.ts",
+      "bytes": 23848,
+      "sha256": "114496996521bc8edc22e7ec028fef7aeb34554da78b6d5462b297a6566fa31b"
+    },
+    {
+      "path": "tests/vocabulary-supplement-5j11.test.ts",
+      "bytes": 10880,
+      "sha256": "d785e4b71cb11646dea747344d771e3263bf732c423f560ca18cefe3f42d32d4"
+    },
+    {
+      "path": "tests/vocabulary.test.ts",
+      "bytes": 11193,
+      "sha256": "84223e25c84ce998d45c98da6931905aa3af0f821162b6d227cb237716fbc3e3"
+    },
+    {
+      "path": "tests/zotero-launcher.test.mjs",
+      "bytes": 13437,
+      "sha256": "a454c8dfc9d7ab15ea788a9aa7978cf03d2c030acaff610429867965b86a6bcf"
+    },
+    {
+      "path": "tests/zotero-pdf-source.test.ts",
+      "bytes": 3854,
+      "sha256": "8ed3fb5655037597948c528e6c98ef70c3b41e836a02cde9f8436a0f32972268"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 408,
+      "sha256": "afc7049afe9d7a8fd9c819a2c6c1ef690e41576db25a960e41eb06321c8b54ff"
+    },
+    {
+      "path": "updates.json",
+      "bytes": 1044,
+      "sha256": "5cfea65cf58ca21724784e1a081f72eead115a331dbc07603992abf67e197ce1"
+    },
+    {
+      "path": "vocabulary/scholarly-vocabulary.json",
+      "bytes": 979679,
+      "sha256": "55bdfd104e84a69ebc509f99e04321bf47d3ff65261bdb656c27855cb180a801"
+    }
+  ]
+}

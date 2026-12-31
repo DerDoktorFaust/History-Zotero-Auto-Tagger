@@ -1,6 +1,6 @@
 {
   "name": "history-zotero-auto-tagger",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "private": true,
   "type": "module",
   "description": "History Zotero Auto-Tagger: multi-model classification, saved comparison and reversible consolidation.",

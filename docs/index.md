@@ -2,8 +2,8 @@
 
 [Project home](../README.md) · [Current status](../STATUS.md)
 
-These guides describe version **1.1.1**, classification revision **8b1.6** and
-built-in vocabulary **0.2.2**. See the [version 1.1.1 release notes](releases/1.1.1.md).
+These guides describe version **1.1.4**, classification revision **8b1.7** and
+built-in vocabulary **0.2.2**. See the [version 1.1.4 release notes](releases/1.1.4.md).
 
 ## Suggested reading routes
 
@@ -88,7 +88,7 @@ Supporting vocabulary files: [released JSON](../vocabulary/scholarly-vocabulary.
 [Software changelog](../CHANGELOG.md) · [Roadmap](roadmap.md) ·
 [Current status and blockers](../STATUS.md).
 
-[Version 1.1.1 release notes](releases/1.1.1.md).
+[Version 1.1.4 release notes](releases/1.1.4.md).
 
 ## Implementation planning and traceability
 
