@@ -1,4 +1,5 @@
 import { genreSupport } from "./genre.ts";
+import { hasPeriodScopeEvidence } from "./periodization.ts";
 import { scholarlySupport } from "./scholarly.ts";
 import { record } from "../llm/client.ts";
 import { TEMPORAL_ENDPOINT_QUALIFIERS } from "./temporal-scope.ts";
@@ -456,6 +457,31 @@ export function validateDecisions(
       list(row?.evidence).filter((v): v is string => typeof v === "string"),
     );
     if (row?.status === "supported" && genre.issue) warnings.push(genre.issue);
+    const periodScope =
+      term.facet !== "period" ||
+      row?.status !== "supported" ||
+      hasPeriodScopeEvidence(
+        engine,
+        id,
+        passages.flatMap((p) => {
+          const quote = checked.evidence.find((e) => e.startsWith(p.id + " —"));
+          return quote
+            ? [
+                {
+                  ...p,
+                  text:
+                    p.kind === "title"
+                      ? p.text
+                      : quote.slice(quote.indexOf(": “") + 3, -1),
+                },
+              ]
+            : [];
+        }),
+      );
+    if (!periodScope)
+      warnings.push(
+        `Period scope for ${id} needs evidence of historical coverage beyond citations, source models or a title's calendar dates.`,
+      );
     const supported =
       row?.status === "supported" &&
       checked.valid &&
@@ -472,6 +498,7 @@ export function validateDecisions(
         passages.some((p) => p.kind === "item-type" && p.text === "bookSection")
       ) &&
       localContext &&
+      periodScope &&
       explicitCalendarSupport(id, passages, checked.evidence, engine);
     if (row?.status === "supported" && !supported)
       warnings.push(

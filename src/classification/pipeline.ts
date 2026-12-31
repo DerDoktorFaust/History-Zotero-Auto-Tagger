@@ -13,6 +13,7 @@ import {
 } from "./temporal-scope.ts";
 import { recognizePublicationTypes } from "./publication-types.ts";
 import { mapTitleGeography } from "./title-geography.ts";
+import { mapTitlePeriods, periodCandidates } from "./periodization.ts";
 import { MULTI_SOURCE_INSTRUCTION } from "../document/roles.ts";
 import { protectEssentialCandidates } from "./essential.ts";
 import { adaptiveAdmission } from "./adaptive.ts";
@@ -583,6 +584,7 @@ export async function classifyPublication(
     metadata.publicationDate,
   );
   const titleGeography = mapTitleGeography(engine, passages);
+  const titlePeriods = mapTitlePeriods(engine, passages);
   const principalFrames = principalFrameConstraints(metadata.title, engine);
   const diagnostics: ClassificationDiagnostics | undefined = options.diagnostics
     ? {
@@ -853,7 +855,27 @@ export async function classifyPublication(
     stage: "deterministic title geography",
     decisions: snapshot(titleGeography),
   });
-  const deterministic = [...temporalDecisions, ...titleGeography];
+  const periodHints = periodCandidates(
+    engine,
+    metadata.publication,
+    [
+      ...titleChronology.scopes,
+      ...chronology.scopes,
+      ...corroboratedDecades.scopes,
+    ],
+    titleGeography,
+    passages,
+  );
+  diagnostics?.validation.push({
+    stage: "historical periodization",
+    titleDecisions: snapshot(titlePeriods),
+    candidates: snapshot(periodHints),
+  });
+  const deterministic = [
+    ...temporalDecisions,
+    ...titleGeography,
+    ...titlePeriods,
+  ];
   // Independently verified scope is a valid original result, not a suggestion
   // that a later model may erase by omitting or rejecting its required parent.
   decisions.push(...temporalDecisions);
@@ -894,7 +916,14 @@ export async function classifyPublication(
     )
       inventory.splice(i, 1);
   addGenreHypotheses(engine, inventory, metadata, passages);
-  protectEssentialCandidates(engine, inventory, metadata, passages, analysis);
+  protectEssentialCandidates(
+    engine,
+    inventory,
+    metadata,
+    passages,
+    analysis,
+    periodHints,
+  );
   recognizePublicationTypes(engine, inventory, metadata, passages);
   const adaptive = adaptiveAdmission(
     engine,

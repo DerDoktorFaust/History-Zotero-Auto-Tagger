@@ -8,7 +8,7 @@ export function relevanceRule(facet: string): string {
     chronology:
       "Prioritize actual historical investigation, including substantial secondary coverage. Background, publication dates, cited scholarship and incidental comparisons/reception do not establish temporal scope. Later reception counts only when independently investigated. Preserve verified calendar mapping.",
     period:
-      "Distinguish historical coverage from background or later historiographical discussion. A later period mentioned in interpretations of an earlier event is insufficient unless reception itself is independently investigated.",
+      "Identify the historical frame of the author's research. Verified dates and places can nominate broad periods for consideration. Date overlap alone does not support a named regime or political era. Treat the era of a text used as a source or model, and periods mentioned as background, as context unless the publication independently investigates that period. In later historiographical discussion, assign the later period only when reception itself is independently investigated. Distinguish the time of reception from the era of the work being received.",
     subject:
       "Require substantive investigation or analytical engagement, not a narrative detail or contextual background.",
     concept:

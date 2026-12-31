@@ -175,6 +175,7 @@ export function validateVocabulary(data: unknown, custom = false): Vocabulary {
         "related",
         "authority_refs",
         "geographical_scope",
+        "period_candidate_years",
         "historical_dates",
       ],
       "term",
@@ -196,6 +197,25 @@ export function validateVocabulary(data: unknown, custom = false): Vocabulary {
       strings(row[field], id + "." + field);
     if ("geographical_scope" in row)
       strings(row.geographical_scope, id + ".geographical_scope");
+    if ("period_candidate_years" in row) {
+      const years = array(
+        row.period_candidate_years,
+        id + ".period_candidate_years",
+      );
+      requireValid(
+        row.facet === "period" &&
+          years.length === 2 &&
+          years.every(
+            (year) =>
+              typeof year === "number" &&
+              Number.isInteger(year) &&
+              year >= 1 &&
+              year <= 2099,
+          ) &&
+          Number(years[0]) <= Number(years[1]),
+        "invalid period candidate years " + id,
+      );
+    }
     for (const name of [row.label as string, ...(row.aliases as string[])]) {
       const key = normalize(name);
       requireValid(

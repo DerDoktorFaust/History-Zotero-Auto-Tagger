@@ -366,7 +366,7 @@ export function reduceRedundant(
   return decisions.filter(
     (d) =>
       d.status !== "direct" ||
-      engine.get(d.termId)?.facet === "geography" ||
+      ["geography", "period"].includes(engine.get(d.termId)?.facet ?? "") ||
       !inherited.has(d.termId) ||
       decisions.some(
         (other) => other.termId === d.termId && other.status !== "direct",

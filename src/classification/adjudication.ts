@@ -588,7 +588,9 @@ export function createInventory(
         admissionReason:
           t.facet === "geography"
             ? "Verified bibliographic title geography"
-            : "Verified deterministic calendar evidence",
+            : t.facet === "period"
+              ? "Verified bibliographic title period"
+              : "Verified deterministic calendar evidence",
         offered: 0,
         adjudicationStatus: "not_offered",
         validationStatus: "not_required",
@@ -598,16 +600,18 @@ export function createInventory(
     }
   for (const d of deterministic) {
     const c = inventory.find((c) => c.id === d.termId)!;
-    const geographic = c.dimension === "geography";
+    const titleScope = c.dimension === "geography" || c.dimension === "period";
     c.protectedAdmission = {
       reasons: [
-        geographic
+        c.dimension === "geography"
           ? "Verified bibliographic title geography"
-          : "Verified deterministic calendar evidence",
+          : c.dimension === "period"
+            ? "Verified bibliographic title period"
+            : "Verified deterministic calendar evidence",
       ],
       evidenceRefs: d.evidence.map((e) => e.split(" —")[0]!),
     };
-    if (geographic) {
+    if (titleScope) {
       c.admissionReason = c.protectedAdmission.reasons[0]!;
       c.adjudicationStatus = "deterministic";
       c.validationStatus = "accepted";

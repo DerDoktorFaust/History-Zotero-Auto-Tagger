@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "vocabulary_version": "0.2.4",
+  "vocabulary_version": "0.2.5",
   "created": "2026-12-22",
   "name": "Scholarly History Vocabulary",
   "description": "A reviewed faceted vocabulary for historical scholarship and related intellectual and professional fields, with particular depth in German and Central European history, warfare, disability, gender, race, sovereignty and digital scholarship.",
@@ -8506,8 +8506,12 @@
       "definition": "Era of direct Allied occupation administration following German defeat.",
       "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
       "aliases": [],
-      "broader": [],
-      "implies": [],
+      "broader": [
+        "period.postwar-germany"
+      ],
+      "implies": [
+        "period.postwar-germany"
+      ],
       "related": [
         "period.postwar-germany",
         "period.divided-germany"
@@ -8529,8 +8533,12 @@
       "definition": "French pre-revolutionary political and social order.",
       "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
       "aliases": [],
-      "broader": [],
-      "implies": [],
+      "broader": [
+        "period.early-modern-period"
+      ],
+      "implies": [
+        "period.early-modern-period"
+      ],
       "related": [],
       "authority_refs": [],
       "historical_dates": {
@@ -8567,9 +8575,10 @@
       "label": "Antiquity",
       "facet": "period",
       "definition": "Ancient literate civilizations, especially around the Mediterranean.",
-      "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
+      "scope_note": "Apply when ancient societies themselves are substantively examined. Later uses of ancient authors, texts, or models do not by themselves establish coverage of Antiquity.",
       "aliases": [
-        "Ancient Period"
+        "Ancient Period",
+        "Antike"
       ],
       "broader": [],
       "implies": [],
@@ -8622,7 +8631,9 @@
       "facet": "period",
       "definition": "Central European cultural era conventionally associated with domestic life and restoration.",
       "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
-      "aliases": [],
+      "aliases": [
+        "Biedermeierzeit"
+      ],
       "broader": [
         "period.german-confederation-period"
       ],
@@ -8720,7 +8731,9 @@
       "facet": "period",
       "definition": "Era of global bipolar rivalry and its regional consequences.",
       "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
-      "aliases": [],
+      "aliases": [
+        "Zeit des Kalten Krieges"
+      ],
       "broader": [],
       "implies": [],
       "related": [
@@ -8749,13 +8762,18 @@
       "id": "period.confessional-age",
       "label": "Confessional Age",
       "facet": "period",
-      "definition": "Era of institutional consolidation of confessional identities.",
+      "definition": "Central European early modern era of institutional consolidation of confessional identities.",
       "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
       "aliases": [
-        "Konfessionelles Zeitalter"
+        "Konfessionelles Zeitalter",
+        "Konfessionellen Zeitalter"
       ],
-      "broader": [],
-      "implies": [],
+      "broader": [
+        "period.early-modern-period"
+      ],
+      "implies": [
+        "period.early-modern-period"
+      ],
       "related": [],
       "authority_refs": [],
       "historical_dates": {
@@ -8788,8 +8806,12 @@
       "definition": "Coexistence of East and West German states.",
       "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
       "aliases": [],
-      "broader": [],
-      "implies": [],
+      "broader": [
+        "period.postwar-germany"
+      ],
+      "implies": [
+        "period.postwar-germany"
+      ],
       "related": [
         "period.postwar-germany",
         "period.allied-occupation-of-germany"
@@ -8832,15 +8854,25 @@
       "id": "period.early-modern-period",
       "label": "Early Modern Period",
       "facet": "period",
-      "definition": "Regional transition between medieval and modern societies, with varying boundaries.",
-      "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
+      "definition": "Regionally defined period between medieval and modern societies, including the European early modern era.",
+      "scope_note": "Apply to substantively investigated early modern societies and historical frames. Boundaries vary by region. The candidate window is a conservative European retrieval aid and supplies no calendar tags.",
       "aliases": [
-        "Early Modern Era"
+        "Early Modern Era",
+        "Early Modern",
+        "Frühe Neuzeit",
+        "Frühen Neuzeit"
       ],
       "broader": [],
       "implies": [],
       "related": [],
-      "authority_refs": []
+      "authority_refs": [],
+      "geographical_scope": [
+        "geo.europe"
+      ],
+      "period_candidate_years": [
+        1500,
+        1800
+      ]
     },
     {
       "id": "period.edwardian-era",
@@ -8866,11 +8898,18 @@
       "id": "period.enlightenment-period",
       "label": "Enlightenment (Period)",
       "facet": "period",
-      "definition": "Historical era of Enlightenment intellectual and social transformation.",
-      "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
-      "aliases": [],
-      "broader": [],
-      "implies": [],
+      "definition": "Early modern European era of Enlightenment intellectual and social transformation.",
+      "scope_note": "Apply for substantive treatment of the European historical era and its transformations. Assess the intellectual movement and its circulation in other regions independently.",
+      "aliases": [
+        "Zeitalter der Aufklärung",
+        "Age of Enlightenment"
+      ],
+      "broader": [
+        "period.early-modern-period"
+      ],
+      "implies": [
+        "period.early-modern-period"
+      ],
       "related": [],
       "authority_refs": [],
       "historical_dates": {
@@ -9217,7 +9256,9 @@
       "facet": "period",
       "definition": "Era between the two world wars, primarily European conventional usage.",
       "scope_note": "Use for the historically situated interval between wars, conventionally 1918–1939 in Europe. Do not infer individual decades or mechanically extend European dates to other regions.",
-      "aliases": [],
+      "aliases": [
+        "Zwischenkriegszeit"
+      ],
       "broader": [],
       "implies": [],
       "related": [],
@@ -9249,8 +9290,12 @@
       "facet": "period",
       "definition": "Transformation of the ancient Mediterranean world, approximately third to eighth centuries.",
       "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
-      "aliases": [],
-      "broader": [],
+      "aliases": [
+        "Spätantike"
+      ],
+      "broader": [
+        "period.antiquity"
+      ],
       "implies": [],
       "related": [],
       "authority_refs": [],
@@ -9484,9 +9529,12 @@
       "definition": "Regional transitions to farming and settled lifeways.",
       "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
       "aliases": [
-        "New Stone Age"
+        "New Stone Age",
+        "Jungsteinzeit"
       ],
-      "broader": [],
+      "broader": [
+        "period.prehistory"
+      ],
       "implies": [],
       "related": [],
       "authority_refs": []
@@ -9678,7 +9726,9 @@
       "facet": "period",
       "definition": "Era of religious division and Protestant reform.",
       "scope_note": "Apply to the historical era and process of confessional transformation; use Protestantism or Catholicism for substantive religious traditions.",
-      "aliases": [],
+      "aliases": [
+        "Reformationszeit"
+      ],
       "broader": [],
       "implies": [],
       "related": [],
@@ -9857,7 +9907,9 @@
       "facet": "period",
       "definition": "Era of Soviet rule, including revolutionary predecessor years.",
       "scope_note": "Use for Soviet rule from 1917 through 1991. Before the USSR was established in 1922, identify the actual territory or polity. Assign Soviet Union independently for substantial coverage of that state.",
-      "aliases": [],
+      "aliases": [
+        "Sowjetzeit"
+      ],
       "broader": [],
       "implies": [],
       "related": [],
@@ -10047,7 +10099,8 @@
       "scope_note": "Apply for substantive treatment of the era as a historical context. The conventional dates guide interpretation and imply no calendar tags.",
       "aliases": [
         "Weimar Germany",
-        "Weimarer Republik"
+        "Weimarer Republik",
+        "Weimarer Zeit"
       ],
       "broader": [],
       "implies": [],
@@ -18358,7 +18411,8 @@
       "definition": "Global conflict and competition between US-led and Soviet-led blocs.",
       "scope_note": "Apply when the event or process is substantively examined. Its dates and places are context for assessment; assign chronological and geographical tags independently.",
       "aliases": [
-        "Kalter Krieg"
+        "Kalter Krieg",
+        "Kalten Krieges"
       ],
       "broader": [],
       "implies": [],

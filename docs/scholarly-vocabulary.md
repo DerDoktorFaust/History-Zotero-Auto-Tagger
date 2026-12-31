@@ -1,6 +1,6 @@
 # Scholarly History Vocabulary
 
-Reviewed version **0.2.4** · **1,562 terms** · created 2026-12-22.
+Reviewed version **0.2.5** · **1,562 terms** · created 2026-12-22.
 
 Each term has a stable ID and definition. Contextual expressions are listed separately and require evidence-led selection. Terms appear once under a representative broader heading in their primary facet. All broader links and additional relationships are listed explicitly. **Inherits** shows the only automatic parents. Reference links occur on verified authority entries. See [provenance and licensing](provenance.md) for attribution and review boundaries.
 
@@ -862,18 +862,16 @@ Historically named eras and regimes, locally situated and potentially overlappin
   Aliases — Absolutism (Period) | Related — Absolutism | Use — Apply when the historically situated era of dynastic monarchy is substantive; use Absolutism for the form or theory of government.
 - **Age of Revolutions** · period.age-of-revolutions — Era of interconnected political upheavals across the Atlantic world.
   Dates — c. 1760–1850 CE | Geographic context — Atlantic World
-- **Allied Occupation of Germany** · period.allied-occupation-of-germany — Era of direct Allied occupation administration following German defeat.
-  Related — Postwar Germany, Divided Germany | Dates — 1945–1949 CE (occupation rights continued) | Geographic context — Germany
-- **Ancien Régime** · period.ancien-regime — French pre-revolutionary political and social order.
-  Dates — c. 1500–1789 CE | Geographic context — France
 - **Antebellum United States** · period.antebellum-united-states — United States before the Civil War, especially the nineteenth century.
   Dates — c. 1815–1861 CE | Geographic context — United States
 - **Antiquity** · period.antiquity — Ancient literate civilizations, especially around the Mediterranean.
-  Aliases — Ancient Period
+  Aliases — Ancient Period, Antike | Use — Apply when ancient societies themselves are substantively examined. Later uses of ancient authors, texts, or models do not by themselves establish coverage of Antiquity.
   - **Classical Antiquity** · period.classical-antiquity — Greek and Roman classical cultures and polities.
     Broader — Antiquity; Inherits — Antiquity
   - **Hellenistic Period** · period.hellenistic-period — Greek-influenced successor civilizations after Alexander.
     Broader — Antiquity; Inherits — Antiquity | Dates — 323 BCE–31 BCE | Geographic context — Mediterranean, West Asia
+  - **Late Antiquity** · period.late-antiquity — Transformation of the ancient Mediterranean world, approximately third to eighth centuries.
+    Aliases — Spätantike | Broader — Antiquity; Inherits — None | Dates — c. 250–800 CE | Geographic context — Mediterranean
   - **Roman Imperial Period** · period.roman-imperial-period — Era of Roman imperial government.
     Broader — Antiquity; Inherits — Antiquity | Related — Roman Empire | Dates — 27 BCE–476 CE (Western Empire) | Geographic context — Roman Empire
   - **Roman Republican Period** · period.roman-republican-period — Era of republican Roman government.
@@ -886,22 +884,20 @@ Historically named eras and regimes, locally situated and potentially overlappin
 - **Byzantine Period** · period.byzantine-period — Era of Eastern Roman imperial civilization.
   Related — Byzantine Empire | Dates — c. 330–1453 CE | Geographic context — Byzantine Empire
 - **Cold War Era** · period.cold-war-era — Era of global bipolar rivalry and its regional consequences.
-  Related — Cold War | Dates — c. 1945–1991 CE
+  Aliases — Zeit des Kalten Krieges | Related — Cold War | Dates — c. 1945–1991 CE
 - **Colonial Era** · period.colonial-era — Period of colonial rule in a specified society, with regionally varying dates.
-- **Confessional Age** · period.confessional-age — Era of institutional consolidation of confessional identities.
-  Aliases — Konfessionelles Zeitalter | Dates — c. 1550–1650 CE | Geographic context — Central Europe
 - **Contemporary History** · period.contemporary-history — Recent historical era whose boundaries shift with historiographical context.
   Aliases — Zeitgeschichte
-- **Divided Germany** · period.divided-germany — Coexistence of East and West German states.
-  Related — Postwar Germany, Allied Occupation of Germany | Dates — 1949–1990 CE | Geographic context — Germany
-  - **German Democratic Republic (Period)** · period.german-democratic-republic-period — Era of socialist statehood in East Germany.
-    Aliases — GDR Era, DDR-Zeit | Broader — Divided Germany; Inherits — Divided Germany | Related — German Democratic Republic (State) | Dates — 1949–1990 CE | Geographic context — Germany
-- **Early Modern Period** · period.early-modern-period — Regional transition between medieval and modern societies, with varying boundaries.
-  Aliases — Early Modern Era
+- **Early Modern Period** · period.early-modern-period — Regionally defined period between medieval and modern societies, including the European early modern era.
+  Aliases — Early Modern Era, Early Modern, Frühe Neuzeit, Frühen Neuzeit | Geographic context — Europe | Candidate retrieval dates — 1500–1800 CE | Use — Apply to substantively investigated early modern societies and historical frames. Boundaries vary by region. The candidate window is a conservative European retrieval aid and supplies no calendar tags.
+  - **Ancien Régime** · period.ancien-regime — French pre-revolutionary political and social order.
+    Broader — Early Modern Period; Inherits — Early Modern Period | Dates — c. 1500–1789 CE | Geographic context — France
+  - **Confessional Age** · period.confessional-age — Central European early modern era of institutional consolidation of confessional identities.
+    Aliases — Konfessionelles Zeitalter, Konfessionellen Zeitalter | Broader — Early Modern Period; Inherits — Early Modern Period | Dates — c. 1550–1650 CE | Geographic context — Central Europe
+  - **Enlightenment (Period)** · period.enlightenment-period — Early modern European era of Enlightenment intellectual and social transformation.
+    Aliases — Zeitalter der Aufklärung, Age of Enlightenment | Broader — Early Modern Period; Inherits — Early Modern Period | Dates — c. 1680–1800 CE | Geographic context — Europe | Use — Apply for substantive treatment of the European historical era and its transformations. Assess the intellectual movement and its circulation in other regions independently.
 - **Edwardian Era** · period.edwardian-era — British society around Edward VII's reign and prewar years.
   Dates — 1901–1910 CE | Geographic context — United Kingdom
-- **Enlightenment (Period)** · period.enlightenment-period — Historical era of Enlightenment intellectual and social transformation.
-  Dates — c. 1680–1800 CE | Geographic context — Europe
 - **Fascist Italy** · period.fascist-italy — Era of Mussolini's fascist rule.
   Dates — 1922–1943 CE | Geographic context — Italy
 - **Federal Republic of Germany (Period)** · period.federal-republic-of-germany-period — West German and reunified federal republican era.
@@ -917,7 +913,7 @@ Historically named eras and regimes, locally situated and potentially overlappin
 - **German Confederation (Period)** · period.german-confederation-period — Era of the post-Napoleonic German confederal order.
   Aliases — Deutscher Bund (Era) | Related — German Confederation (Polity) | Dates — 1815–1866 CE | Geographic context — German Confederation (Polity)
   - **Biedermeier Period** · period.biedermeier-period — Central European cultural era conventionally associated with domestic life and restoration.
-    Broader — German Confederation (Period); Inherits — German Confederation (Period) | Dates — 1815–1848 CE | Geographic context — Central Europe
+    Aliases — Biedermeierzeit | Broader — German Confederation (Period); Inherits — German Confederation (Period) | Dates — 1815–1848 CE | Geographic context — Central Europe
   - **Vormärz** · period.vormarz — German political and social order before the March 1848 revolutions.
     Broader — German Confederation (Period); Inherits — German Confederation (Period) | Dates — 1815–1848 CE | Geographic context — Germany
 - **German Revolutionary Period** · period.german-revolutionary-period — German transition from empire to republic following the First World War.
@@ -937,10 +933,8 @@ Historically named eras and regimes, locally situated and potentially overlappin
   - **Wilhelmine Germany** · period.wilhelmine-germany — German imperial era associated with Wilhelm II.
     Broader — Imperial Germany; Inherits — Imperial Germany | Dates — 1888–1918 CE | Geographic context — German Empire
 - **Interwar Period** · period.interwar-period — Era between the two world wars, primarily European conventional usage.
-  Dates — 1918–1939 CE | Geographic context — Europe | Use — Use for the historically situated interval between wars, conventionally 1918–1939 in Europe. Do not infer individual decades or mechanically extend European dates to other regions.
+  Aliases — Zwischenkriegszeit | Dates — 1918–1939 CE | Geographic context — Europe | Use — Use for the historically situated interval between wars, conventionally 1918–1939 in Europe. Do not infer individual decades or mechanically extend European dates to other regions.
 - **Iron Age** · period.iron-age — Regionally defined periods of iron metallurgy and associated societies.
-- **Late Antiquity** · period.late-antiquity — Transformation of the ancient Mediterranean world, approximately third to eighth centuries.
-  Dates — c. 250–800 CE | Geographic context — Mediterranean
 - **Mao Era** · period.mao-era — Era of Mao Zedong's leadership in the People's Republic.
   Dates — 1949–1976 CE | Geographic context — China
 - **Meiji Era** · period.meiji-era — Japanese era of Meiji rule and transformation.
@@ -962,8 +956,6 @@ Historically named eras and regimes, locally situated and potentially overlappin
   Related — Napoleonic Wars | Dates — 1799–1815 CE | Geographic context — Europe
 - **Nazi Period** · period.nazi-period — Era of National Socialist rule in Germany.
   Aliases — Nazi Germany, Third Reich, Drittes Reich, NS-Zeit, Nationalsozialistische Zeit | Related — National Socialism, Nazi Seizure of Power, Gleichschaltung, NSDAP, Nazi Historiography | Dates — 1933–1945 CE | Geographic context — Germany | Use — Apply when the 1933–1945 Nazi regime era is a material historical context. Assign National Socialism when the movement, ideology or practices themselves are substantive.
-- **Neolithic** · period.neolithic — Regional transitions to farming and settled lifeways.
-  Aliases — New Stone Age
 - **Ottoman Period** · period.ottoman-period — Era of Ottoman imperial rule with regionally varying boundaries.
   Dates — c. 1299–1922 CE | Geographic context — Ottoman Empire
 - **Post-Cold War Era** · period.post-cold-war-era — Global political and social order after the Cold War.
@@ -973,10 +965,18 @@ Historically named eras and regimes, locally situated and potentially overlappin
 - **Postcolonial Era** · period.postcolonial-era — Historical periods following colonial independence or formal imperial withdrawal.
 - **Postwar Germany** · period.postwar-germany — German societies after 1945, especially reconstruction and division.
   Aliases — Nachkriegsdeutschland | Related — Allied Occupation of Germany, Divided Germany | Dates — After 1945 CE (no fixed endpoint) | Geographic context — Germany
+  - **Allied Occupation of Germany** · period.allied-occupation-of-germany — Era of direct Allied occupation administration following German defeat.
+    Broader — Postwar Germany; Inherits — Postwar Germany | Related — Postwar Germany, Divided Germany | Dates — 1945–1949 CE (occupation rights continued) | Geographic context — Germany
+  - **Divided Germany** · period.divided-germany — Coexistence of East and West German states.
+    Broader — Postwar Germany; Inherits — Postwar Germany | Related — Postwar Germany, Allied Occupation of Germany | Dates — 1949–1990 CE | Geographic context — Germany
+    - **German Democratic Republic (Period)** · period.german-democratic-republic-period — Era of socialist statehood in East Germany.
+      Aliases — GDR Era, DDR-Zeit | Broader — Divided Germany; Inherits — Divided Germany | Related — German Democratic Republic (State) | Dates — 1949–1990 CE | Geographic context — Germany
 - **Prehistory** · period.prehistory — Human past before locally available written records.
   Use — Boundaries depend on region and evidence.
   - **Mesolithic** · period.mesolithic — Postglacial hunter-gatherer societies classified regionally as Mesolithic.
     Broader — Prehistory; Inherits — Prehistory
+  - **Neolithic** · period.neolithic — Regional transitions to farming and settled lifeways.
+    Aliases — New Stone Age, Jungsteinzeit | Broader — Prehistory; Inherits — None
   - **Paleolithic** · period.paleolithic — Stone-tool societies of the earlier Stone Age.
     Aliases — Old Stone Age | Broader — Prehistory; Inherits — Prehistory
 - **Progressive Era** · period.progressive-era — United States during reform movements associated with Progressivism.
@@ -986,7 +986,7 @@ Historically named eras and regimes, locally situated and potentially overlappin
 - **Reconstruction Era** · period.reconstruction-era — United States after the Civil War during Reconstruction.
   Dates — 1865–1877 CE | Geographic context — United States
 - **Reformation** · period.reformation — Era of religious division and Protestant reform.
-  Dates — c. 1517–1648 CE | Geographic context — Europe | Use — Apply to the historical era and process of confessional transformation; use Protestantism or Catholicism for substantive religious traditions.
+  Aliases — Reformationszeit | Dates — c. 1517–1648 CE | Geographic context — Europe | Use — Apply to the historical era and process of confessional transformation; use Protestantism or Catholicism for substantive religious traditions.
 - **Renaissance** · period.renaissance — European cultural and intellectual renewal associated with classical learning.
   Dates — c. 1300–1600 CE | Geographic context — Europe
 - **Republican China** · period.republican-china — Era of mainland Republican government.
@@ -996,7 +996,7 @@ Historically named eras and regimes, locally situated and potentially overlappin
 - **Second World War Era** · period.second-world-war-era — Societies and political orders during the Second World War era.
   Related — Second World War | Dates — 1939–1945 CE
 - **Soviet Period** · period.soviet-period — Era of Soviet rule, including revolutionary predecessor years.
-  Dates — 1917–1991 CE | Use — Use for Soviet rule from 1917 through 1991. Before the USSR was established in 1922, identify the actual territory or polity. Assign Soviet Union independently for substantial coverage of that state.
+  Aliases — Sowjetzeit | Dates — 1917–1991 CE | Use — Use for Soviet rule from 1917 through 1991. Before the USSR was established in 1922, identify the actual territory or polity. Assign Soviet Union independently for substantial coverage of that state.
   - **Stalin Era** · period.stalin-era — Period of Stalin's dominance in Soviet politics.
     Broader — Soviet Period; Inherits — Soviet Period | Dates — late 1920s–1953 CE | Geographic context — Soviet Union
 - **Tang Dynasty Period** · period.tang-dynasty-period — Chinese dynastic period associated with Tang rule.
@@ -1012,7 +1012,7 @@ Historically named eras and regimes, locally situated and potentially overlappin
 - **Victorian Era** · period.victorian-era — Britain and empire during Victoria's reign.
   Dates — 1837–1901 CE | Geographic context — British Empire
 - **Weimar Republic** · period.weimar-republic — German republican era between monarchy and Nazi dictatorship.
-  Aliases — Weimar Germany, Weimarer Republik | Dates — 1919–1933 CE | Geographic context — Germany
+  Aliases — Weimar Germany, Weimarer Republik, Weimarer Zeit | Dates — 1919–1933 CE | Geographic context — Germany
 - **Yuan Dynasty Period** · period.yuan-dynasty-period — Chinese dynastic period associated with Yuan rule.
   Dates — 1271–1368 CE | Geographic context — Yuan China
 
@@ -1899,7 +1899,7 @@ Named events, conflicts and historical processes. Apply when the event or proces
 - **Black Death** · event.black-death — Pandemic of plague during the fourteenth century.
   Dates — c. 1346–1353 CE
 - **Cold War** · event.cold-war — Global conflict and competition between US-led and Soviet-led blocs.
-  Aliases — Kalter Krieg | Related — Cold War Era | Dates — c. 1945–1991 CE
+  Aliases — Kalter Krieg, Kalten Krieges | Related — Cold War Era | Dates — c. 1945–1991 CE
   - **Cuban Missile Crisis** · event.cuban-missile-crisis — US-Soviet confrontation over missiles in Cuba.
     Broader — Cold War; Inherits — Cold War | Dates — 1962 CE
   - **Prague Spring** · event.prague-spring — Czechoslovak reform movement and Warsaw Pact invasion.

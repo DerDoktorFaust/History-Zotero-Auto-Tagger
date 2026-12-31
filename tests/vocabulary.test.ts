@@ -29,7 +29,7 @@ const evaluate = (...decisions: Assessment[]) =>
   engine.evaluate({ publication, decisions });
 
 test("loads exact release, immutable index, controlled names and relationships", () => {
-  assert.equal(engine.vocabulary.vocabulary_version, "0.2.4");
+  assert.equal(engine.vocabulary.vocabulary_version, "0.2.5");
   assert.equal(engine.vocabulary.schema_version, "1.1.0");
   assert.equal(engine.vocabulary.term_count, 1562);
   assert.equal(engine.vocabulary.facets.length, 11);

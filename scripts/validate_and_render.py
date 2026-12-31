@@ -55,6 +55,11 @@ for t in ts:
         assert a['identifier'] in a['verification_source']
     if t['facet']!='chronology' and 'historical_dates' in t:
         assert t['historical_dates']['inherit_calendar'] is False
+    if 'period_candidate_years' in t:
+        years = t['period_candidate_years']
+        assert t['facet'] == 'period' and len(years) == 2
+        assert all(type(year) is int for year in years)
+        assert 1 <= years[0] <= years[1] <= 2099
 # An annotated geographic expression may also be a controlled alias if it
 # retains that alias's target alongside the geographic interpretation.
 contextual = {}
@@ -261,6 +266,9 @@ for f in v['facets']:
         if t['related']: detail.append('Related — '+names(t['related']))
         if 'historical_dates' in t: detail.append('Dates — '+t['historical_dates']['display'])
         if t.get('geographical_scope'): detail.append('Geographic context — '+names(t['geographical_scope']))
+        if t.get('period_candidate_years'):
+            start, end = t['period_candidate_years']
+            detail.append(f'Candidate retrieval dates — {start}–{end} CE')
         if t['scope_note']!=f['assignment_rule']: detail.append('Use — '+t['scope_note'])
         if t['authority_refs']: detail.extend(f'[{a["scheme"]} {a["identifier"]}]({a["verification_source"]})' for a in t['authority_refs'])
         if detail: lines.append(f'{indent}  '+' | '.join(detail))

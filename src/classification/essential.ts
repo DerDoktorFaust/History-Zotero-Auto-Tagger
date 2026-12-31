@@ -20,14 +20,21 @@ export function protectEssentialCandidates(
   metadata: PublicationMetadata,
   passages: readonly Passage[],
   analysis: Analysis,
+  periodHints: readonly { id: string; reason: string; refs: string[] }[] = [],
 ) {
   const primary = passages.filter(
     (p) => principalPassage(p) && p.source?.retrievalEligible !== false,
   );
-  const protect = (id: string, reason: string, refs: string[]) => {
+  const protect = (
+    id: string,
+    reason: string,
+    refs: string[],
+    required = 1,
+  ) => {
     const term = engine.get(id);
     if (!term || term.facet === "chronology") return;
     let c = inventory.find((c) => c.id === id);
+    if (c?.adjudicationStatus === "deterministic") return;
     if (!c) {
       c = createInventory(
         engine,
@@ -65,10 +72,14 @@ export function protectEssentialCandidates(
     c.adjudicationStatus = "not_offered";
     c.evidenceRefs = [...new Set([...refs, ...c.evidenceRefs])];
     c.requiredEvidenceRefs = [
-      ...new Set([...refs.slice(0, 1), ...(c.requiredEvidenceRefs ?? [])]),
+      ...new Set([
+        ...refs.slice(0, required),
+        ...(c.requiredEvidenceRefs ?? []),
+      ]),
     ];
     c.signals.push({ source: reason, score: 1, boost: 0 });
   };
+  for (const hint of periodHints) protect(hint.id, hint.reason, hint.refs, 2);
   for (const p of primary) {
     const scope = p.kind === "title" || p.kind === "abstract";
     if (!scope && !researchPurpose(p)) continue;

@@ -1,5 +1,27 @@
 # Scholarly vocabulary changelog
 
+## 0.2.5 — Historical periodization
+
+All 1,562 term IDs remain stable. Among the 81 period entries:
+
+- Ancien Régime, Confessional Age, and the European Enlightenment period now
+  inherit Early Modern Period. Allied Occupation of Germany and Divided Germany
+  inherit Postwar Germany. GDR Period reaches Postwar Germany through Divided
+  Germany.
+- Late Antiquity → Antiquity and Neolithic → Prehistory support browsing.
+  Their transitional or regionally variable scopes warrant separate assessment.
+  Renaissance and the Migration Period span different periodization frames.
+  Nazi Period and Weimar Republic overlap the interwar era without implying
+  it. Event, state, and period identities remain separate.
+- Selected German names include *Frühe Neuzeit*, *Antike*, *Spätantike*,
+  *Zwischenkriegszeit*, *Reformationszeit*, and *Sowjetzeit*. *Early Modern*
+  can designate a period in a title such as *Warfare in Early Modern Europe*.
+
+Early Modern Period has a conservative 1500–1800 CE window for candidate
+retrieval. It makes the term available for adjudication when verified principal
+coverage fits, taking confirmed title geography into account when available.
+The window makes no assignment and supplies no calendar tags.
+
 ## 0.2.4 — Geographic title evidence
 
 The inventory and inheritance relationships are unchanged. The revision adds

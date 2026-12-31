@@ -45,6 +45,8 @@ export interface Term {
   related: readonly string[];
   authority_refs: readonly AuthorityReference[];
   geographical_scope?: readonly string[];
+  /** Conservative CE window for nominating a broad period, never assigning it. */
+  period_candidate_years?: readonly [number, number];
   historical_dates?: HistoricalDates;
 }
 

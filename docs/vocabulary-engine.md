@@ -53,4 +53,18 @@ Date hints, geographical scope, broader-only and related links never cause tag i
 
 ## Chronological suggestions
 
+Named period title assignments use the vocabulary's labels, aliases, and
+unambiguous contextual expressions. An event or polity title expression can
+identify an explicitly related, coextensive period when the expression serves
+as a historical setting. The relationship does not imply either term in ordinary
+inheritance. Verified title assignments are available independently of model
+decisions and can be supplemented by publication evidence.
+
+The optional `period_candidate_years` pair marks a broad period eligible for
+protected retrieval when verified principal chronology falls within the window.
+Where defined, geographic scope is checked against verified title geography.
+Authorial scope and calendar evidence are supplied to ordinary adjudication.
+The pair supplies no calendar assignments and does not by itself establish a
+historical period.
+
 `calendarCandidates(start, end = start)` accepts explicit positive integer years paired with `BCE` or `CE`. It returns each overlapping released calendar bin and its original date display, plus whether the finite bin is fully encompassed by the input interval. Reversed intervals and year zero are invalid. The open earlier-than-5000-BCE bin is distinct from the 50th Century BCE (5000–4901 BCE). The 1st Century covers 1–99 CE, the 2nd Century 100–199 CE, and 1940–1949 CE overlaps both the 1940s and 20th Century. BCE–CE ranges cross directly from 1 BCE to 1 CE. Years after 2099 CE have no released bins. Named periods and events do not appear in these suggestions. Their dates remain available as descriptive metadata. The caller must independently establish substantive historical coverage, including when a range overlaps several bins.

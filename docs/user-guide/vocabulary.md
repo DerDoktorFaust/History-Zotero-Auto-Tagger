@@ -9,7 +9,7 @@ valid terms and consistent identifiers do not establish a correct interpretation
 
 ## The built-in vocabulary
 
-The built-in **Scholarly History Vocabulary**, version **0.2.4**, contains **1,562
+The built-in **Scholarly History Vocabulary**, version **0.2.5**, contains **1,562
 terms** across eleven classification dimensions: geography and historical political
 entities; universal calendar chronology; historical periodization; historical
 subjects; analytical concepts and intellectual traditions; events and processes;
@@ -47,6 +47,12 @@ establishes Bavaria, and *A History of France and Germany* establishes both
 countries. The classification retains that title evidence if inference fails.
 Content analysis can add places that the title omits. A place used in the name
 of a person, institution or quoted work needs independent scope evidence.
+
+A title can establish a named historical period as a research setting. For
+example, *Environmental History during the Cold War* establishes Cold War Era.
+The Cold War event is assessed separately. Verified dates may nominate a broad
+period for adjudication. A span of 1919–1939 by itself does not establish
+coverage of the Weimar Republic.
 
 Calendar chronology describes substantive historical coverage, not publication
 date. The built-in calendar uses inclusive operational bins: its first CE century
