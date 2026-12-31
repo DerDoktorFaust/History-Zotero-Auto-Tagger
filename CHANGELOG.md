@@ -6,6 +6,9 @@ public downloads.
 
 ## Unreleased
 
+- Derive verified calendar tags from unambiguous date and period expressions
+  in publication titles. Preserve additional coverage established by contents
+  and independently corroborated decades.
 - Add a terminal workflow for preparing, verifying and publishing releases,
   plus a separate command to synchronize the Zenodo version DOI after archival.
 

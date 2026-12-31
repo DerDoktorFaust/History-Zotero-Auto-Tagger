@@ -7,6 +7,7 @@ import {
   normalizeTemporalNumerals,
   temporalSpanYears,
   temporalScopeExpressions,
+  titleTemporalExpressions,
   temporalOrdinal,
   temporalYear,
   temporalClaimIssue,
@@ -18,6 +19,7 @@ import {
 import { record } from "../llm/client.ts";
 import type { Assessment } from "../vocabulary/classification.ts";
 import type { VocabularyEngine } from "../vocabulary/engine.ts";
+import { normalizeSpacing } from "../vocabulary/normalization.ts";
 import {
   normalizeQuote,
   passageCost,
@@ -393,6 +395,301 @@ function temporalDateObserved(p: Passage, date: HistoricalYear): boolean {
   return false;
 }
 
+function calendarBins(
+  engine: VocabularyEngine,
+  expression: TemporalExpression,
+  low: number,
+  high: number,
+  fine: boolean,
+  approximate: boolean,
+  coarseOnly = false,
+  margin: number = CHRONOLOGY_POLICY.approximateBoundaryBufferYears,
+  explicitInterval = false,
+) {
+  const candidates = engine.calendarCandidates(
+    temporalYear(low),
+    temporalYear(high),
+  );
+  const bins = candidates.flatMap((c) => {
+    const d = c.term.historical_dates;
+    if (!d || d.kind === "conventional_or_event_extent") return [];
+    if (c.term.facet !== "chronology") return [];
+    const first =
+        d.kind === "open_calendar_bin" ? -Infinity : temporalOrdinal(d.start),
+      last = temporalOrdinal(d.end);
+    return [{ c, first, last, width: last - first + 1 }];
+  });
+  const decades = fine ? bins.filter((b) => b.width <= 10) : [];
+  const coveredByDecades = (first: number, last: number) => {
+    let next = first;
+    for (const b of [...decades].sort((a, b) => a.first - b.first)) {
+      if (b.last < next) continue;
+      if (b.first > next) return false;
+      next = b.last + 1;
+    }
+    return next > last;
+  };
+  let selected = [
+    ...decades,
+    ...bins.filter(
+      (b) =>
+        b.width > 10 &&
+        !coveredByDecades(Math.max(low, b.first), Math.min(high, b.last)),
+    ),
+  ];
+  if (expression.centuries && !approximate) {
+    // Explicit conventional century expressions nominate only the stated
+    // century labels. The vocabulary's operational boundaries are preserved.
+    selected = bins.filter((b) => {
+      const d = b.c.term.historical_dates;
+      if (
+        d?.kind !== "inclusive_calendar_bin" ||
+        b.width < 90 ||
+        b.width > 110 ||
+        d.start.era !== expression.centuryEra
+      )
+        return false;
+      const n =
+        d.start.era === "BCE"
+          ? Math.ceil(d.start.year / 100)
+          : Math.floor(d.start.year / 100) + 1;
+      return expression.centuries!.includes(n);
+    });
+  }
+  if (approximate || coarseOnly) {
+    // Verified continuous scope supports each century reached by its
+    // conservative interior. Uncertain fringe years alone prove no bin.
+    const innerLow = low + margin;
+    const innerHigh = high - margin;
+    selected = bins.filter(
+      (b) =>
+        b.width >= 90 &&
+        b.width <= 110 &&
+        ((low - margin >= b.first && high + margin <= b.last) ||
+          (explicitInterval &&
+            innerLow <= innerHigh &&
+            innerLow <= b.last &&
+            innerHigh >= b.first)),
+    );
+  }
+  return {
+    mappedIds: selected.map((b) => b.c.term.id),
+    excludedIds: bins
+      .filter((b) => !selected.includes(b))
+      .map((b) => b.c.term.id),
+  };
+}
+
+const titleReference =
+  /\b(?:remember\w*|memory|memories|commemorat\w*|memorials?|representations?|reception|legac(?:y|ies)|aftermath|origins?|consequences?|impacts?|effects?|echoes|lessons|anniversar\w*|eve of|before|after|since|until|publication|copyright|edition|ISBN|doi|erinner\w*|gedenk\w*|gedächtnis|rezeption|nachwirk\w*|nachgeschichte|folgen|auswirk\w*|ursprung|ursprünge|entstehung|vor|nach|seit|ausgabe|auflage)\b/iu;
+
+function namedTitleScopes(engine: VocabularyEngine, title: string) {
+  const original = normalizeSpacing(title);
+  // German temporal phrases often use a declined first adjective. Resolve its
+  // nominative form against the active vocabulary's own labels and aliases.
+  const germanAdjective =
+    /(\b(?:im|in dem|in der|während des|während der|unter dem|zur zeit des|zur zeit der)\s+)(\p{L}{3,}?)(?:en|em|es)\b/giu;
+  const variants = [
+    original,
+    ...["er", "es", "e"]
+      .map((ending) => original.replace(germanAdjective, "$1$2" + ending))
+      .filter((variant) => variant !== original),
+  ];
+  const matches = variants.flatMap((variant) =>
+    engine.retrieval.matchText(variant).flatMap((signal) => {
+      if (signal.kind === "contextual") return [];
+      const needle = normalizeSpacing(signal.expression);
+      const folded = variant.toLowerCase();
+      const index = folded.indexOf(needle.toLowerCase());
+      // Repeated matches can have different grammatical roles.
+      if (index < 0 || signal.occurrences !== 1) return [];
+      const before = folded.slice(0, index);
+      const after = folded.slice(index + needle.length);
+      if (
+        !/(?:^|[:;]\s*)(?:the |der |die |das )?$/u.test(before) &&
+        !/\b(?:during|within|in|throughout|under|im|während|unter|zur zeit)\s+(?:of |the |der |dem |den |das |des )*$/u.test(
+          before,
+        ) &&
+        !/\b(?:history of|geschichte)\s+(?:the |des |der )?$/u.test(before)
+      )
+        return [];
+      if (after && !/^\s*(?:[,:;.!?)]|[–—]\s|\s+(?:and|und)\s)/u.test(after))
+        return [];
+      return signal.candidateTermIds.flatMap((id) => {
+        const term = engine.get(id);
+        const dates = term?.historical_dates;
+        if (
+          !term ||
+          !["period", "event"].includes(term.facet) ||
+          dates?.kind !== "conventional_or_event_extent"
+        )
+          return [];
+        const expression = parseTemporalExpression(
+          dates.display.replace(/\s+\([^()]*\)$/u, ""),
+        );
+        return expression?.start && expression.end
+          ? [
+              {
+                literal: signal.expression,
+                expression,
+                id,
+                index,
+                length: needle.length,
+                dates: dates.display,
+              },
+            ]
+          : [];
+      });
+    }),
+  );
+  return matches.filter((match) => {
+    const sameStart = matches.filter((other) => other.index === match.index);
+    return (
+      sameStart.every((other) => other.length <= match.length) &&
+      sameStart
+        .filter((other) => other.length === match.length)
+        .every((other) => other.dates === match.dates)
+    );
+  });
+}
+
+/** A positive title proof stands on bibliographic metadata alone. */
+export function mapTitleChronology(
+  engine: VocabularyEngine,
+  title: string,
+  passages: readonly Passage[],
+) {
+  const decisions = new Map<string, Assessment>();
+  const scopes: TemporalScopeTrace[] = [];
+  if (!engine.capabilities.calendarMapping || titleReference.test(title))
+    return { decisions: [...decisions.values()], scopes };
+  for (const p of passages.filter(
+    (p) => p.kind === "title" && temporalEvidenceEligible(p),
+  )) {
+    const numeric = titleTemporalExpressions(p.text).filter(
+      ({ expression, prefix, suffix }) => {
+        if (/[/\d-]$/u.test(prefix) || /^[/\d-]/u.test(suffix)) return false;
+        const preposition =
+          /\b(?:in|during|from|between|throughout|im|in den|in der|in the|during the|zwischen|von|während(?: der| des)?)\s+$/iu.test(
+            prefix,
+          );
+        const delimiter = /(?:^|[,:;–—]\s*)$/u.test(prefix);
+        const closed = !suffix || /^\s*[):;,.!?]/u.test(suffix);
+        const point =
+          expression.start &&
+          expression.end &&
+          temporalOrdinal(expression.start) === temporalOrdinal(expression.end);
+        if (point)
+          return (
+            (closed && (preposition || delimiter)) ||
+            (!prefix && /^\s+(?:in|im)\s/iu.test(suffix))
+          );
+        if (preposition || delimiter || expression.centuries) return true;
+        if (
+          expression.precision === "decade" &&
+          /\b(?:the|der|den)\s+$/iu.test(prefix)
+        )
+          return true;
+        return closed && /[\s(]$/u.test(prefix);
+      },
+    );
+    const named = namedTitleScopes(engine, p.text);
+    const byScope = new Map<string, TemporalScopeTrace>();
+    for (const scope of [...numeric, ...named]) {
+      const { expression, literal } = scope;
+      const { start, end } = expression;
+      if (!start || !end || (end.era === "CE" && end.year > 2099)) continue;
+      const approximate =
+        expression.precision === "approximate" && !expression.centuries;
+      const span = temporalSpanYears(start, end);
+      const fine =
+        !approximate &&
+        !expression.centuries &&
+        span <= CHRONOLOGY_POLICY.maxDecadeSpanYears;
+      const mapped = calendarBins(
+        engine,
+        expression,
+        temporalOrdinal(start),
+        temporalOrdinal(end),
+        fine,
+        approximate,
+        false,
+        CHRONOLOGY_POLICY.approximateBoundaryBufferYears,
+        span > 1,
+      );
+      if (!mapped.mappedIds.length) continue;
+      const reason =
+        "id" in scope
+          ? "Deterministic title-derived chronology from the vocabulary's dated period or event (" +
+            scope.dates +
+            ")."
+          : "Deterministic title-derived chronology from explicit calendar scope.";
+      const key = JSON.stringify([
+        start,
+        end,
+        expression.centuries,
+        mapped.mappedIds,
+      ]);
+      const existing = byScope.get(key);
+      if (existing) {
+        if ("id" in scope && !existing.namedPeriodIds?.includes(scope.id))
+          existing.namedPeriodIds?.push(scope.id);
+        continue;
+      }
+      const trace: TemporalScopeTrace = {
+        expression: literal,
+        role: "principal",
+        status: "mapped",
+        reason,
+        basis: "deterministic_title",
+        precision: expression.precision,
+        start,
+        end,
+        continuity:
+          "id" in scope
+            ? undefined
+            : span === 1
+              ? "point"
+              : expression.centuries &&
+                  expression.centuries.length !== Math.round(span / 100)
+                ? "discontinuous"
+                : "continuous",
+        namedPeriodIds: "id" in scope ? [scope.id] : [],
+        granularity: fine ? "decade" : "century",
+        evidenceRefs: [p.id],
+        provenance: [
+          { ref: p.id, relationship: "bibliographic title or subtitle" },
+        ],
+        ...mapped,
+      };
+      trace.boundaryNotice = calendarBoundaryNotice(expression, start, end);
+      byScope.set(key, trace);
+      for (const termId of mapped.mappedIds)
+        if (!decisions.has(termId))
+          decisions.set(termId, {
+            termId,
+            status: "direct",
+            rationale: reason,
+            evidence: citations([p.id], [p], "chronology").evidence,
+          });
+    }
+    scopes.push(...byScope.values());
+  }
+  return { decisions: [...decisions.values()], scopes };
+}
+
+function calendarBoundaryNotice(
+  expression: TemporalExpression,
+  start: HistoricalYear,
+  end: HistoricalYear,
+) {
+  if (
+    (start.era === "CE" && (expression.centuries || start.year % 100 === 0)) ||
+    (end.era === "CE" && end.year % 100 === 0)
+  )
+    return "Released CE bins use operational 00–99 boundaries (first CE bin 1–99), unlike conventional 01–00 centuries; released bounds and original scope are preserved.";
+}
+
 // One validated scope mapper serves initial analysis and subsequent adjudication.
 // Observed-bin recovery below is a conservative fallback, never gap filling.
 export function mapSubjectRanges(
@@ -548,43 +845,44 @@ export function mapSubjectRanges(
       );
       continue;
     }
+    const supportsExpression = (observed: TemporalExpression) => {
+      if (
+        !observed.start ||
+        !observed.end ||
+        !expression.start ||
+        !expression.end
+      )
+        return false;
+      const lo = temporalOrdinal(observed.start),
+        hi = temporalOrdinal(observed.end);
+      const a = temporalOrdinal(expression.start),
+        b = temporalOrdinal(expression.end);
+      const continuous =
+        !observed.centuries ||
+        observed.centuries.length ===
+          Math.abs(observed.centuries[0]! - observed.centuries.at(-1)!) + 1;
+      return (
+        continuous &&
+        ((lo === a &&
+          hi === b &&
+          (observed.precision !== "approximate" ||
+            expression.precision === "approximate" ||
+            (!!observed.centuries && !!expression.centuries))) ||
+          // Broad explicit coverage warrants contained centuries, never detailed
+          // decades or unverified exact model endpoints.
+          ((observed.precision === "century" ||
+            (!!expression.centuries &&
+              observed.precision === "year" &&
+              hi - lo >= 50)) &&
+            a >= lo &&
+            b <= hi &&
+            (expression.precision === "century" ||
+              row.granularity === "century" ||
+              b - a + 1 >= CHRONOLOGY_POLICY.maxDecadeSpanYears)))
+      );
+    };
     const proof = scopeProofs.find(({ expressions }) =>
-      expressions.some((observed) => {
-        if (
-          !observed.start ||
-          !observed.end ||
-          !expression.start ||
-          !expression.end
-        )
-          return false;
-        const lo = temporalOrdinal(observed.start),
-          hi = temporalOrdinal(observed.end);
-        const a = temporalOrdinal(expression.start),
-          b = temporalOrdinal(expression.end);
-        const continuous =
-          !observed.centuries ||
-          observed.centuries.length ===
-            Math.abs(observed.centuries[0]! - observed.centuries.at(-1)!) + 1;
-        return (
-          continuous &&
-          ((lo === a &&
-            hi === b &&
-            (observed.precision !== "approximate" ||
-              expression.precision === "approximate" ||
-              (!!observed.centuries && !!expression.centuries))) ||
-            // Broad explicit coverage warrants contained centuries, never detailed
-            // decades or unverified exact model endpoints.
-            ((observed.precision === "century" ||
-              (!!expression.centuries &&
-                observed.precision === "year" &&
-                hi - lo >= 50)) &&
-              a >= lo &&
-              b <= hi &&
-              (expression.precision === "century" ||
-                row.granularity === "century" ||
-                b - a + 1 >= CHRONOLOGY_POLICY.maxDecadeSpanYears)))
-        );
-      }),
+      expressions.some(supportsExpression),
     );
     const independentCentury =
       row.certainty === "uncertain" &&
@@ -870,7 +1168,11 @@ export function mapSubjectRanges(
           end.era === f.era &&
           Math.min(start.year, end.year) >= Math.min(f.start, f.end) &&
           Math.max(start.year, end.year) <= Math.max(f.start, f.end),
-      )
+      ) &&
+      !authoritativeScopes(
+        cited.filter((p) => p.kind !== "title"),
+        true,
+      ).some(({ expressions }) => expressions.some(supportsExpression))
     ) {
       withhold(
         "Outside the explicitly named principal frame; background cannot extend scope",
@@ -894,87 +1196,24 @@ export function mapSubjectRanges(
       row.granularity !== "century" &&
       span <= CHRONOLOGY_POLICY.maxDecadeSpanYears;
     trace.granularity = fine ? "decade" : "century";
-    const candidates = engine.calendarCandidates(
-      temporalYear(low),
-      temporalYear(high),
-    );
-    const bins = candidates.flatMap((c) => {
-      const d = c.term.historical_dates;
-      if (!d || d.kind === "conventional_or_event_extent") return [];
-      const first =
-          d.kind === "open_calendar_bin" ? -Infinity : temporalOrdinal(d.start),
-        last = temporalOrdinal(d.end);
-      return [{ c, first, last, width: last - first + 1 }];
-    });
-    const decades = fine ? bins.filter((b) => b.width <= 10) : [];
-    const coveredByDecades = (first: number, last: number) => {
-      let next = first;
-      for (const b of [...decades].sort((a, b) => a.first - b.first)) {
-        if (b.last < next) continue;
-        if (b.first > next) return false;
-        next = b.last + 1;
-      }
-      return next > last;
-    };
-    let selected = [
-      ...decades,
-      ...bins.filter(
-        (b) =>
-          b.width > 10 &&
-          !coveredByDecades(Math.max(low, b.first), Math.min(high, b.last)),
-      ),
-    ];
-    if (expression.centuries && !approximate) {
-      // Explicit conventional century expressions nominate only the stated
-      // century labels. The vocabulary's operational boundaries are preserved.
-      selected = bins.filter((b) => {
-        const d = b.c.term.historical_dates;
-        if (
-          d?.kind !== "inclusive_calendar_bin" ||
-          b.width < 90 ||
-          b.width > 110 ||
-          d.start.era !== expression.centuryEra
-        )
-          return false;
-        const n =
-          d.start.era === "BCE"
-            ? Math.ceil(d.start.year / 100)
-            : Math.floor(d.start.year / 100) + 1;
-        return expression.centuries!.includes(n);
-      });
-    }
-    if (approximate || coarseOnly) {
-      const margin =
+    Object.assign(
+      trace,
+      calendarBins(
+        engine,
+        expression,
+        low,
+        high,
+        fine,
+        approximate,
+        coarseOnly,
         independentCentury || (proof && !approximate)
           ? 0
-          : CHRONOLOGY_POLICY.approximateBoundaryBufferYears;
-      // Verified continuous scope supports each century reached by its
-      // conservative interior. Uncertain fringe years alone prove no bin.
-      const innerLow = low + margin;
-      const innerHigh = high - margin;
-      selected = bins.filter(
-        (b) =>
-          b.width >= 90 &&
-          b.width <= 110 &&
-          ((low - margin >= b.first && high + margin <= b.last) ||
-            (explicitInterval.length > 0 &&
-              innerLow <= innerHigh &&
-              innerLow <= b.last &&
-              innerHigh >= b.first)),
-      );
-    }
-    if (
-      (expression.centuries && start.era === "CE") ||
-      (start.era === "CE" && start.year % 100 === 0) ||
-      (end.era === "CE" && end.year % 100 === 0)
-    )
-      trace.boundaryNotice =
-        "Released CE bins use operational 00–99 boundaries (first CE bin 1–99), unlike conventional 01–00 centuries; released bounds and original scope are preserved.";
-    trace.excludedIds = bins
-      .filter((b) => !selected.includes(b))
-      .map((b) => b.c.term.id);
-    trace.mappedIds = selected.map((b) => b.c.term.id);
-    if (!selected.length) {
+          : CHRONOLOGY_POLICY.approximateBoundaryBufferYears,
+        explicitInterval.length > 0,
+      ),
+    );
+    trace.boundaryNotice = calendarBoundaryNotice(expression, start, end);
+    if (!trace.mappedIds.length) {
       withhold(
         approximate || coarseOnly
           ? "Uncertain boundaries do not safely establish a released century bin"
@@ -1002,10 +1241,10 @@ export function mapSubjectRanges(
     if (proof)
       trace.reason +=
         "; authoritative parent scope corroborated at the mapped granularity, without asserting additional exact endpoints";
-    for (const b of selected)
-      if (!decisions.some((d) => d.termId === b.c.term.id))
+    for (const termId of trace.mappedIds)
+      if (!decisions.some((d) => d.termId === termId))
         decisions.push({
-          termId: b.c.term.id,
+          termId,
           status: "direct",
           rationale: `Deterministic temporal mapping from ${trace.expression}. ${trace.reason}.${trace.boundaryNotice ? " " + trace.boundaryNotice : ""}`,
           evidence: checked.evidence,
@@ -1273,6 +1512,146 @@ export function mapSupportedPrincipalBins(
     }
   }
   return { decisions, warnings: [], provenance };
+}
+
+/** Literal coarse expressions supplement the unchanged exact-year schema. */
+export function mapCorroboratedDecades(
+  engine: VocabularyEngine,
+  passages: readonly Passage[],
+  title: string,
+  frames: readonly PrincipalFrame[],
+  alreadyMapped: ReadonlySet<string>,
+) {
+  const decisions: Assessment[] = [];
+  const scopes: TemporalScopeTrace[] = [];
+  if (!engine.capabilities.calendarMapping) return { decisions, scopes };
+  const titleWords = [
+    ...new Set(
+      (title.toLowerCase().match(/\p{L}{4,}/gu) ?? [])
+        .filter(
+          (word) =>
+            !/^(?:this|that|with|from|during|into|history|historical|study|through|between|über|zwischen|während|geschichte)$/u.test(
+              word,
+            ),
+        )
+        .map((word) => word.slice(0, 5)),
+    ),
+  ];
+  const candidates = new Map<
+    number,
+    {
+      ref: string;
+      location: string;
+      sentence: string;
+      scope: boolean;
+      literal: string;
+    }[]
+  >();
+  for (const p of passages) {
+    if (p.kind !== "body" || !temporalEvidenceEligible(p)) continue;
+    const prose = calendarSubjectText(p);
+    for (const sentence of prose.split(/(?<=[.!?;])\s+/u)) {
+      if (
+        sentence.length < 45 ||
+        /\b(?:background|incidental|comparison|according to|cited|footnotes?|references?|reprinted|anniversar\w*|historiograph\w*|scholarship|researchers?)\b/iu.test(
+          sentence,
+        )
+      )
+        continue;
+      const folded = sentence.normalize("NFKC").toLowerCase();
+      const scope = authorialScope(sentence);
+      // Require the decade to date the passage's own analysis. A list of
+      // decades, a running head or an attribution cannot establish a bin.
+      if (
+        !scope &&
+        titleWords.filter((word) => folded.includes(word)).length < 2
+      )
+        continue;
+      for (const m of sentence.matchAll(
+        /\b(?:in|during|throughout|by|since|into|from|im|seit|bis|während|von)\s+(?:(?:the|den|der|die)\s+)?(?:(?:early|mid|late|frühen|späten|mittleren)[\s\p{Pd}\u00ad]+)?([1-9]\d{2,3})(?:s|er(?:-?Jahre)?)(?![\p{L}\p{N}]|\s*(?:BCE?\b|v\.\s*Chr))/giu,
+      )) {
+        const year = Number(m[1]);
+        if (year % 10 || year > 2090) continue;
+        const rows = candidates.get(year) ?? [];
+        const location = p.source?.independenceKey ?? p.section ?? p.location;
+        const signature = normalizeQuote(folded);
+        if (
+          rows.some(
+            (row) => row.sentence === signature || row.location === location,
+          )
+        )
+          continue;
+        rows.push({
+          ref: p.id,
+          location,
+          sentence: signature,
+          scope,
+          literal: m[0],
+        });
+        candidates.set(year, rows);
+      }
+    }
+  }
+  for (const [year, rows] of candidates) {
+    const anchor = rows.find((row) => row.scope);
+    if (
+      !anchor &&
+      frames.length &&
+      !frames.some(
+        (f) => f.era === "CE" && year <= f.end && year + 9 >= f.start,
+      )
+    )
+      continue;
+    if (rows.length < (anchor ? 2 : 3)) continue;
+    const selected = anchor
+      ? [anchor, ...rows.filter((row) => row !== anchor).slice(0, 2)]
+      : rows.slice(0, 3);
+    const refs = selected.map((row) => row.ref);
+    const checked = citations(refs, passages, "chronology");
+    if (!checked.valid || !checked.sufficient) continue;
+    const start: HistoricalYear = { era: "CE", year };
+    const end: HistoricalYear = { era: "CE", year: year + 9 };
+    const mappedIds = engine
+      .calendarCandidates(start, end)
+      .flatMap(({ term }) => {
+        const dates = term.historical_dates;
+        return term.facet === "chronology" &&
+          dates?.kind === "inclusive_calendar_bin" &&
+          dates.start.year === year &&
+          dates.end.year === year + 9 &&
+          !alreadyMapped.has(term.id)
+          ? [term.id]
+          : [];
+      });
+    if (!mappedIds.length) continue;
+    const reason =
+      "Independent substantive passages corroborate this decade. Continuous coverage and exact endpoints remain unresolved.";
+    scopes.push({
+      expression: selected[0]!.literal,
+      role: "principal",
+      status: "mapped",
+      reason,
+      basis: "corroborated_calendar_bin",
+      precision: "decade",
+      granularity: "decade",
+      evidenceRefs: refs,
+      provenance: refs.map((ref) => ({
+        ref,
+        relationship: "substantive dated prose",
+      })),
+      mappedIds,
+      excludedIds: [],
+      partial: true,
+    });
+    for (const termId of mappedIds)
+      decisions.push({
+        termId,
+        status: "direct",
+        rationale: reason,
+        evidence: checked.evidence,
+      });
+  }
+  return { decisions, scopes };
 }
 
 /** Literal coarse expressions supplement the unchanged exact-year schema. */

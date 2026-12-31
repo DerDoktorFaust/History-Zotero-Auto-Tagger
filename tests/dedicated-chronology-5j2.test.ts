@@ -8,6 +8,7 @@ import {
 } from "../src/classification/temporal-scope.ts";
 import {
   mapSubjectRanges,
+  mapTitleChronology,
   mapSupportedPrincipalBins,
   calendarScopeFallback,
   calendarAssessments,
@@ -443,12 +444,19 @@ test("exclusive boundaries require source warrant and do not fabricate year zero
 async function pipeline(
   scopes: unknown[],
   title = "Local institutions, 1933–1945",
+  options: {
+    abstract?: string;
+    document?: Parameters<typeof classifyPublication>[2];
+    failChronology?: boolean;
+  } = {},
 ) {
   const m = {
     ...metadata,
     itemType: "book",
     title,
-    abstract: "This book examines local institutions during 1933–1945.",
+    abstract:
+      options.abstract ??
+      "This book examines local institutions during 1933–1945.",
     publicationDate: "2026",
   };
   const settings = {
@@ -458,10 +466,15 @@ async function pipeline(
     maxRequests: 8,
   };
   const offered: string[] = [];
+  let chronologyRequests = 0;
   const client = new LocalModelClient(settings, async (_method, _url, raw) => {
     const payload = JSON.parse(
       (raw as { messages: { content: string }[] }).messages[1]!.content,
     );
+    if (payload.temporalEvidenceRefs) {
+      chronologyRequests++;
+      if (options.failChronology) throw new Error("Chronology request failed");
+    }
     if (payload.expectedIds) {
       offered.push(...payload.expectedIds);
       return {
@@ -499,7 +512,7 @@ async function pipeline(
   const p = await classifyPublication(
     engine,
     m,
-    {
+    options.document ?? {
       source: "metadata-only",
       sections: [],
       extractionMs: 0,
@@ -515,8 +528,186 @@ async function pipeline(
       admissionLimits: { maxCandidates: 32, maxAdditional: 0, perDimension: 0 },
     },
   );
-  return { p, offered };
+  return { p, offered, chronologyRequests };
 }
+
+test("bibliographic titles and subtitles independently map approved dates and named extents", () => {
+  for (const [title, expected] of [
+    ["Germany, 1933–1945", ["chrono.1930s", "chrono.1940s"]],
+    ["Deutschland zwischen 1933 und 1945", ["chrono.1930s", "chrono.1940s"]],
+    ["Germany in 1945", ["chrono.1940s"]],
+    ["Umweltpolitik in den 1960er Jahren", ["chrono.1960s"]],
+    [
+      "History of Germany, 1800–1945",
+      ["chrono.19th-century", "chrono.20th-century"],
+    ],
+    ["France in the Eighteenth Century", ["chrono.18th-century"]],
+    [
+      "France in the Seventeenth and Nineteenth Centuries",
+      ["chrono.17th-century", "chrono.19th-century"],
+    ],
+    [
+      "Die Natur des Krieges: Militärisches Wissen und Umwelt im 17. und 18. Jahrhundert",
+      ["chrono.17th-century", "chrono.18th-century"],
+    ],
+    [
+      "Militärisches Wissen im siebzehnten Jahrhundert",
+      ["chrono.17th-century"],
+    ],
+    [
+      "How Green Were the Nazis? Nature, Environment, and Nation in the Third Reich",
+      ["chrono.1930s", "chrono.1940s"],
+    ],
+    [
+      "The Long Shadows: A Global Environmental History of the Second World War",
+      ["chrono.1930s", "chrono.1940s"],
+    ],
+    ["Umwelt im Dritten Reich", ["chrono.1930s", "chrono.1940s"]],
+    ["Deutschland im Zweiten Weltkrieg", ["chrono.1930s", "chrono.1940s"]],
+  ] as const) {
+    const result = mapTitleChronology(engine, title, [passage(title)]);
+    assert.deepEqual(ids({ ...result, warnings: [] }), expected, title);
+    assert.ok(
+      result.scopes.every(
+        (s) =>
+          s.basis === "deterministic_title" && s.evidenceRefs[0] === "scope",
+      ),
+      title,
+    );
+  }
+});
+
+test("references to remembered, inherited, or contextual dates defer to inference", () => {
+  for (const title of [
+    "Remembering the Third Reich in Postwar Germany",
+    "The Legacy of the Second World War",
+    "Germany in the Aftermath of the Second World War, 1939–1945",
+    "The Origins of the Third Reich",
+    "Die Rezeption des Zweiten Weltkriegs",
+    "Scars on the Land: An Environmental History of Slavery in the American South",
+    "West Germany and the Iron Curtain: Environment, Economy, and Culture in the Borderlands",
+    "Catalogue of Printed Maps (1999)",
+    "Agriculture in 1933 villages",
+  ])
+    assert.deepEqual(
+      mapTitleChronology(engine, title, [passage(title)]).decisions,
+      [],
+      title,
+    );
+});
+
+test("metadata-only title coverage needs no chronology request and keeps inherited ancestors", async () => {
+  const { p, chronologyRequests } = await pipeline([], "Germany, 1933–1945", {
+    abstract: "",
+  });
+  assert.equal(chronologyRequests, 0);
+  assert.equal(
+    p.result.terms.find((t) => t.termId === "chrono.20th-century")?.status,
+    "inherited",
+  );
+  assert.equal(p.chronology?.status, "classified");
+});
+
+test("title scope survives a chronology transport failure and unreliable PDF numerals", async () => {
+  const { p, chronologyRequests } = await pipeline(
+    [],
+    "How Green Were the Nazis? Nature, Environment, and Nation in the Third Reich",
+    {
+      abstract: "",
+      failChronology: true,
+      document: {
+        source: "pdf",
+        sections: [
+          {
+            id: "P1",
+            location: "PDF page 1",
+            kind: "body",
+            text: "The study investigates environmental policy and agricultural administration. The numerical dates \uE001\uE002\uE003\uE004–\uE005\uE006\uE007\uE008 are illegible in this extraction. The main chapters cover competing conservation priorities and their administration.",
+          },
+        ],
+        extractionMs: 0,
+        warnings: [],
+        incomplete: false,
+      },
+    },
+  );
+  assert.ok(chronologyRequests > 0);
+  assert.deepEqual(
+    p.result.assignedTermIds.filter((id) => id.startsWith("chrono.")).sort(),
+    ["chrono.1930s", "chrono.1940s", "chrono.20th-century"],
+  );
+  assert.equal(p.chronology?.status, "partial");
+  assert.equal(
+    p.adjudication?.chronology?.scopes[0]?.basis,
+    "deterministic_title",
+  );
+});
+
+test("explicit additional content extends title chronology outside the named frame", async () => {
+  const { p } = await pipeline(
+    [yearScope(1952, 1958, "M-abstract-1")],
+    "Agricultural policy during the Second World War",
+    {
+      abstract:
+        "This book examines postwar agricultural reforms in 1952–1958 in a separate study of land ownership and policy.",
+    },
+  );
+  assert.deepEqual(
+    p.result.assignedTermIds.filter((id) => id.startsWith("chrono.")).sort(),
+    ["chrono.1930s", "chrono.1940s", "chrono.1950s", "chrono.20th-century"],
+  );
+});
+
+test("corroborated decades survive an unresolved interval without filling intervening bins", async () => {
+  // Synthetic excerpts model the dated borderland analysis and distinct page
+  // references in the West Germany and the Iron Curtain diagnostics.
+  const paragraphs = [
+    "This chapter examines German tourism in the borderlands during the 1960s, when new observation towers changed how visitors experienced the border.",
+    "In the 1960s the West German borderlands gained tourist infrastructure as local agencies financed the expansion of public lookout towers.",
+    "This chapter examines the ecological changes in the German borderlands in the 1990s through case studies of river pollution and mining.",
+    "In the 1990s West German mining companies resumed disposal of brines in the borderlands, altering both water chemistry and local regulations.",
+    "As brief background, in the 1970s German borderlands saw a change in the political context for this comparative example.",
+    "References: German borderlands in the 1980s. This citation appears only in the bibliography.",
+  ];
+  const { p } = await pipeline(
+    [
+      {
+        ...yearScope(1949, 2004, "M-abstract-1"),
+        end: { unit: "unknown", value: 0, era: "unknown", qualifier: "whole" },
+      },
+    ],
+    "West Germany and the Iron Curtain: Environment, Economy, and Culture in the Borderlands",
+    {
+      abstract:
+        "The book addresses changing political, regional and environmental relationships near the former border.",
+      document: {
+        source: "pdf",
+        sections: paragraphs.map((text, i) => ({
+          id: "P" + i,
+          location: "Page " + (i + 1),
+          kind: "body",
+          text,
+        })),
+        extractionMs: 0,
+        warnings: [],
+        incomplete: false,
+      },
+    },
+  );
+  assert.deepEqual(
+    p.result.assignedTermIds.filter((id) => id.startsWith("chrono.")).sort(),
+    ["chrono.1960s", "chrono.1990s", "chrono.20th-century"],
+  );
+  const traces = p.adjudication?.chronology?.scopes ?? [];
+  assert.ok(traces.some((s) => s.status === "withheld"));
+  assert.equal(
+    traces.filter(
+      (s) =>
+        s.basis === "corroborated_calendar_bin" && s.partial && !s.continuity,
+    ).length,
+    2,
+  );
+});
 test("mapped calendar bins survive ordinary admission budgets without individual LLM decisions; publication forms and compact history survive", async () => {
   const { p, offered } = await pipeline([yearScope(1933, 1945, "M-title-1")]);
   for (const id of [

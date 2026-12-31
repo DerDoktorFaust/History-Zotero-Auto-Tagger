@@ -145,6 +145,65 @@ function temporalText(value: string): string {
         `${germanOrdinals.indexOf(stem.toLowerCase()) + 1}.`,
     );
 }
+/** Keep title offsets so the caller can distinguish scope from references.
+ * Consume a whole range before considering individual years. */
+export function titleTemporalExpressions(value: string) {
+  const text = temporalText(value);
+  const ordinal = "(?:\\d{1,2}(?:st|nd|rd|th|\\.)?|" + ordinals.join("|") + ")";
+  const era = "(?:BCE|BC|CE|AD|v\\.\\s*Chr\\.?|n\\.\\s*Chr\\.?)";
+  const approx =
+    "(?:(?:c\\.|ca\\.|circa|about|approximately|around|roughly|approx\\.?|um|etwa|ungefähr)\\s+)?";
+  const separator = "(?:–|—|-|to|through|bis)";
+  const endpoint = approx + "\\d{1,4}(?:s|er(?: Jahre)?)?(?:\\s*" + era + ")?";
+  const century = "(?:century|centuries|Jahrhundert(?:e)?)";
+  const qualifier = "(?:(?:early|mid|middle|late)[- ]+(?:the\\s+)?)?";
+  const unit = qualifier + ordinal;
+  const patterns = [
+    approx +
+      unit +
+      "(?:\\s*(?:" +
+      century +
+      ")?\\s*(?:" +
+      separator +
+      "|and|und)\\s*(?:the\\s+)?" +
+      unit +
+      ")?\\s+" +
+      century +
+      "(?:\\s*" +
+      era +
+      ")?",
+    "(?:between|zwischen)\\s+" + endpoint + "\\s+(?:and|und)\\s+" + endpoint,
+    endpoint + "\\s*" + separator + "\\s*" + endpoint,
+    approx +
+      "(?:\\d{3,4}(?:s|er(?: Jahre)?)|\\d{3,4}(?:\\s*" +
+      era +
+      ")?|\\d{1,2}\\s*" +
+      era +
+      ")",
+  ];
+  return [
+    ...text.matchAll(
+      new RegExp(
+        "(?<![\\p{L}\\p{N}])(?:" + patterns.join("|") + ")(?![\\p{L}\\p{N}])",
+        "giu",
+      ),
+    ),
+  ].flatMap((hit) => {
+    const literal = hit[0];
+    const prefix = text.slice(0, hit.index);
+    const suffix = text.slice(hit.index + literal.length);
+    const between = /^(?:between|zwischen)\s+/iu;
+    const expression = parseTemporalExpression(
+      between.test(literal)
+        ? literal.replace(between, "").replace(/\s+(?:and|und)\s+/iu, "–")
+        : literal.replace(/\b(?:and|und|to|through) the /giu, (word) =>
+            word.replace(/ the /iu, " "),
+          ),
+    );
+    return expression ? [{ literal, prefix, suffix, expression }] : [];
+  });
+}
+
 /** Recognize explicit intervals/centuries in eligible scope prose. Never combine
  * isolated years or derive a named period's boundaries. */
 export function temporalScopeExpressions(value: string): TemporalExpression[] {

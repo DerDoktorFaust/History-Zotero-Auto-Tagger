@@ -64,6 +64,8 @@ import {
 } from "./dimensions.ts";
 import {
   calendarAssessments,
+  mapCorroboratedDecades,
+  mapTitleChronology,
   principalFrameConstraints,
 } from "./chronology.ts";
 import type { DimensionAssessment } from "../vocabulary/classification.ts";
@@ -573,6 +575,7 @@ export async function classifyPublication(
     warnings.push(
       `${file.attachment.key}: extracted text retained in diagnostics, but no passages could be attributed reliably to the parent publication.`,
     );
+  const titleChronology = mapTitleChronology(engine, metadata.title, passages);
   const principalFrames = principalFrameConstraints(metadata.title, engine);
   const diagnostics: ClassificationDiagnostics | undefined = options.diagnostics
     ? {
@@ -739,8 +742,20 @@ export async function classifyPublication(
     budget,
     (messages, schema, evidence, inferenceOptions) =>
       infer(messages, schema, evidence, undefined, inferenceOptions),
+    titleChronology.scopes,
   );
   cancel.check();
+  const corroboratedDecades = mapCorroboratedDecades(
+    engine,
+    passages,
+    metadata.title,
+    principalFrames,
+    new Set(
+      [...titleChronology.decisions, ...chronology.decisions].map(
+        (d) => d.termId,
+      ),
+    ),
+  );
   serviceFailed = chronology.serviceFailed ?? false;
   const sample = [
     ...initial.filter((p) => !p.section),
@@ -809,13 +824,24 @@ export async function classifyPublication(
   diagnostics?.validation.push(
     snapshot({
       stage: "independent chronology validation",
+      deterministicTitle: titleChronology,
+      corroboratedDecades,
       rawRanges: chronology.claims,
       mapped: chronology,
       directCalendarIds: chronology.directCalendarIds,
       supportedBinProvenance: chronology.supportedBinProvenance,
     }),
   );
-  const temporalDecisions = calendarAssessments(engine, chronology.decisions);
+  const temporalRoots = new Map(
+    [
+      ...chronology.decisions,
+      ...corroboratedDecades.decisions,
+      ...titleChronology.decisions,
+    ].map((d) => [d.termId, d]),
+  );
+  const temporalDecisions = calendarAssessments(engine, [
+    ...temporalRoots.values(),
+  ]);
   // Independently verified scope is a valid original result, not a suggestion
   // that a later model may erase by omitting or rejecting its required parent.
   decisions.push(...temporalDecisions);
@@ -877,7 +903,11 @@ export async function classifyPublication(
     temporal: temporalDecisions,
     frames: principalFrames,
     dedicatedChronology: chronology.metrics,
-    initialTemporalScopes: chronology.scopes,
+    initialTemporalScopes: [
+      ...titleChronology.scopes,
+      ...chronology.scopes,
+      ...corroboratedDecades.scopes,
+    ],
     chronologyExpected: analysis.concepts.some((c) => c.facet === "chronology"),
     chronologyIssues: chronology.decisions.length ? [] : chronology.warnings,
     budget,
