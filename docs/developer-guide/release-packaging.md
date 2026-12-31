@@ -4,9 +4,8 @@
 
 Version **1.0.0** uses the independent
 [source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger),
-which is public. No automatic publishing workflow
-runs. Keep packaging verification separate from native acceptance, provenance
-clearance and permission to release.
+which is public. Releases are initiated locally by a maintainer. Keep packaging
+verification separate from native acceptance and provenance clearance.
 
 ## Version and manifest metadata
 
@@ -88,53 +87,96 @@ Review actual staged content locally, including synthetic scanning exceptions;
 do not print matched secrets into shared logs. Never force-add excluded data.
 The manifest and source verifier complement, rather than replace, manual review.
 
-## Future routine release publication
+## Publish a release from the terminal
 
-After a public development repository exists, ordinary releases should use its
-reviewed current source and agreed candidate metadata. Confirm checks, relevant
-native compatibility evidence, licensing, documentation and upgrade implications.
-Obtain release authorization for the exact source/tag, destinations and asset paths.
-Record the source commit/tag and asset digest, upload only reviewed assets, then
-verify the uploaded digest and tag through the destination service. A successful
-build is not release permission. Do not change repository visibility, replace
-assets, upload local evidence or publish unrelated material as a side effect.
+Use Node.js 24 or later, npm, Python 3, Git, the authenticated [GitHub CLI](https://cli.github.com/),
+and [cffconvert](https://github.com/citation-file-format/cffconvert) for CFF 1.2.0
+schema validation. Set up `cffconvert` once, for example with
+`pipx install cffconvert==2.0.0`. Run `gh auth login --hostname github.com`
+and ensure Git can push to `origin` over your chosen protocol. For HTTPS,
+`gh auth setup-git` can configure the credential helper. The account needs
+write access to the public project and permission to push to `main`.
+Confirm any applicable native compatibility, licensing, and provenance review
+before publishing. The release script only uses the portable automated checks.
 
-Update the changelog's upcoming status only when publication is authorized and
-confirmed. Use the [verified archive and creator metadata](../planning/zenodo-metadata.md)
-and [citation file](../../CITATION.cff). Verify release-specific citation metadata and archival records against
-the actual release; add a version DOI only after one has been assigned. Follow
-[automatic Zenodo archiving and DOI updates](zenodo-archiving.md), including
-removing the previous version DOI before tagging a new version. Version 1.0.0
-is archived; affiliation does not imply institutional endorsement.
+1. Put user-facing changes under `## Unreleased` at the top of
+   [CHANGELOG.md](../../CHANGELOG.md). Commit them with the reviewed source.
+   Switch to `main` and synchronize it with `origin/main`.
+2. From the repository root, run the preview and then the interactive command,
+   substituting the next version when needed.
+
+   ```sh
+   npm ci
+   npm run release -- 1.1.4 --dry-run
+   npm run release -- 1.1.4
+   ```
+
+   The preview reads the local and remote state without writing files or Git
+   refs. The interactive run prepares version metadata and notes in a temporary
+   public-source snapshot. It asks for a short summary if the changelog has no
+   pending entry. It validates CFF and the generated vocabulary reference, runs
+   the complete portable check suite with locked dependencies, builds the
+   production XPI and inspects its contents. It reports the exact candidate
+   XPI in `dist/` and `SHA256SUMS` in `dist/release-<version>/`.
+
+3. Review the summary and type the exact phrase shown, such as
+   `publish v1.1.4`, to authorize publication. A different answer cancels
+   before the release commit or any public changes. The reviewed local XPI and
+   checksum remain available.
+
+The command pushes the preparation commit, creates a tag for that exact commit,
+and creates a GitHub draft. It uploads only the production XPI and checksum file,
+then downloads and checks both draft assets before publishing the draft. After
+publication it verifies both public assets and publishes the Zotero feed in a
+separate commit. GitHub invokes the existing Zenodo integration. Later, use the
+[DOI synchronization command](zenodo-archiving.md#synchronize-the-version-doi)
+to record the archive in the citation and documentation.
+
+### Resume or troubleshoot
+
+- Rerun `npm run release -- 1.1.4` from the same checkout after an error or
+  interruption. Keep the reviewed XPI and the recovery files in
+  `dist/release-1.1.4/`. The command requests confirmation again. It verifies
+  the saved commit and checksum, continues the existing draft or publication,
+  and uploads only missing assets.
+- If a process was forcibly terminated, verify it is no longer running before
+  removing the empty lock directory with `rmdir dist/.release-lock`. Keep the
+  version's recovery files. Use the same procedure for DOI synchronization.
+- If an existing tag points elsewhere, an asset differs, or GitHub shows an
+  incomplete upload, inspect the release before proceeding. The command stops
+  on an unexpected asset. A failed upload can leave a zero-byte placeholder in
+  an unpublished draft. After verifying that it is a placeholder from this draft,
+  remove only that placeholder in GitHub, then rerun. Published assets and tags
+  are immutable.
+- If the remote has moved unexpectedly, inspect the reported Git state before
+  resuming. The command only fast-forwards the reviewed commits. If a retained
+  XPI differs from a new build before publication, use a new version for the new
+  bytes. If a CDN is serving stale data after publication, retry the same version
+  when the public URLs are ready.
+- A missing or failing check stops the process. Install any missing prerequisite
+  and rerun. For a stale generated vocabulary reference, run
+  `python3 -B scripts/validate_and_render.py`, review the diff, and commit it before
+  retrying.
 
 ## Publish and verify the Zotero update feed
 
-1. Keep the candidate out of `updates.json` throughout preparation. The initial
-   feed has an empty update list. Run a native upgrade test in the guarded
-   disposable profile, including an invalid checksum and a check of retained data.
-2. After release authorization, manually publish the new version tag and its
-   verified production XPI plus `SHA256SUMS` on GitHub Releases. Confirm the
-   published tag, asset filename and checksum. Use the exact local XPI that was
-   verified for the release.
-3. Run the update helper after the versioned asset is anonymously downloadable.
+The release command invokes [the existing update manifest helper](../../scripts/update-manifest.mjs)
+after the public checksum file matches the reviewed copy. The helper independently
+verifies the local production XPI, downloads the versioned public XPI, and compares
+size and SHA-256 before adding the entry. The script preserves existing feed
+entries, pushes the reviewed feed commit, then checks the digest in the raw public
+feed. The feed follows [Zotero's update format](https://www.zotero.org/support/dev/zotero_7_for_developers).
 
-   ```sh
-   npm run release:update-manifest -- dist/history-zotero-auto-tagger-1.1.1.xpi 1.1.1
-   ```
+For manual recovery with explicit release authorization, the helper can check the
+exact production artifact and prepare the **local** feed without publishing it:
 
-   The helper verifies the local XPI, downloads the exact version-specific public
-   asset, and compares size and SHA-256. It updates the local feed only after a
-   match. Existing entries are retained and their checksums are immutable. The
-   helper edits a local file and requires no GitHub credentials.
-4. Review the feed diff and verify the public-source snapshot. Commit and push
-   the feed to `main` with publication authorization. Fetch the raw feed
-   anonymously, confirm the version, compatibility and SHA-256, and recheck the
-   public asset against that digest. Retry verification if the raw feed is still
-   cached. For releases after 1.1.1, confirm that a supported Zotero installation
-   running an older update-enabled plugin can see the update. Retain versioned
-   assets for advertised entries.
+```sh
+npm run release:update-manifest -- dist/history-zotero-auto-tagger-1.1.4.xpi 1.1.4
+```
 
-The JSON feed follows [Zotero’s plugin update format](https://www.zotero.org/support/dev/zotero_7_for_developers).
+Prefer rerunning the interactive release command when it has a recovery record.
+Test native upgrade behavior separately in the guarded disposable profile when
+required for the release.
 
 ## Version 1.0 publication checkpoint
 

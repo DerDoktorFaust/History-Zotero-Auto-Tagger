@@ -4,8 +4,9 @@
 
 Start with [development and testing](development-testing.md) for a portable setup,
 mocked tests, optional isolated native testing and documentation maintenance.
-Read [release packaging](release-packaging.md) before preparing an artifact or
-changing dependencies, package inclusion or version metadata.
+Use the [terminal release workflow](release-packaging.md#publish-a-release-from-the-terminal)
+to prepare, review, and publish a release. Read the [packaging safeguards](release-packaging.md)
+before changing dependencies, package inclusion, or version metadata.
 Follow [Zenodo archiving and DOI updates](zenodo-archiving.md) for citation
 metadata before and after an authorized GitHub release.
 
