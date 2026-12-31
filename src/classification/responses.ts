@@ -1,6 +1,7 @@
 import { genreSupport } from "./genre.ts";
 import { scholarlySupport } from "./scholarly.ts";
 import { record } from "../llm/client.ts";
+import { TEMPORAL_ENDPOINT_QUALIFIERS } from "./temporal-scope.ts";
 import type { VocabularyEngine } from "../vocabulary/engine.ts";
 import type {
   Assessment,
@@ -38,28 +39,19 @@ function object<T extends Record<string, unknown>>(properties: T) {
     additionalProperties: false,
   };
 }
-export function subjectRangeSchema(
-  refs?: readonly string[],
-  _years?: readonly string[],
-) {
-  void _years; // Retained for call-site compatibility; expressions are validated at runtime.
+const temporalEndpointSchema = object({
+  unit: { type: "string", enum: ["year", "decade", "century", "unknown"] },
+  value: { type: "integer", minimum: 0, maximum: 9999 },
+  era: { type: "string", enum: ["CE", "BCE", "unknown"] },
+  qualifier: { type: "string", enum: TEMPORAL_ENDPOINT_QUALIFIERS },
+});
+
+export function subjectRangeSchema(refs?: readonly string[]) {
   return object({
-    // Runtime validation grounds expressions in offered evidence. A year-only
-    // regex prevented centuries, eras, approximate and open scope expressions.
-    range: { type: "string", maxLength: 160 },
-    calendar: object({
-      startCentury: { type: "integer", minimum: 0, maximum: 50 },
-      endCentury: { type: "integer", minimum: 0, maximum: 50 },
-      era: { type: "string", enum: ["CE", "BCE", "not_applicable"] },
-      startBoundary: {
-        type: "string",
-        enum: ["whole", "early", "mid", "late", "end"],
-      },
-      endBoundary: {
-        type: "string",
-        enum: ["whole", "early", "mid", "late", "end"],
-      },
-    }),
+    version: { type: "integer", enum: [2] },
+    subject: { type: "string", maxLength: 160 },
+    start: temporalEndpointSchema,
+    end: temporalEndpointSchema,
     role: {
       type: "string",
       enum: [
@@ -77,15 +69,10 @@ export function subjectRangeSchema(
     basis: { type: "string", enum: ["literal", "synthesized"] },
     certainty: { type: "string", enum: ["confident", "uncertain"] },
     scopeCertainty: { type: "string", enum: ["confident", "uncertain"] },
-    precision: {
-      type: "string",
-      enum: ["year", "decade", "century", "approximate", "open"],
-    },
     continuity: {
       type: "string",
       enum: ["continuous", "discontinuous", "point", "unknown"],
     },
-    granularity: { type: "string", enum: ["auto", "decade", "century"] },
     boundary: { type: "string", enum: ["inclusive", "exclusive"] },
     namedPeriodIds: array(string),
     rationale: { type: "string", maxLength: 160 },
@@ -108,20 +95,25 @@ export const ANALYSIS_SCHEMA = object({
     maxItems: 24,
   },
   queries: array(string),
-  subjectRanges: { ...array(subjectRangeSchema()), maxItems: 4 },
 });
 
-export function analysisSchema(years: readonly string[]) {
-  return {
-    ...ANALYSIS_SCHEMA,
-    properties: {
-      ...ANALYSIS_SCHEMA.properties,
-      subjectRanges: {
-        ...ANALYSIS_SCHEMA.properties.subjectRanges,
-        items: subjectRangeSchema(undefined, years),
-      },
+export function chronologySchema(refs: readonly string[], limit: number) {
+  return object({
+    scopes: {
+      ...array(
+        object({
+          start: temporalEndpointSchema,
+          end: temporalEndpointSchema,
+          evidence: {
+            ...array({ type: "string", enum: refs }),
+            minItems: 1,
+            maxItems: 4,
+          },
+        }),
+      ),
+      maxItems: limit,
     },
-  };
+  });
 }
 
 export function decisionSchema(

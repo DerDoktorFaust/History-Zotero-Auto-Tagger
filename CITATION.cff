@@ -1,19 +1,17 @@
 cff-version: 1.2.0
 message: >-
   If you use this software, please cite it using this metadata and record the
-  exact software and vocabulary versions used. The DOI identifies version 1.0.0.
+  exact software and vocabulary versions used.
 type: software
 title: History Zotero Auto-Tagger
-version: 1.0.0
-doi: 10.5281/zenodo.25764298
+version: 1.1.0
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25764297
     description: Concept DOI representing all versions of the software.
 repository-code: https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger
-repository-artifact: https://zenodo.org/records/25764298
 url: https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger
-date-released: "2026-12-29"
+date-released: "2026-12-31"
 authors:
   - given-names: Christopher Thomas
     family-names: Goodwin

@@ -1,6 +1,5 @@
+import type { ChronologyInference } from "./chronology-inference.ts";
 import {
-  TEMPORAL_SCOPE_INSTRUCTION,
-  substantiveTemporalRole,
   type TemporalScopeTrace,
   type ChronologySummary,
 } from "./temporal-scope.ts";
@@ -43,17 +42,9 @@ import {
   principalPassage,
 } from "./evidence.ts";
 import { sourceWordForms } from "./wordforms.ts";
+import { validateDecisions, citations } from "./responses.ts";
 import {
-  validateDecisions,
-  subjectRangeSchema,
-  citations,
-} from "./responses.ts";
-import {
-  mapSubjectRanges,
-  mapSupportedPrincipalBins,
   calendarAssessments,
-  observedSubjectYears,
-  observedCalendarExpressions,
   calendarScopeFallback,
   type PrincipalFrame,
 } from "./chronology.ts";
@@ -234,7 +225,6 @@ export function adjudicationSchema(
   ids: readonly string[],
   refs: readonly string[],
   checks: readonly string[] = [],
-  years?: readonly string[],
   includeScholarlyRelationships = true,
 ) {
   return object({
@@ -279,15 +269,6 @@ export function adjudicationSchema(
               },
               rationale: { type: "string", minLength: 1, maxLength: 100 },
             }),
-          },
-        }
-      : {}),
-    ...(years
-      ? {
-          subjectRanges: {
-            type: "array",
-            maxItems: 3,
-            items: subjectRangeSchema(refs, years),
           },
         }
       : {}),
@@ -722,8 +703,8 @@ export interface AdjudicationInput {
   inventory: CandidateRecord[];
   temporal: Assessment[];
   frames: readonly PrincipalFrame[];
-  subjectRanges?: unknown[];
   initialTemporalScopes?: TemporalScopeTrace[];
+  dedicatedChronology?: ChronologyInference;
   budget: RequestBudget;
   cancel: Cancellation;
   usableChars: number;
@@ -779,44 +760,13 @@ export async function adjudicate(input: AdjudicationInput) {
         : [],
     ),
   ];
-  const temporalClaims: unknown[] = [...(input.subjectRanges ?? [])];
-  const rejectedTemporalScopes: TemporalScopeTrace[] = [];
-  let temporalScopes: TemporalScopeTrace[] = input.initialTemporalScopes ?? [];
-  const fallbackTraceKeys = new Set<string>();
+  const dedicated = input.dedicatedChronology;
+  const temporalScopes = input.initialTemporalScopes ?? [];
   const applyCalendarFallback = () => {
-    const validated = mapSubjectRanges(
-      temporalClaims,
-      engine,
-      passages,
-      frames,
-    );
-    // Retain rejected initial claims that never entered the offered-ref ledger.
-    temporalScopes = [
-      ...(input.initialTemporalScopes ?? []).filter(
-        (s) =>
-          !validated.scopes.some(
-            (v) =>
-              v.expression === s.expression &&
-              JSON.stringify(v.evidenceRefs) === JSON.stringify(s.evidenceRefs),
-          ),
-      ),
-      ...validated.scopes,
-      ...rejectedTemporalScopes,
-    ];
-    for (const d of calendarAssessments(engine, validated.decisions))
-      if (!temporal.some((old) => old.termId === d.termId)) temporal.push(d);
-
-    const bins = mapSupportedPrincipalBins(
-      temporalClaims,
-      engine,
-      passages,
-      metadata.title,
-      frames,
-    );
     const fallback = calendarScopeFallback(
       engine,
       passages,
-      temporalClaims,
+      [],
       inventory
         .filter(
           (c) =>
@@ -839,43 +789,21 @@ export async function adjudicate(input: AdjudicationInput) {
         )
         .map((c) => c.id),
     );
-    fallback.decisions.push(...bins.decisions);
-    fallback.provenance.push(...bins.provenance);
     const accepted = fallback.decisions.filter(
       (d) =>
         !calendarAssessments(engine, [d]).some((a) => blocked.has(a.termId)),
     );
-    if (fallback.provenance.length) {
-      const key = JSON.stringify({
+    if (fallback.provenance.length)
+      diagnostics?.validation.push({
+        stage: "calendar chronology fallback",
         provenance: fallback.provenance,
         acceptedIds: accepted.map((d) => d.termId),
+        blockedByExplicitJudgment: fallback.decisions
+          .filter((d) => !accepted.includes(d))
+          .map((d) => d.termId),
+        uncertainty:
+          "Exact endpoints remain unasserted; named-period metadata was used only as consistency bounds.",
       });
-      if (!fallbackTraceKeys.has(key)) {
-        fallbackTraceKeys.add(key);
-        diagnostics?.validation.push({
-          stage: "calendar chronology fallback",
-          provenance: fallback.provenance,
-          acceptedIds: accepted.map((d) => d.termId),
-          blockedByExplicitJudgment: fallback.decisions
-            .filter((d) => !accepted.includes(d))
-            .map((d) => d.termId),
-          uncertainty:
-            "Exact endpoints remain unasserted; named-period metadata was used only as consistency bounds.",
-        });
-      }
-    }
-    for (const scope of temporalScopes.filter((s) => s.status === "withheld")) {
-      const recovered = fallback.provenance
-        .filter((p) => p.source === scope.expression)
-        .flatMap((p) => p.termIds)
-        .filter((id) => accepted.some((d) => d.termId === id));
-      if (recovered.length) {
-        scope.status = "mapped";
-        scope.mappedIds = [...new Set(recovered)];
-        scope.reason =
-          "Observed-bin recovery only; interval boundaries, intervening coverage and unobserved bins remain unverified";
-      }
-    }
     if (!accepted.length) return;
     const mapped = calendarAssessments(engine, accepted);
     for (const d of mapped)
@@ -948,15 +876,13 @@ export async function adjudicate(input: AdjudicationInput) {
       }
     }
   };
-  applyCalendarFallback();
   refreshDerived();
   const configuredSize = budget.settings.adjudicationBatchSize ?? 12;
   const batches = planBatches(inventory, facets, configuredSize);
   const noCandidates = facets.filter(
     (f) =>
-      !inventory.some((c) => c.admitted && c.dimension === f) ||
-      (f === "chronology" &&
-        temporalScopes.some((s) => s.status === "withheld")),
+      f !== "chronology" &&
+      !inventory.some((c) => c.admitted && c.dimension === f),
   );
   if (noCandidates.length)
     batches.push(
@@ -1183,16 +1109,6 @@ export async function adjudicate(input: AdjudicationInput) {
               : {}),
             expectedIds: ids,
             checkDimensions: b.checkDimensions,
-            ...(dims.includes("chronology") ||
-            dims.includes("period") ||
-            b.checkDimensions.includes("chronology")
-              ? {
-                  principalFrameConstraints: frames,
-                  observedSubjectYears: observedSubjectYears(evidence),
-                  verifiedPrincipalChronology: temporal.map((d) => d.termId),
-                  instruction: TEMPORAL_SCOPE_INSTRUCTION,
-                }
-              : {}),
             evidence: evidence.map((p) => ({
               ref: p.id,
               location: p.location,
@@ -1210,11 +1126,6 @@ export async function adjudicate(input: AdjudicationInput) {
         ids,
         evidence.map((p) => p.id),
         b.checkDimensions,
-        ids.some((id) =>
-          ["chronology", "period"].includes(engine.get(id)!.facet),
-        ) || b.checkDimensions.includes("chronology")
-          ? observedCalendarExpressions(evidence)
-          : undefined,
         ids.some((id) =>
           ["method", "discipline"].includes(engine.get(id)!.facet),
         ),
@@ -1418,77 +1329,6 @@ export async function adjudicate(input: AdjudicationInput) {
         );
     }
     for (const id of checked.unknownIds) invalidIds.add(id);
-    const offeredScopeClaims = Array.isArray(raw?.subjectRanges)
-      ? raw.subjectRanges.filter((value) => {
-          const r = record(value);
-          return (
-            r &&
-            Array.isArray(r.evidence) &&
-            r.evidence.every((ref) => evidence.some((p) => p.id === ref))
-          );
-        })
-      : [];
-    if (Array.isArray(raw?.subjectRanges)) {
-      const invalidOffered = mapSubjectRanges(
-        raw.subjectRanges,
-        engine,
-        evidence,
-        frames,
-      ).scopes.filter((s) => s.status === "withheld");
-      rejectedTemporalScopes.push(
-        ...invalidOffered.filter(
-          (s) =>
-            s.evidenceRefs.some((ref) => !evidence.some((p) => p.id === ref)) ||
-            !s.evidenceRefs.length,
-        ),
-      );
-      if (invalidOffered.length)
-        diagnostics?.validation.push({
-          stage: "temporal scope offered-reference validation",
-          scopes: invalidOffered,
-        });
-    }
-    if (raw?.subjectRanges !== undefined && !Array.isArray(raw.subjectRanges))
-      rejectedTemporalScopes.push(
-        ...mapSubjectRanges(
-          [
-            {
-              range: "Malformed temporal output: expected an array",
-              role: "invalid",
-              evidence: [],
-            },
-          ],
-          engine,
-          evidence,
-          frames,
-        ).scopes,
-      );
-    for (const claim of offeredScopeClaims)
-      if (
-        !temporalClaims.some(
-          (previous) => JSON.stringify(previous) === JSON.stringify(claim),
-        )
-      )
-        temporalClaims.push(claim);
-    const mapped = mapSubjectRanges(
-        offeredScopeClaims,
-        engine,
-        evidence,
-        frames,
-      ),
-      supported = mapSupportedPrincipalBins(
-        offeredScopeClaims,
-        engine,
-        evidence,
-        metadata.title,
-        frames,
-      );
-    for (const d of calendarAssessments(engine, [
-      ...mapped.decisions,
-      ...supported.decisions,
-    ]))
-      if (!temporal.some((a) => a.termId === d.termId)) temporal.push(d);
-    warnings.push(...mapped.warnings);
     for (const id of ids) {
       const c = inventory.find((c) => c.id === id)!,
         j = checked.valid.get(id);
@@ -1707,8 +1547,6 @@ export async function adjudicate(input: AdjudicationInput) {
       unknownIds: b.unknownIds,
       duplicateIds: b.duplicateIds,
       structureIssues: checked.structureIssues,
-      mapped,
-      supported,
       positiveValidation: ids.map((id) => {
         const c = inventory.find((c) => c.id === id)!;
         return {
@@ -1719,9 +1557,11 @@ export async function adjudicate(input: AdjudicationInput) {
         };
       }),
     });
-    applyCalendarFallback();
     refreshDerived();
   }
+  // Validated named periods can contribute the existing conservative calendar
+  // fallback without another inference request or re-opening packet validation.
+  if (dedicated && dedicated.outcome !== "unsupported") applyCalendarFallback();
   for (const b of batches)
     if (b.status === "planned") {
       b.status =
@@ -1767,7 +1607,27 @@ export async function adjudicate(input: AdjudicationInput) {
   refreshDerived();
   const dimensions: DimensionAssessment[] = facets.map((id) => {
     const rows = inventory.filter((c) => c.admitted && c.dimension === id),
-      check = dimensionChecks.get(id);
+      check =
+        id === "chronology" && dedicated
+          ? dedicated.outcome === "none"
+            ? {
+                status: "not_applicable" as const,
+                rationale:
+                  "The independent evaluation found no applicable historical coverage.",
+              }
+            : dedicated.outcome === "failed"
+              ? undefined
+              : dedicated.outcome === "unsupported"
+                ? {
+                    status: "not_applicable" as const,
+                    rationale: "The active vocabulary has no calendar mapping.",
+                  }
+                : {
+                    status: "uncertain" as const,
+                    rationale:
+                      "Independent chronology evaluated the offered source evidence.",
+                  }
+          : dimensionChecks.get(id);
     const pending = rows.filter(
         (c) => !c.judgment && c.adjudicationStatus !== "deterministic",
       ),
@@ -1782,6 +1642,22 @@ export async function adjudicate(input: AdjudicationInput) {
     const excludedCalendar =
       id === "chronology" &&
       inventory.some((c) => c.dimension === id && !c.admitted);
+    const chronologyGaps =
+      id === "chronology"
+        ? [
+            ...new Set(
+              temporalScopes
+                .filter((s) => s.partial || s.status === "withheld")
+                .map((s) => `${s.expression}: ${s.reason}`),
+            ),
+          ]
+        : [];
+    const partialChronology =
+      id === "chronology" &&
+      positives.length > 0 &&
+      (chronologyGaps.length > 0 ||
+        (dedicated &&
+          ["partial", "unresolved", "failed"].includes(dedicated.outcome)));
     const failedChronology =
       id === "chronology" &&
       !positives.length &&
@@ -1789,10 +1665,7 @@ export async function adjudicate(input: AdjudicationInput) {
         (!positives.length &&
           (input.chronologyExpected ||
             !!input.chronologyIssues?.length ||
-            frames.length > 0 ||
-            temporalClaims.some((value) =>
-              substantiveTemporalRole(record(value)?.role),
-            ))));
+            frames.length > 0)));
     const evaluated = rows.length ? pending.length === 0 : !!check;
     const valid =
       evaluated &&
@@ -1823,9 +1696,15 @@ export async function adjudicate(input: AdjudicationInput) {
       valid,
       selectedTermIds: positives.map((c) => c.id),
       rationale:
-        (failedChronology
-          ? "Historical chronology remains unresolved: scope evidence, validation or candidate admission requires review."
-          : undefined) ??
+        (id === "chronology" &&
+        dedicated?.outcome === "failed" &&
+        !positives.length
+          ? "The independent chronology request failed. See the classification diagnostics."
+          : partialChronology
+            ? "Calendar coverage is partially verified. Some dates or intervals still require review."
+            : failedChronology
+              ? "Historical chronology remains unresolved: scope evidence, validation or candidate admission requires review."
+              : undefined) ??
         check?.rationale ??
         `${rows.length - pending.length}/${rows.length} admitted candidates adjudicated; ${uncertain.length} uncertain or withheld; ${positives.length} independently validated or derived.`,
       evidence: [...new Set(rows.flatMap((c) => c.assessment?.evidence ?? []))],
@@ -1841,6 +1720,7 @@ export async function adjudicate(input: AdjudicationInput) {
                 : []),
             ]
           : []),
+        ...chronologyGaps,
         ...pending.map((c) => `${c.id}: ${c.adjudicationStatus}.`),
         ...uncertain.flatMap((c) =>
           c.validationIssues.length
@@ -1862,7 +1742,10 @@ export async function adjudicate(input: AdjudicationInput) {
       ? "unsupported"
       : calendarDimension?.evaluationState === "not_fully_evaluated"
         ? "not_fully_evaluated"
-        : withheldScopes
+        : withheldScopes ||
+            temporalScopes.some((s) => s.partial) ||
+            (dedicated &&
+              ["partial", "unresolved", "failed"].includes(dedicated.outcome))
           ? mappedIds.length
             ? "partial"
             : "insufficient_evidence"
@@ -1897,7 +1780,7 @@ export async function adjudicate(input: AdjudicationInput) {
   };
   if (diagnostics)
     diagnostics.validation.push({
-      stage: "dedicated chronological classification",
+      stage: "calendar chronology summary",
       ...chronologyRecord,
     });
   return {

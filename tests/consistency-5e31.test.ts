@@ -6,6 +6,7 @@ import {
   mapSubjectRanges,
   mapSupportedPrincipalBins,
   calendarScopeFallback,
+  calendarAssessments,
 } from "../src/classification/chronology.ts";
 import {
   adjudicate,
@@ -148,9 +149,15 @@ async function run(
     metadata: { ...metadata, title },
     passages,
     inventory,
-    temporal: [],
+    temporal: calendarAssessments(
+      engine,
+      mapSupportedPrincipalBins(claims, engine, passages, title).decisions,
+    ),
+    initialTemporalScopes: mapSubjectRanges(claims, engine, passages).scopes,
+    dedicatedChronology: {
+      outcome: failed ? "failed" : claims.length ? "unresolved" : "unsupported",
+    },
     frames: [],
-    subjectRanges: claims,
     budget,
     cancel,
     usableChars: 15000,

@@ -149,7 +149,9 @@ for (const count of [1, 2, 5])
         ) as AdjudicationPayload;
         const reply = payload.expectedIds
           ? candidateReply(engine, payload, ["geo.bavaria"], "M-title-1")
-          : { concepts: [], queries: [], subjectRanges: [] };
+          : payload.temporalEvidenceRefs
+            ? { scopes: [] }
+            : { concepts: [], queries: [] };
         return {
           status: 200,
           body: {

@@ -4,6 +4,22 @@ User-visible functionality and upgrade considerations. Version **1.0.0** was
 published on **2026-12-29**; historical development artifacts are not promised as
 public downloads.
 
+## 1.1.0 — 2026-12-31
+
+- New classifications use the dedicated chronology request automatically across
+  existing connections. Saved results remain available with their original tags.
+- Compact Diagnostics exports report success or failure and write complete reports
+  before replacing the destination file.
+- Calendar classification separates descriptive historical subjects from dated
+  scope, recognizes more authorial scope and Unicode decimal numerals, and retains
+  independently verified centuries when details remain uncertain. Review and
+  compact diagnostics identify partially verified chronology.
+- Classification revision 8b1.6 retains the existing vocabulary and 50-year
+  inclusive granularity policy. Existing history and tags can be reviewed
+  as before, and publications can be reclassified selectively. Including
+  configuration changes in batch selection can surface earlier classifications
+  for review under the new revision.
+
 ## 1.0.0 — 2026-12-29
 
 The public release assembles functionality present in development version

@@ -1,10 +1,14 @@
 import {
+  inferChronology,
+  type ChronologyInference,
+  type ChronologyRequest,
+} from "./chronology-inference.ts";
+import {
   captureCompactDiagnostics,
   type CompactDiagnostics,
 } from "./compact-diagnostics.ts";
-import { record } from "../llm/client.ts";
 import {
-  TEMPORAL_SCOPE_INSTRUCTION,
+  normalizeTemporalNumerals,
   type ChronologySummary,
 } from "./temporal-scope.ts";
 import { recognizePublicationTypes } from "./publication-types.ts";
@@ -59,15 +63,11 @@ import {
   reduceRedundant,
 } from "./dimensions.ts";
 import {
-  mapSubjectRanges,
   calendarAssessments,
-  observedSubjectYears,
-  observedCalendarExpressions,
   principalFrameConstraints,
-  mapSupportedPrincipalBins,
 } from "./chronology.ts";
 import type { DimensionAssessment } from "../vocabulary/classification.ts";
-import { analysisSchema, parseAnalysis, type Analysis } from "./responses.ts";
+import { ANALYSIS_SCHEMA, parseAnalysis, type Analysis } from "./responses.ts";
 import { sourceWordForms } from "./wordforms.ts";
 import {
   adjudicate,
@@ -103,6 +103,7 @@ export interface Proposal {
   admission?: AdmissionDimensionSummary[];
   adjudication?: AdjudicationRecord;
   chronology?: ChronologySummary;
+  chronologyInference?: ChronologyInference;
   result: ClassificationResult;
   source: DocumentEvidence["source"];
   fullExtraction: boolean;
@@ -167,9 +168,10 @@ function message(system: string, data: unknown): Message[] {
 // analysis are candidate signals only. Publication-date fields are excluded.
 function chronologicalCandidates(
   engine: VocabularyEngine,
-  text: string,
+  source: string,
 ): string[] {
   const ids = new Set<string>();
+  const text = normalizeTemporalNumerals(source);
   for (const match of text.matchAll(
     /\b(\d{1,2})(?:st|nd|rd|th|\.)\s*(?:centur(?:y|ies)|jahrhundert\w*)(?:\s*(BCE|BC|v\.\s*Chr\.?))?/gi,
   )) {
@@ -308,6 +310,7 @@ export function retrieveCandidates(
   passages: readonly Passage[],
   analysis: Analysis,
   onFacet?: (ranking: CandidateRanking) => void,
+  includeCalendar = true,
 ): string[] {
   const query = passages
     .filter((p) => p.section && !p.publicationForm)
@@ -316,13 +319,15 @@ export function retrieveCandidates(
   // Calendar retrieval is literal/date based only. Semantic nearest neighbours
   // cannot create calendar questions (e.g. BCE centuries from modern prose).
   const calendarAllowed = new Set(
-    passages
+    (includeCalendar ? passages : [])
       .filter(
         (p) => p.kind === "title" || p.kind === "abstract" || p.kind === "body",
       )
       .flatMap((p) => {
         const text = (
-          p.kind === "body" ? subjectDateText(p.text) : p.text
+          p.kind === "body"
+            ? subjectDateText(normalizeTemporalNumerals(p.text))
+            : normalizeTemporalNumerals(p.text)
         ).replace(
           /\b(?:published|publication date|copyright|background|incidental)\b[^.!?;]*/giu,
           " ",
@@ -344,6 +349,7 @@ export function retrieveCandidates(
   const wordForms = sourceWordForms(query);
   const byFacet: string[][] = [];
   for (const facet of engine.vocabulary.facets) {
+    if (!includeCalendar && facet.id === "chronology") continue;
     const scores = new Map<string, number>();
     const signals = onFacet
       ? new Map<string, { source: string; score: number; boost: number }[]>()
@@ -638,7 +644,8 @@ export async function classifyPublication(
         2.5,
     ),
   );
-  const initial = selectPassages(passages, Math.floor(usableChars * 0.6));
+  const initialBudget = Math.floor(usableChars * 0.6);
+  const initial = selectPassages(passages, initialBudget);
   evidenceMs += Date.now() - evidenceStart;
   let serviceFailed = false;
   function fail(stage: string, error: unknown) {
@@ -656,6 +663,7 @@ export async function classifyPublication(
     schema: Record<string, unknown>,
     evidence: readonly Passage[],
     observe?: (exchange: ModelExchange) => void,
+    temporalOptions?: Parameters<ChronologyRequest>[3],
   ) {
     cancel.check();
     if (sourceInstruction && !messages[0]?.content.includes(sourceInstruction))
@@ -664,13 +672,17 @@ export async function classifyPublication(
       );
     for (const p of evidence) used.add(p.id);
     const inferenceOptions = {
-      retryMalformed: !(
-        schema.properties && "decisions" in (schema.properties as object)
-      ),
-      ...((budget.metrics.reportedReasoningTokens ?? 0) >
-      settings.generationTokens / 4
-        ? { reasoningEffort: "low" as const }
-        : {}),
+      ...(temporalOptions
+        ? { ...temporalOptions, retryMalformed: false, disableReasoning: true }
+        : {
+            retryMalformed: !(
+              schema.properties && "decisions" in (schema.properties as object)
+            ),
+            ...((budget.metrics.reportedReasoningTokens ?? 0) >
+            settings.generationTokens / 4
+              ? { reasoningEffort: "low" as const }
+              : {}),
+          }),
     };
     if (!diagnostics)
       return client.complete(
@@ -682,8 +694,9 @@ export async function classifyPublication(
         inferenceOptions,
       );
     const trace: ClassificationDiagnostics["requests"][number] = {
-      stage:
-        schema.properties && "concepts" in (schema.properties as object)
+      stage: temporalOptions
+        ? "chronology"
+        : schema.properties && "concepts" in (schema.properties as object)
           ? "analysis"
           : "review",
       messages: snapshot(messages),
@@ -711,37 +724,46 @@ export async function classifyPublication(
       throw error;
     }
   }
-  const analysisPrompt =
-    "Identify substantive research concepts for independent candidate retrieval in the stated facets. Consider every facet; use short distinct noun phrases, up to 8 for subjects and analytical concepts and up to 3 for each other relevant facet (24 total). Cite supporting evidence refs for each concept. Separate central title subjects rather than combining them into one phrase. Use none for irrelevant facets and up to 3 evidence queries. Identify analytical frameworks as well as themes. Distinguish principal historical subject dates from publication dates, narrative memories and incidental references. Explicit within/during title frame constraints are consistency checks only, not evidence of dates: actual principal years must still come from passages. If exact endpoints are uncertain, a literal principal decade may be returned with confident scopeCertainty and uncertain certainty; do not invent missing endpoints. Return {concepts:[{facet,concept,uncertain}],queries:[],subjectRanges:[]}.";
-  const scopeAnalysisPrompt = analysisPrompt + " " + TEMPORAL_SCOPE_INSTRUCTION;
-  const sample = [...initial];
+  const retrievalPrompt =
+    "Identify substantive research concepts for independent candidate retrieval in the stated facets. Consider every facet; use short distinct noun phrases, up to 8 for subjects and analytical concepts and up to 3 for each other relevant facet (24 total). Cite supporting evidence refs for each concept. Separate central title subjects rather than combining them into one phrase. Use none for irrelevant facets and up to 3 evidence queries. Identify analytical frameworks as well as themes.";
+  const topicPrompt =
+    retrievalPrompt +
+    " Return {concepts:[{facet,concept,uncertain,evidence}],queries:[]} for the offered topical facets.";
+  const analysisFacets = facets.filter((id) => id !== "chronology");
+  onProgress("Evaluating historical chronology");
+  const chronology = await inferChronology(
+    engine,
+    metadata.title,
+    passages,
+    principalFrames,
+    budget,
+    (messages, schema, evidence, inferenceOptions) =>
+      infer(messages, schema, evidence, undefined, inferenceOptions),
+  );
+  cancel.check();
+  serviceFailed = chronology.serviceFailed ?? false;
+  const sample = [
+    ...initial.filter((p) => !p.section),
+    ...initial.filter((p) => p.section),
+  ];
   const analysisMessage = () =>
-    message(scopeAnalysisPrompt, {
-      facets,
+    message(topicPrompt, {
+      facets: analysisFacets,
       context: metadataContext(metadata),
-      principalFrameConstraints: principalFrames,
-      observedSubjectYears: observedSubjectYears(sample),
       evidence: packet(sample),
     });
   while (
     sample.length &&
-    !fitsContext(
-      analysisMessage(),
-      settings,
-      analysisSchema(observedCalendarExpressions(sample)),
-    )
+    !fitsContext(analysisMessage(), settings, ANALYSIS_SCHEMA)
   )
     sample.pop();
   onProgress("Analyzing representative evidence");
   try {
-    analysis = parseAnalysis(
-      await infer(
-        analysisMessage(),
-        analysisSchema(observedCalendarExpressions(sample)),
-        sample,
-      ),
-      engine,
-    );
+    if (!serviceFailed)
+      analysis = parseAnalysis(
+        await infer(analysisMessage(), ANALYSIS_SCHEMA, sample),
+        engine,
+      );
   } catch (error) {
     fail("Scholarly analysis", error);
     if (
@@ -752,22 +774,19 @@ export async function classifyPublication(
     ) {
       onProgress("Repairing truncated scope analysis");
       try {
-        const schema = snapshot(
-          analysisSchema(observedCalendarExpressions(sample)),
-        );
+        const schema = snapshot(ANALYSIS_SCHEMA);
         const limited = schema.properties as Record<
           string,
           Record<string, unknown>
         >;
         limited.concepts = { ...limited.concepts, maxItems: 8 };
-        limited.subjectRanges = { ...limited.subjectRanges, maxItems: 2 };
         analysis = parseAnalysis(
           await infer(
             message(
-              scopeAnalysisPrompt +
-                " The previous response exceeded its output budget. Return at most eight short core concepts, no queries, and at most two principal date ranges or single years. Do not infer an unobserved boundary from a named event; prefer individually evidenced principal years. Narrative background and the settings of quoted examples are not principal scope unless the chapter's research question centers them.",
+              topicPrompt +
+                " The earlier analysis could not be read. Return up to eight short core concepts and no queries.",
               {
-                facets,
+                facets: analysisFacets,
                 context: metadataContext(metadata),
                 evidence: packet(sample),
               },
@@ -782,35 +801,21 @@ export async function classifyPublication(
       }
     }
   }
-  const initialTemporal = mapSubjectRanges(
-    analysis.subjectRanges,
-    engine,
-    sample,
-    principalFrames,
+  analysis.concepts = analysis.concepts.filter(
+    (concept) => concept.facet !== "chronology",
   );
-  const supportedBins = mapSupportedPrincipalBins(
-    analysis.subjectRanges,
-    engine,
-    sample,
-    metadata.title,
-    principalFrames,
-  );
-  for (const d of supportedBins.decisions)
-    if (!initialTemporal.decisions.some((a) => a.termId === d.termId))
-      initialTemporal.decisions.push(d);
-  warnings.push(...initialTemporal.warnings);
+  analysis.subjectRanges = chronology.claims;
+  warnings.push(...chronology.warnings);
   diagnostics?.validation.push(
     snapshot({
-      stage: "principal chronology analysis",
-      rawRanges: analysis.subjectRanges,
-      mapped: initialTemporal,
-      supportedBinProvenance: supportedBins.provenance,
+      stage: "independent chronology validation",
+      rawRanges: chronology.claims,
+      mapped: chronology,
+      directCalendarIds: chronology.directCalendarIds,
+      supportedBinProvenance: chronology.supportedBinProvenance,
     }),
   );
-  const temporalDecisions: Assessment[] = calendarAssessments(
-    engine,
-    initialTemporal.decisions,
-  );
+  const temporalDecisions = calendarAssessments(engine, chronology.decisions);
   // Independently verified scope is a valid original result, not a suggestion
   // that a later model may erase by omitting or rejecting its required parent.
   decisions.push(...temporalDecisions);
@@ -822,8 +827,13 @@ export async function classifyPublication(
     });
   let rankings: CandidateRanking[] = [];
   const retrievalStart = Date.now();
-  retrieveCandidates(engine, metadata, passages, analysis, (r) =>
-    rankings.push(r),
+  retrieveCandidates(
+    engine,
+    metadata,
+    passages,
+    analysis,
+    (r) => rankings.push(r),
+    false,
   );
   if (semanticMatches)
     rankings = fuseRankings(engine, rankings, semanticMatches, passages, {
@@ -838,6 +848,13 @@ export async function classifyPublication(
     settings.thorough,
     temporalDecisions,
   );
+  const verified = new Set(temporalDecisions.map((a) => a.termId));
+  for (let i = inventory.length - 1; i >= 0; i--)
+    if (
+      inventory[i]!.dimension === "chronology" &&
+      !verified.has(inventory[i]!.id)
+    )
+      inventory.splice(i, 1);
   addGenreHypotheses(engine, inventory, metadata, passages);
   protectEssentialCandidates(engine, inventory, metadata, passages, analysis);
   recognizePublicationTypes(engine, inventory, metadata, passages);
@@ -859,19 +876,10 @@ export async function classifyPublication(
     inventory,
     temporal: temporalDecisions,
     frames: principalFrames,
-    subjectRanges: analysis.subjectRanges?.filter((value) => {
-      const r = record(value);
-      return (
-        r &&
-        Array.isArray(r.evidence) &&
-        r.evidence.every((ref) => sample.some((p) => p.id === ref))
-      );
-    }),
-    initialTemporalScopes: initialTemporal.scopes,
+    dedicatedChronology: chronology.metrics,
+    initialTemporalScopes: chronology.scopes,
     chronologyExpected: analysis.concepts.some((c) => c.facet === "chronology"),
-    chronologyIssues: initialTemporal.decisions.length
-      ? []
-      : initialTemporal.warnings,
+    chronologyIssues: chronology.decisions.length ? [] : chronology.warnings,
     budget,
     cancel,
     usableChars,
@@ -1100,6 +1108,7 @@ export async function classifyPublication(
     },
     adjudication: adjudicated.record,
     chronology: adjudicated.chronology,
+    chronologyInference: chronology.metrics,
     admission,
     semantic,
     source: document.source,

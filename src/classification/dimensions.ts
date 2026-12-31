@@ -38,7 +38,7 @@ export function dimensionSchema(
   refs: readonly string[],
   facets: readonly string[],
   byFacet?: ReadonlyMap<string, readonly string[]>,
-  years?: readonly string[],
+  _legacyYears?: readonly string[],
   includeTemporal = true,
 ) {
   return object({
@@ -72,7 +72,7 @@ export function dimensionSchema(
       ),
     ),
     subjectRanges: {
-      ...array(subjectRangeSchema(refs, years)),
+      ...array(subjectRangeSchema(refs)),
       ...(includeTemporal ? { maxItems: 4 } : { maxItems: 0 }),
     },
     missing: array(

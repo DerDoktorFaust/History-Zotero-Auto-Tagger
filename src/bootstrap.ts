@@ -1,3 +1,4 @@
+import { writeReportAtomically } from "./compact-report.ts";
 import { StatisticsService } from "./statistics/service.ts";
 import { StatisticsWindow } from "./zotero/statistics-window.ts";
 import {
@@ -62,6 +63,7 @@ declare const Zotero: ZoteroHost &
     };
   };
 declare const IOUtils: LocalFiles;
+declare const PathUtils: { parent(path: string): string };
 interface ChromeHandle {
   destruct(): void;
 }
@@ -264,6 +266,13 @@ export async function startup(data: BootstrapData): Promise<void> {
         text: string,
         options?: { mode: "append" | "overwrite" },
       ): Promise<void>;
+      createUniqueFile(
+        parent: string,
+        prefix: string,
+        permissions: number,
+      ): Promise<string>;
+      move(source: string, destination: string): Promise<void>;
+      remove(path: string, options: { ignoreAbsent: boolean }): Promise<void>;
     };
     Zotero.HistoryAutoTaggerBatches = {
       ...nativeBatchStorage(profile, files, Zotero.Prefs),
@@ -277,12 +286,17 @@ export async function startup(data: BootstrapData): Promise<void> {
                 defaultString: string;
                 appendFilter(label: string, pattern: string): void;
                 open(callback: (result: number) => void): void;
-                file: { path: string };
+                file: { path: string } | null;
               };
             }
           >;
           interfaces: {
-            nsIFilePicker: { modeSave: number; returnCancel: number };
+            nsIFilePicker: {
+              modeSave: number;
+              returnCancel: number;
+              returnOK: number;
+              returnReplace: number;
+            };
           };
         };
         const picker = native.classes[
@@ -306,17 +320,41 @@ export async function startup(data: BootstrapData): Promise<void> {
               ? "*.csv"
               : "*.md",
         );
-        const result = await new Promise<number>((resolve) =>
-          picker.open(resolve),
+        const destination = await new Promise<string | undefined>(
+          (resolve, reject) => {
+            picker.open((result) => {
+              try {
+                const { returnCancel, returnOK, returnReplace } =
+                  native.interfaces.nsIFilePicker;
+                if (result === returnCancel) return resolve(undefined);
+                const path = picker.file?.path;
+                if (!path || (result !== returnOK && result !== returnReplace))
+                  throw new Error(
+                    "The save dialog did not return a destination.",
+                  );
+                resolve(path);
+              } catch (error) {
+                reject(error);
+              }
+            });
+          },
         );
-        if (result === native.interfaces.nsIFilePicker.returnCancel) return;
-        let first = true;
-        for await (const chunk of chunks) {
-          await files.writeUTF8(picker.file.path, chunk, {
-            mode: first ? "overwrite" : "append",
-          });
-          first = false;
-        }
+        if (!destination) return;
+        await writeReportAtomically(destination, chunks, {
+          createTemporary: () =>
+            files.createUniqueFile(
+              PathUtils.parent(destination),
+              ".history-auto-tagger-export.tmp",
+              0o600,
+            ),
+          append: (path, text) =>
+            files.writeUTF8(path, text, { mode: "append" }),
+          commit: (path) => files.move(path, destination),
+          discard: async (path) => {
+            await files.remove(path, { ignoreAbsent: true });
+          },
+        });
+        return destination;
       },
     };
   }
@@ -449,7 +487,9 @@ export async function startup(data: BootstrapData): Promise<void> {
                 ?.publications.map((p) => [p.id, p.key]) ?? [],
             ),
           ),
-        export: (name, chunks, parent) => storage.export(name, chunks, parent),
+        export: async (name, chunks, parent) => {
+          await storage.export(name, chunks, parent);
+        },
         explorer: (parent, id, termId) => explorer.open(parent, id, termId),
         manager: (parent) => commands.classificationManager(parent),
       },

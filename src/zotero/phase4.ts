@@ -7,6 +7,7 @@ import {
 } from "../document/policy.ts";
 import {
   compactDiagnosticReport,
+  diagnosticEntries,
   type DiagnosticScope,
 } from "../compact-report.ts";
 import { openTagManagement } from "./tag-management-window.ts";
@@ -102,7 +103,7 @@ export interface Phase4Host extends MetadataHost, ConnectionHost, SemanticHost {
       name: string,
       chunks: Iterable<string> | AsyncIterable<string>,
       parent: Window,
-    ): Promise<void>;
+    ): Promise<string | void>;
   };
   Items?: {
     get(id: number): BibliographicItem | undefined;
@@ -544,11 +545,27 @@ export class Phase4Commands {
   ) {
     const storage = this.host.HistoryAutoTaggerBatches;
     if (!storage) throw new Error("Export storage is unavailable.");
-    await storage.export(
-      `${batch.id}-compact-diagnostics-${scope}.json`,
-      compactDiagnosticReport(batch, entries, storage, scope),
-      parent,
-    );
+    const selected = [...diagnosticEntries(batch, scope, entries)];
+    try {
+      const destination = await storage.export(
+        `${batch.id}-compact-diagnostics-${scope}.json`,
+        compactDiagnosticReport(batch, selected, storage, scope),
+        parent,
+      );
+      if (destination)
+        this.prompt.alert(
+          parent,
+          TITLE,
+          `Compact Diagnostics saved to ${destination}`,
+        );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.prompt.alert(
+        parent,
+        TITLE,
+        `Compact Diagnostics export failed. ${detail}`,
+      );
+    }
   }
   private resolveHistoryItem(entry: BatchEntry) {
     const item =
@@ -634,7 +651,9 @@ export class Phase4Commands {
       delete: (id) =>
         storage.comparisons?.delete(id) ??
         Promise.reject(new Error("Comparison persistence unavailable.")),
-      export: (name, chunks) => storage.export(name, chunks, parent),
+      export: async (name, chunks) => {
+        await storage.export(name, chunks, parent);
+      },
       preview: async (c, strategy, keys) => {
         const tags = this.host.HistoryAutoTaggerTags;
         if (!tags || !this.rootURI)
@@ -694,7 +713,9 @@ export class Phase4Commands {
               await this.refreshTagIssues();
               this.manager?.refresh();
             },
-            export: (name, chunks) => storage.export(name, chunks, parent),
+            export: async (name, chunks) => {
+              await storage.export(name, chunks, parent);
+            },
             importSnapshot: () =>
               this.host.HistoryAutoTaggerImportTags?.(parent) ??
               Promise.reject(new Error("Import unavailable.")),
@@ -2165,7 +2186,9 @@ export class Phase4Commands {
           this.manager?.refresh();
         },
         proposals: targets,
-        export: (name, chunks) => storage.export(name, chunks, parent),
+        export: async (name, chunks) => {
+          await storage.export(name, chunks, parent);
+        },
         importSnapshot: () =>
           this.host.HistoryAutoTaggerImportTags?.(parent) ??
           Promise.reject(new Error("Native snapshot import is unavailable.")),

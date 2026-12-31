@@ -15,6 +15,7 @@ export function classificationCompletion(proposal: Proposal) {
       (d) => !d.valid || d.status === "unresolved",
     ) ||
     proposal.dimensional?.unresolved ||
+    proposal.chronology?.status === "partial" ||
     proposal.result.conflicts.length ||
     proposal.invalidIds.length ||
     (coverage && !coverage.complete)

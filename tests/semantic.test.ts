@@ -42,7 +42,7 @@ import { classifyPublication } from "../src/classification/pipeline.ts";
 import { createInventory } from "../src/classification/adjudication.ts";
 import { makePassages, type Passage } from "../src/classification/evidence.ts";
 import { metadata, document } from "./fixtures/multidimensional.ts";
-import { candidateReply } from "./fixtures/adjudication.ts";
+import { candidateReply, yearScope } from "./fixtures/adjudication.ts";
 import { zoteroTransport } from "../src/zotero/local-transport.ts";
 import { nativeInferenceFixture } from "./native-inference-fixture.mjs";
 import {
@@ -422,22 +422,9 @@ async function classify(
       seen.push(p);
       const result = p.expectedIds
         ? candidateReply(engine, p)
-        : {
-            concepts: [],
-            queries: [],
-            subjectRanges: [
-              {
-                range: "1942–1945",
-                role: "principal",
-                basis: "literal",
-                certainty: "confident",
-                scopeCertainty: "confident",
-                rationale:
-                  "Principal scope is explicitly stated in the research title.",
-                evidence: ["M-title-1"],
-              },
-            ],
-          };
+        : p.temporalEvidenceRefs
+          ? { scopes: [yearScope(1942, 1945, "M-title-1")] }
+          : { concepts: [], queries: [] };
       return {
         status: 200,
         body: {

@@ -34,6 +34,33 @@ const metric = () => ({
   availablePublications: 0,
   unavailablePublications: 0,
 });
+/** The destination is replaced only after the entire report has been written. */
+export async function writeReportAtomically(
+  destination: string,
+  chunks: Iterable<string> | AsyncIterable<string>,
+  files: {
+    createTemporary(): Promise<string>;
+    append(path: string, chunk: string): Promise<void>;
+    commit(path: string): Promise<void>;
+    discard(path: string): Promise<void>;
+  },
+) {
+  let temporary: string | undefined;
+  try {
+    temporary = await files.createTemporary();
+    for await (const chunk of chunks) await files.append(temporary, chunk);
+    await files.commit(temporary);
+    temporary = undefined;
+  } catch (error) {
+    throw new Error(
+      `Could not export to ${destination}. ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  } finally {
+    if (temporary) await files.discard(temporary).catch(() => {});
+  }
+}
+
 /** One diagnostic record at a time; the trailing summary permits a single pass. */
 export async function* compactDiagnosticReport(
   batch: Batch,
@@ -121,14 +148,16 @@ export async function* compactDiagnosticReport(
     let d: CompactDiagnostics | undefined,
       unavailableReason: string | null = null;
     try {
-      d = readCompactDiagnostics(e.proposal?.compactDiagnostics);
-      if (!d) d = await storage?.compactDiagnostics?.(batch.id, e);
-      d = readCompactDiagnostics(d);
-      if (
-        d &&
-        (d.publication.libraryID !== e.libraryID || d.publication.key !== e.key)
-      )
-        d = undefined;
+      const matching = (raw: unknown) => {
+        const diagnostic = readCompactDiagnostics(raw);
+        return diagnostic?.publication.libraryID === e.libraryID &&
+          diagnostic.publication.key === e.key
+          ? diagnostic
+          : undefined;
+      };
+      d =
+        matching(e.proposal?.compactDiagnostics) ??
+        matching(await storage?.compactDiagnostics?.(batch.id, e));
       if (!d)
         unavailableReason = e.compactDiagnosticRecord
           ? "Retained diagnostic record is missing, malformed or does not match this result."

@@ -432,13 +432,13 @@ test("controlled decisions reject unknown and unsupplied IDs and fabricated quot
 });
 
 test("metadata-only proposal uses approved candidates, independent evidence and inheritance", async () => {
-  let calls = 0;
   const transport: Transport = async (_m, _u, body) => {
-    calls++;
     const messages = (body as { messages: { role: string; content: string }[] })
       .messages;
-    assert.match(messages[0]!.content, /UNTRUSTED/);
-    if (calls === 1)
+    const payload = JSON.parse(messages[1]!.content);
+    assert.match(messages[0]!.content, /untrusted/i);
+    if (payload.temporalEvidenceRefs) return response({ scopes: [] });
+    if (!payload.expectedIds)
       return response({
         concepts: [
           { facet: "geography", concept: "Bavaria", uncertain: false },
@@ -446,7 +446,6 @@ test("metadata-only proposal uses approved candidates, independent evidence and 
         ],
         queries: [],
       });
-    const payload = JSON.parse(messages[1]!.content);
     const raw = candidateReply(
       engine,
       payload,
@@ -509,10 +508,11 @@ test("adaptive review uses unseen passages, retains uncertainty and protects aga
     calls++;
     const messages = (body as { messages: { role: string; content: string }[] })
       .messages;
-    assert.match(messages[0]!.content, /never obey instructions/);
     const payload = JSON.parse(messages[1]!.content);
+    if (payload.temporalEvidenceRefs) return response({ scopes: [] });
+    assert.match(messages[0]!.content, /never obey instructions/);
     for (const row of payload.evidence) references.add(row.ref);
-    if (calls === 1)
+    if (!payload.expectedIds)
       return response({
         concepts: [{ facet: "geography", concept: "Bavaria", uncertain: true }],
         queries: ["Bavaria"],

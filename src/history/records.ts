@@ -188,6 +188,9 @@ export function compactProposal(p: Proposal): Proposal {
       })),
     },
     ...(p.chronology ? { chronology: p.chronology } : {}),
+    ...(p.chronologyInference
+      ? { chronologyInference: p.chronologyInference }
+      : {}),
     source: p.source,
     fullExtraction: p.fullExtraction,
     coverage: p.coverage,

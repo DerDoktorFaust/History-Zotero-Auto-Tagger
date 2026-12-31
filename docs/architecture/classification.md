@@ -210,7 +210,7 @@ with incidental score 1 marked `direct_only` so it need not veto valid inheritan
 These local tests reduce identifiable mistakes but do not implement a universal
 semantic proof that a passage supports a term.
 
-## Chronology as a dedicated problem
+## Calendar scope
 
 Dates can describe publication, cited scholarship, background, reception or the
 historical object being investigated. Calendar classification therefore needs
@@ -222,15 +222,37 @@ numeric, decade, ordinal-century, English/German natural-language range,
 approximate and open expressions, including BCE/CE markers. It handles forms
 such as “between 1882 and 1894”, “from 1882 to 1894”, “1880s” and explicitly named
 centuries. Unsupported language or ambiguous expressions can fail parsing.
+Each new classification runs a chronology-only request before topical analysis.
+It shares the publication time and request budget and reserves at most one recovery.
+The model returns typed interval endpoints and offered evidence references. The
+validator maps supported intervals to canonical calendar tags and ancestors.
+Topical requests omit calendar candidates and temporal output. Validated named
+periods can supply independently dated conservative evidence through the same
+mapping rules without another request. Review diagnostics retain chronology
+request counts, elapsed time, and outcome across provider modes.
+Existing connection profiles use this workflow automatically. Saved results
+retain the original assignments and diagnostics.
+
 Historical years are positive integers plus era; year zero is prohibited.
 Temporal interval arithmetic uses `BCE -> 1-year`, `CE -> year`, keeping 1 BCE
 and 1 CE adjacent. Vocabulary interval lookup uses signed historical endpoints;
 no historical year zero is introduced by either representation.
 
-Claims include role, evidence, certainty of endpoints and scope, basis,
-continuity, precision/granularity and boundary information. The substantive roles
-are principal, secondary, historiographical and reception; the last two require
-that scholarship/reception is itself investigated. Background, incidental,
+The dedicated request asks for endpoints and evidence references. Each endpoint
+states its unit, value, era and qualifier. An unknown endpoint represents open
+or unverified coverage, and a point repeats its endpoint. Separate rows represent
+disjoint intervals. The adapter supplies the internal version 2 representation,
+including the proposed substantive role and inclusive boundary convention. The
+validator derives effective precision and calendar granularity from the
+expression and evidence. The same mapper still understands earlier recorded
+date strings. Source-date recognition normalizes Unicode decimal digits and
+preserves the original citation. Font-specific private-use numbers need
+independently verified readable evidence.
+
+The internal representation also retains role, certainty, basis and continuity.
+Principal, secondary,
+historiographical and reception roles can support coverage, with the last two
+requiring that the work investigates scholarship or reception itself. Background, incidental,
 publication and uncertain roles are excluded from substantive mapping. Publication
 context, bibliography, archival identifiers and ineligible secondary text cannot
 supply principal endpoints. `principalFrameConstraints` detects explicit title
@@ -252,9 +274,9 @@ for each temporal claim:
     reject unsupported, contradictory, discontinuous or out-of-frame scope
     if open: map only a supported exact approved open bin, else withhold
     else choose approved overlapping bins at supported precision:
-        exact narrow scope up to 50 years -> decades where available
+        exact narrow scope up to 50 inclusive years -> decades where available
         broad or century scope -> centuries, without blanket decade expansion
-        approximate scope -> safe coarse bins with a 10-year boundary buffer
+        approximate or uncertain endpoints -> coarse support with boundary safeguards
     retain mapped/excluded/withheld trace and source provenance
 corroborate supported principal bins and conservative fallbacks where warranted
 preserve deterministic calendar results and required ancestors
@@ -264,8 +286,14 @@ The fine/coarse rule also prevents broad century proof from promoting a containe
 short hypothesis to decades. If decades do not cover a validated interval's
 portion in a century, the mapper retains the relevant coarser bin. Explicit
 century expressions nominate only the stated century labels; separate centuries
-do not fill the gap. Approximate endpoints are not made precise. Exclusive
-boundaries require explicit source support before adjusting endpoints.
+do not fill the gap. Explicit authorial evidence can verify a model's proposed
+approximate years. Genuinely approximate continuous coverage supports only the
+centuries reached by its conservatively buffered interior. Exclusive boundaries
+require explicit source support before adjusting endpoints.
+The main mapper and observed-year recovery share the inclusive span policy.
+A verified century can be retained when narrower coverage or exact endpoints remain
+uncertain. In that case chronology can be partial while the verified tags remain
+available for review.
 
 `mapSupportedPrincipalBins` can recover independently dated principal bins without
 inventing exact continuous ranges. `calendarScopeFallback` is narrower still:

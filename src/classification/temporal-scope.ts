@@ -47,6 +47,7 @@ export interface TemporalScopeTrace {
   mappedIds: string[];
   excludedIds: string[];
   boundaryNotice?: string;
+  partial?: boolean;
 }
 /** Monotonic ordinal used for interval arithmetic; the historical inputs never
  * contain year zero. Adjacent 1 BCE and 1 CE remain one year apart. */
@@ -57,6 +58,29 @@ export function temporalYear(ordinal: number): HistoricalYear {
     ? { year: 1 - ordinal, era: "BCE" }
     : { year: ordinal, era: "CE" };
 }
+export const temporalSpanYears = (start: HistoricalYear, end: HistoricalYear) =>
+  temporalOrdinal(end) - temporalOrdinal(start) + 1;
+
+/** Unicode decimal digits have defined values. Private-use glyphs are
+ * font-specific. Mask affected tokens in the parsing view and keep the original evidence. */
+export function normalizeTemporalNumerals(text: string): string {
+  return text
+    .replace(/\p{Decimal_Number}+/gu, (sequence) =>
+      Array.from(sequence, (digit) => {
+        const code = digit.codePointAt(0)!;
+        if (code >= 0x30 && code <= 0x39) return digit;
+        let first = code;
+        while (/\p{Decimal_Number}/u.test(String.fromCodePoint(first - 1)))
+          first--;
+        return String((code - first) % 10);
+      }).join(""),
+    )
+    .replace(
+      /[\p{Decimal_Number}\p{Co}]*\p{Co}[\p{Decimal_Number}\p{Co}]*/gu,
+      "�",
+    );
+}
+
 const eraOf = (value: string) =>
   /^(?:BC|v\.)/iu.test(value) ? ("BCE" as const) : ("CE" as const);
 const ordinals = [
@@ -111,7 +135,7 @@ const germanOrdinals = [
   "einundzwanzigst",
 ];
 function temporalText(value: string): string {
-  return value
+  return normalizeTemporalNumerals(value)
     .normalize("NFKC")
     .trim()
     .replace(/\s+/gu, " ")
@@ -159,8 +183,11 @@ export function temporalScopeExpressions(value: string): TemporalExpression[] {
       "",
     )
     .replace(/\b(?:to|through) the /giu, (v) => v.replace("the ", ""));
+  const approximation =
+    "(?:(?:c\\.|ca\\.|circa|about|approximately|around|roughly|approx\\.?|um|etwa|ungefähr)\\s*)?";
+  const endpoint = `${approximation}\\b\\d{1,4}(?:s|er(?: Jahre)?)?(?:\\s*${era})?\\b`;
   const patterns = [
-    `(?:c\\.|ca\\.|circa|about|approximately|um|etwa|ungefähr)?\\s*\\b\\d{1,4}(?:s|er(?: Jahre)?)?(?:\\s*${era})?\\s*(?:–|—|-|to|through|bis)\\s*\\d{1,4}(?:s|er(?: Jahre)?)?(?:\\s*${era})?\\b`,
+    `${endpoint}\\s*(?:–|—|-|to|through|bis)\\s*${endpoint}`,
     `${ordinal}(?:\\s*(?:century|Jahrhundert)?\\s*(?:–|—|-|to|through|bis|and|und)\\s*${ordinal})?\\s*(?:centuries|century|Jahrhunderte|Jahrhundert)(?:\\s*${era})?`,
   ];
   expressions.push(
@@ -171,6 +198,22 @@ export function temporalScopeExpressions(value: string): TemporalExpression[] {
       }),
     ),
   );
+  for (const m of text.matchAll(
+    /(?<![\p{L}\p{N}])(?:[1-9]\d{2,3}s|[1-9]\d{2,3}er(?: Jahre)?)(?![\p{L}\p{N}])/giu,
+  )) {
+    // The surrounding era and ranges are handled by the interval extractor.
+    // A decade in a sentence is a separate point of evidence only when it
+    // isn't part of a larger range or followed by a BCE marker.
+    const before = text.slice(0, m.index);
+    const after = text.slice(m.index + m[0].length);
+    if (
+      /(?:–|—|-|\b(?:to|through|bis))\s*$/iu.test(before) ||
+      /^\s*(?:–|—|-|BCE?\b|v\.\s*Chr|to\b|through\b|bis\b)/iu.test(after)
+    )
+      continue;
+    const parsed = parseTemporalExpression(m[0]);
+    if (parsed) expressions.push(parsed);
+  }
   return expressions;
 }
 
@@ -196,7 +239,7 @@ export function parseTemporalExpression(
   }
 
   const approximateMarker =
-    /(?:^|(?<=[\s–—-]))(?:c\.|ca\.|circa|about|approximately|approx\.?|um|etwa|ungefähr)\s*/giu;
+    /(?:^|(?<=[\s–—-]))(?:c\.|ca\.|circa|about|approximately|around|roughly|approx\.?|um|etwa|ungefähr)\s*/giu;
   const approximate = approximateMarker.test(text);
   text = text.replace(approximateMarker, " ").trim();
   text = text.replace(/^(?:AD|CE)\s+(.+)$/iu, "$1 CE");
@@ -311,6 +354,27 @@ export function parseTemporalExpression(
       precision: approximate ? "approximate" : "decade",
     };
   }
+  const mixed =
+    /^(\d{3,4})(s|er(?: Jahre)?)?\s*(?:–|—|-|to|through|bis)\s*(\d{3,4})(s|er(?: Jahre)?)?(?:\s*(CE|AD))?$/iu.exec(
+      text,
+    );
+  if (mixed && Boolean(mixed[2]) !== Boolean(mixed[4])) {
+    const left = Number(mixed[1]);
+    const right = Number(mixed[3]);
+    if (
+      !left ||
+      !right ||
+      left > right ||
+      (mixed[2] && left % 10 !== 0) ||
+      (mixed[4] && right % 10 !== 0)
+    )
+      return;
+    return {
+      start: { year: left, era: "CE" },
+      end: { year: right + (mixed[4] ? 9 : 0), era: "CE" },
+      precision: approximate ? "approximate" : "decade",
+    };
+  }
   const interval = new RegExp(
     `^(\\d{1,4})\\s*(${marker})?\\s*(?:–|—|-|to|through|bis)\\s*(\\d{1,4})\\s*(${marker})?$`,
     "iu",
@@ -346,9 +410,10 @@ export function temporalClaimIssue(value: unknown): string | undefined {
   const r = record(value);
   if (
     !r ||
-    typeof r.range !== "string" ||
-    !r.range.trim() ||
-    r.range.length > 160 ||
+    (r.version === undefined &&
+      (typeof r.range !== "string" ||
+        !r.range.trim() ||
+        r.range.length > 160)) ||
     !Array.isArray(r.evidence) ||
     !r.evidence.length ||
     r.evidence.length > 32 ||
@@ -356,6 +421,30 @@ export function temporalClaimIssue(value: unknown): string | undefined {
     new Set(r.evidence).size !== r.evidence.length
   )
     return "Malformed temporal claim or evidence references";
+  if (r.version !== undefined) {
+    if (r.version !== 2) return "Unsupported temporal contract version";
+    if (
+      typeof r.subject !== "string" ||
+      !r.subject.trim() ||
+      r.subject.length > 160 ||
+      !parseTemporalEndpoint(r.start) ||
+      !parseTemporalEndpoint(r.end) ||
+      [
+        "basis",
+        "certainty",
+        "scopeCertainty",
+        "continuity",
+        "boundary",
+        "namedPeriodIds",
+        "rationale",
+      ].some((key) => r[key] === undefined) ||
+      r.precision !== undefined ||
+      r.range !== undefined ||
+      r.calendar !== undefined ||
+      r.granularity !== undefined
+    )
+      return "Malformed version 2 temporal claim or endpoint";
+  }
   if (
     r.calendar !== undefined &&
     r.calendar !== null &&
@@ -426,7 +515,179 @@ export interface ChronologySummary {
   boundaryNotices: number;
 }
 export const TEMPORAL_SCOPE_INSTRUCTION =
-  "Establish parent-publication historical subjectRanges in this existing request. For each range return {range,calendar:{startCentury:integer,endCentury:integer,era:CE|BCE|not_applicable,startBoundary:whole|early|mid|late|end,endBoundary:whole|early|mid|late|end},role:principal|secondary|historiographical|reception|background|contextual|incidental|publication|uncertain,basis:literal|synthesized,certainty:confident|uncertain,scopeCertainty:confident|uncertain,precision:year|decade|century|approximate|open,continuity:continuous|discontinuous|point|unknown,granularity:auto|decade|century,boundary:inclusive|exclusive,namedPeriodIds:[],rationale,evidence:[offered ref]}. Prefer calendar integer century and era values for century scope, with range as a short human-readable description. For year/decade/open scope, set calendar.startCentury and calendar.endCentury to 0, era to not_applicable and both boundaries to whole; these are unused fields, not a historical year zero. Century qualifiers never assert precise years. Use at most 32 offered evidence references. Use actual era-qualified years, ranges, literal century/decade expressions, circa dates or open expressions (since/after/before/until); never invent endpoints from named periods, events or publication dates. Separate disjoint intervals. Continuous treatment needs explicit source scope, not earliest/latest mentions. Scope certainty concerns substantive investigation; endpoint certainty is separate. Principal/secondary/historiographical/reception are assignable only when independently investigated; the history of scholarship or reception must itself be the object of study. Broad surveys use centuries; narrow intervals up to 50 years may use approved decades, while independently substantial subperiods of broad surveys require separate ranges. Approximate boundaries permit only conservative coarse mapping; open scopes retain uncertainty without extending to the present. Report strong named historical periods with canonical IDs and cited contextual evidence; date overlap never establishes a named period or its full conventional duration. Software maps validated calendar scope deterministically; do not reject already verified calendar bins because they need no independent term-level review. Publication metadata dates, reviewer dates, bibliographies, contributor biographies and contextual comparisons do not establish subject chronology. Use only offered evidence references.";
+  "Return historical subjectRanges using temporal contract version 2. Give each row a short subject label, start and end as {unit:year|decade|century|unknown,value:integer,era:CE|BCE|unknown,qualifier:whole|early|mid|late|end|approximate}, role, basis, certainty, scopeCertainty, continuity, boundary, namedPeriodIds, a brief rationale, and offered evidence refs. Use the first year for a CE decade (1930 for the 1930s) and the ordinal for a century (20 for the twentieth century). A point repeats its endpoint. For an open or unverified endpoint use {unit:unknown,value:0,era:unknown,qualifier:whole}. Never use a historical year zero. Put dates in endpoint fields and let software derive precision and granularity. Separate disjoint intervals and independently investigated chapters or subperiods. Continuous coverage requires explicit scope evidence. A date list, publication date, bibliography, contextual comparison, or conventional period extent does not establish coverage. A well-supported century can be stated even if exact years are uncertain. Use substantive authorial scope and dated research excerpts to distinguish investigated periods from background. Named periods still need cited evidence; never invent their endpoints. Cite a short list of refs from temporalEvidenceRefs and preserve uncertain or open boundaries without extending them to the present.";
+
+export const TEMPORAL_ENDPOINT_QUALIFIERS = [
+  "whole",
+  "early",
+  "mid",
+  "late",
+  "end",
+  "approximate",
+] as const;
+type TemporalEndpoint =
+  | { unit: "unknown" }
+  | {
+      unit: "year" | "decade" | "century";
+      value: number;
+      era: HistoricalYear["era"];
+      qualifier: (typeof TEMPORAL_ENDPOINT_QUALIFIERS)[number];
+    };
+
+function parseTemporalEndpoint(value: unknown): TemporalEndpoint | undefined {
+  const e = record(value);
+  if (!e) return;
+  if (e.unit === "unknown")
+    return e.value === 0 && e.era === "unknown" && e.qualifier === "whole"
+      ? { unit: "unknown" }
+      : undefined;
+  if (
+    (e.unit !== "year" && e.unit !== "decade" && e.unit !== "century") ||
+    (e.era !== "CE" && e.era !== "BCE") ||
+    typeof e.value !== "number" ||
+    !Number.isSafeInteger(e.value) ||
+    e.value < 1 ||
+    e.value > (e.unit === "century" ? 50 : 9999) ||
+    !TEMPORAL_ENDPOINT_QUALIFIERS.includes(
+      e.qualifier as (typeof TEMPORAL_ENDPOINT_QUALIFIERS)[number],
+    )
+  )
+    return;
+  if (e.unit === "decade" && (e.era !== "CE" || e.value % 10 !== 0)) return;
+  return {
+    unit: e.unit,
+    value: e.value,
+    era: e.era,
+    qualifier: e.qualifier as (typeof TEMPORAL_ENDPOINT_QUALIFIERS)[number],
+  };
+}
+
+function endpointBound(
+  endpoint: TemporalEndpoint,
+  start: boolean,
+): HistoricalYear | undefined {
+  if (endpoint.unit === "unknown") return;
+  const { unit, value, era } = endpoint;
+  const year =
+    unit === "year"
+      ? value
+      : unit === "decade"
+        ? value + (start ? 0 : 9)
+        : era === "CE"
+          ? start
+            ? (value - 1) * 100 + 1
+            : value * 100
+          : start
+            ? value * 100
+            : (value - 1) * 100 + 1;
+  return { year, era };
+}
+
+function parseVersionedTemporalClaim(
+  row: Record<string, unknown>,
+): TemporalExpression | undefined {
+  const a = parseTemporalEndpoint(row.start);
+  const b = parseTemporalEndpoint(row.end);
+  if (!a || !b) return;
+  const start = endpointBound(a, true);
+  const end = endpointBound(b, false);
+  if (!start && !end) return;
+  if (!start || !end) {
+    const line = start ?? end!;
+    const bound =
+      row.boundary === "exclusive"
+        ? temporalYear(temporalOrdinal(line) + (start ? 1 : -1))
+        : line;
+    return {
+      ...(start ? { start: bound } : { end: bound }),
+      precision: "open",
+      qualifiedBoundaries: [a, b].some(
+        (e) =>
+          e.unit !== "unknown" &&
+          (e.unit !== "year" || e.qualifier !== "whole"),
+      ),
+    };
+  }
+  if (temporalOrdinal(start) > temporalOrdinal(end)) return;
+  if (a.unit === "century" && b.unit === "century" && a.era === b.era)
+    return {
+      start,
+      end,
+      precision: "century",
+      centuryEra: a.era,
+      centuries: Array.from(
+        { length: Math.abs(b.value - a.value) + 1 },
+        (_, i) => (a.era === "CE" ? a.value + i : a.value - i),
+      ),
+      qualifiedBoundaries: a.qualifier !== "whole" || b.qualifier !== "whole",
+    };
+  if (a.unit === "unknown" || b.unit === "unknown") return;
+  const qualified = a.qualifier !== "whole" || b.qualifier !== "whole";
+  return {
+    start,
+    end,
+    precision:
+      qualified || a.unit === "century" || b.unit === "century"
+        ? "approximate"
+        : a.unit === "decade" || b.unit === "decade"
+          ? "decade"
+          : "year",
+    qualifiedBoundaries: qualified,
+  };
+}
+
+export function temporalClaimLabel(row: Record<string, unknown>): string {
+  if (row.version !== 2)
+    return typeof row.range === "string"
+      ? row.range.slice(0, 160)
+      : "Invalid expression";
+  const label =
+    typeof row.subject === "string"
+      ? row.subject.slice(0, 160)
+      : "Invalid subject";
+  const display = (endpoint: unknown) => {
+    const e = parseTemporalEndpoint(endpoint);
+    if (!e || e.unit === "unknown") return "unknown";
+    const qualifier = e.qualifier === "whole" ? "" : e.qualifier + " ";
+    const unit =
+      e.unit === "century" ? " century" : e.unit === "decade" ? "s" : "";
+    return `${qualifier}${e.value}${unit} ${e.era}`;
+  };
+  return `${label} (${display(row.start)} to ${display(row.end)})`;
+}
+
+/** Read older plain-mode replies. Accept one clearly separated expression,
+ * never choose from a list of candidate dates or arbitrary prose. */
+function parseLegacyTemporalRange(
+  range: string,
+): TemporalExpression | undefined {
+  const direct = parseTemporalExpression(range);
+  if (direct) return direct;
+  const text = range.trim();
+  const delimited = /^([^,():]+)[,:]\s*(.+)$|^([^()]+)\s+\(([^()]+)\)$/u.exec(
+    text,
+  );
+  const prefix = /^(\d{3,4}\s*[–—-]\s*\d{3,4})\s+(\p{L}.*)$/u.exec(text);
+  const suffix = /^(\p{L}.*?)\s+(\d{3,4}\s*[–—-]\s*\d{3,4})$/u.exec(text);
+  const labeled = delimited ?? prefix ?? suffix;
+  if (!labeled) return;
+  const left = (labeled[1] ?? labeled[3])!.trim();
+  const right = (labeled[2] ?? labeled[4])!.trim();
+  for (const [label, dates] of [
+    [left, right],
+    [right, left],
+  ] as const) {
+    if (
+      /[\p{L}]/u.test(label) &&
+      !/\d|\b(?:centur\w*|Jahrhundert\w*|BCE|CE|excluding|except|not|no|before|after|until|since)\b/iu.test(
+        label,
+      )
+    ) {
+      const parsed = parseTemporalExpression(dates);
+      if (parsed) return parsed;
+    }
+  }
+}
 
 /** Structured values use conventional century labels, not precise boundary years. */
 function structuredCentury(value: unknown): TemporalExpression | undefined {
@@ -458,9 +719,11 @@ function structuredCentury(value: unknown): TemporalExpression | undefined {
 export function parseTemporalClaim(
   row: Record<string, unknown>,
 ): TemporalExpression | undefined {
+  if (row.version !== undefined)
+    return row.version === 2 ? parseVersionedTemporalClaim(row) : undefined;
   const literal =
     typeof row.range === "string"
-      ? parseTemporalExpression(row.range)
+      ? parseLegacyTemporalRange(row.range)
       : undefined;
   if (
     row.calendar === undefined ||
@@ -469,15 +732,19 @@ export function parseTemporalClaim(
   )
     return literal;
   const structured = structuredCentury(row.calendar);
+  if (!structured || !literal) return structured;
+  if (literal.centuries)
+    return JSON.stringify(literal.centuries) ===
+      JSON.stringify(structured.centuries) &&
+      literal.centuryEra === structured.centuryEra
+      ? structured
+      : undefined;
+  if (!literal.start || !literal.end) return;
   if (
-    !structured ||
-    (literal &&
-      (JSON.stringify(literal.centuries) !==
-        JSON.stringify(structured.centuries) ||
-        literal.centuryEra !== structured.centuryEra))
+    temporalOrdinal(literal.start) >= temporalOrdinal(structured.start!) &&
+    temporalOrdinal(literal.end) <= temporalOrdinal(structured.end!)
   )
-    return;
-  return structured;
+    return literal;
 }
 
 function emptyCentury(value: unknown): boolean {

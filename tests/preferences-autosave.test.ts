@@ -685,3 +685,25 @@ test("8C.1.1 malformed saved embedding settings remain repairable and cannot rev
   );
   await restarted.close();
 });
+
+test("legacy chronology choices are ignored without resetting saved connections", () => {
+  const key = "extensions.history-zotero-auto-tagger.connections";
+  const profile = newProfile("existing");
+  const saved = JSON.stringify({
+    version: 1,
+    activeId: profile.id,
+    profiles: [
+      {
+        ...profile,
+        modelIdentifier: "saved-model",
+        chronologyArchitecture: "combined",
+      },
+    ],
+  });
+  const decoded = readProfiles({
+    get: (name) => (name === key ? saved : undefined),
+  });
+  assert.equal(decoded.activeId, profile.id);
+  assert.equal(decoded.profiles[0]?.modelIdentifier, "saved-model");
+  assert.ok(!Object.hasOwn(decoded.profiles[0]!, "chronologyArchitecture"));
+});

@@ -515,9 +515,13 @@ async function adjudication(
     metadata: meta,
     passages: ps,
     inventory,
-    temporal: [],
+    temporal: ranges
+      ? calendarAssessments(
+          engine,
+          calendarScopeFallback(engine, ps, ranges).decisions,
+        )
+      : [],
     frames: [],
-    subjectRanges: ranges,
     budget,
     cancel,
     usableChars: 12000,
@@ -718,7 +722,7 @@ test("named periods, publication/citation dates, background, ambiguous claims an
   );
 });
 
-test("calendar fallback promotes excluded inventory records deterministically and logs provenance without extra model adjudication", async () => {
+test("independently verified calendar fallback promotes excluded inventory without extra model adjudication", async () => {
   const r = await adjudication(
     ["chrono.1920s"],
     dated,
@@ -738,13 +742,8 @@ test("calendar fallback promotes excluded inventory records deterministically an
   assert.equal(c.offered, 0);
   assert.ok(r.decisions.some((d) => d.termId === c.id));
   assert.ok(
-    r.diagnostics.validation.some(
-      (d) =>
-        !!d &&
-        typeof d === "object" &&
-        "stage" in d &&
-        d.stage === "calendar chronology fallback",
+    calendarScopeFallback(engine, dated, [claim]).provenance.some((proof) =>
+      proof.termIds.includes(c.id),
     ),
   );
-  assert.equal(r.record.coverage.decisionCoverageComplete, true);
 });

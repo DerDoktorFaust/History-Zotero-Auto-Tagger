@@ -300,10 +300,15 @@ export class ReviewView implements ReviewSurface {
       coverageBox.append(line);
     }
     for (const dimension of dimensions) {
+      const partialCalendar =
+        dimension.id === "chronology" &&
+        proposal.chronology?.status === "partial";
       const line = this.node(
         "p",
-        `${engine.vocabulary.facets.find((f) => f.id === dimension.id)!.name}: ${dimensionStatus(dimension)} — ${dimension.rationale}`,
-        dimension.status === "unresolved" ? "warning" : "metadata",
+        `${engine.vocabulary.facets.find((f) => f.id === dimension.id)!.name}: ${partialCalendar ? "Partially verified" : dimensionStatus(dimension)} — ${dimension.rationale}`,
+        dimension.status === "unresolved" || partialCalendar
+          ? "warning"
+          : "metadata",
       );
       line.dataset.dimension = dimension.id;
       line.dataset.status = dimension.status;
@@ -631,6 +636,12 @@ export class ReviewView implements ReviewSurface {
     telemetry.push(
       `Server-reported reasoning tokens: ${inference.reportedReasoningTokens ?? "unavailable"}`,
     );
+    if (proposal.chronologyInference) {
+      const chronology = proposal.chronologyInference;
+      telemetry.push(
+        `Dedicated chronology: ${chronology.outcome}, ${chronology.requests} requests, ${(chronology.elapsedMs / 1000).toFixed(2)} s.`,
+      );
+    }
     for (const text of telemetry) details.append(this.node("p", text));
     if (proposal.attachments?.length) {
       details.append(this.node("h3", "Source attachments"));

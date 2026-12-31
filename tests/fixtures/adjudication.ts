@@ -40,3 +40,11 @@ export function candidateReply(
     })),
   };
 }
+
+export function yearScope(start: number, end: number, ref: string) {
+  return {
+    start: { unit: "year", value: start, era: "CE", qualifier: "whole" },
+    end: { unit: "year", value: end, era: "CE", qualifier: "whole" },
+    evidence: [ref],
+  };
+}

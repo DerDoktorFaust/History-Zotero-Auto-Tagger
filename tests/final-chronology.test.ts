@@ -365,9 +365,11 @@ test("retained accepted-but-withheld and excluded calendar decisions yield to ex
     metadata,
     passages: ps,
     inventory,
-    temporal: [],
+    temporal: calendarAssessments(
+      engine,
+      mapSubjectRanges(raw, engine, ps).decisions,
+    ),
     frames: [],
-    subjectRanges: raw,
     budget: new RequestBudget({ ...proposal().settings, maxRequests: 30 }),
     cancel: new Cancellation(),
     usableChars: 30000,

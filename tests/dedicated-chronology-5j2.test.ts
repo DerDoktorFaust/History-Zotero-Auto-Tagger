@@ -29,7 +29,7 @@ import {
   LocalModelClient,
   RequestBudget,
 } from "../src/llm/client.ts";
-import { candidateReply } from "./fixtures/adjudication.ts";
+import { candidateReply, yearScope } from "./fixtures/adjudication.ts";
 import { classifyPublication } from "../src/classification/pipeline.ts";
 import { compactProposal } from "../src/history/records.ts";
 const passage = (
@@ -378,12 +378,11 @@ test("contextual named periods are protected for explicit judgment, never assign
     ),
   );
 });
-test("malformed temporal structure, unknown refs, false precision and era reversal cannot assign or bypass fallbacks", () => {
+test("malformed temporal structure, unknown refs and era reversal cannot assign or bypass fallbacks", () => {
   const ps = [passage("Historical transformations, 1933–1945")];
   for (const r of [
     claim("1933–1945", { evidence: ["unknown"] }),
     claim("1933–1945", { basis: "invented" }),
-    claim("1933–1945", { precision: "century" }),
     claim("1933–1945", { role: "invented" }),
     claim("1945–1933"),
     claim("0–44 CE"),
@@ -403,8 +402,10 @@ test("malformed temporal structure, unknown refs, false precision and era revers
   );
 });
 test("flat schema accepts coarse scope expressions while maintaining offered reference enums", () => {
-  const schema = subjectRangeSchema(["scope"], ["1933", "1945"]);
-  assert.ok(!("pattern" in schema.properties.range));
+  const schema = subjectRangeSchema(["scope"]);
+  assert.deepEqual(schema.properties.version.enum, [2]);
+  assert.ok(schema.properties.start.properties.unit.enum.includes("century"));
+  assert.ok(schema.properties.end.properties.era.enum.includes("BCE"));
   assert.deepEqual(schema.properties.evidence.items, {
     type: "string",
     enum: ["scope"],
@@ -440,7 +441,7 @@ test("exclusive boundaries require source warrant and do not fabricate year zero
 });
 
 async function pipeline(
-  claims: unknown[],
+  scopes: unknown[],
   title = "Local institutions, 1933–1945",
 ) {
   const m = {
@@ -484,11 +485,11 @@ async function pipeline(
           {
             finish_reason: "stop",
             message: {
-              content: JSON.stringify({
-                concepts: [],
-                queries: [],
-                subjectRanges: claims,
-              }),
+              content: JSON.stringify(
+                payload.temporalEvidenceRefs
+                  ? { scopes }
+                  : { concepts: [], queries: [] },
+              ),
             },
           },
         ],
@@ -517,9 +518,7 @@ async function pipeline(
   return { p, offered };
 }
 test("mapped calendar bins survive ordinary admission budgets without individual LLM decisions; publication forms and compact history survive", async () => {
-  const { p, offered } = await pipeline([
-    claim("1933–1945", { evidence: ["M-title-1"] }),
-  ]);
+  const { p, offered } = await pipeline([yearScope(1933, 1945, "M-title-1")]);
   for (const id of [
     "chrono.1930s",
     "chrono.1940s",
@@ -538,8 +537,11 @@ test("mapped calendar bins survive ordinary admission budgets without individual
 });
 test("valid calendar coverage completes while unresolved open scope remains diagnosed", async () => {
   const { p } = await pipeline([
-    claim("1933–1945", { evidence: ["M-title-1"] }),
-    claim("since 1933", { evidence: ["M-abstract-1"] }),
+    yearScope(1933, 1945, "M-title-1"),
+    {
+      ...yearScope(1933, 1945, "M-abstract-1"),
+      end: { unit: "unknown", value: 0, era: "unknown", qualifier: "whole" },
+    },
   ]);
   assert.ok(p.result.assignedTermIds.includes("chrono.1940s"));
   assert.ok(["partial", "not_fully_evaluated"].includes(p.chronology!.status));
@@ -548,33 +550,13 @@ test("valid calendar coverage completes while unresolved open scope remains diag
     true,
   );
 });
-test("later scope evidence takes precedence over a simultaneous calendar negative while retaining raw judgment", async () => {
+test("topical adjudication cannot add unsolicited calendar scopes", async () => {
   const ps = [passage("Historical transformations, 1933–1945")];
-  const inventory = createInventory(
-    engine,
-    [
-      {
-        facet: "chronology",
-        candidates: [
-          {
-            id: "chrono.1940s",
-            rank: 1,
-            score: 1,
-            priority: true,
-            signals: [],
-          },
-        ],
-      },
-    ],
-    ps,
-    false,
-    [],
-  );
   const result = await adjudicate({
     engine,
     metadata,
     passages: ps,
-    inventory,
+    inventory: createInventory(engine, [], ps, false, []),
     temporal: [],
     frames: [],
     budget: new RequestBudget({
@@ -585,7 +567,8 @@ test("later scope evidence takes precedence over a simultaneous calendar negativ
     cancel: new Cancellation(),
     usableChars: 30000,
     onProgress: () => {},
-    infer: async (messages) => {
+    infer: async (messages, schema) => {
+      assert.ok(!("subjectRanges" in (schema.properties as object)));
       const payload = JSON.parse(messages[1]!.content);
       return {
         ...candidateReply(engine, payload),
@@ -593,15 +576,7 @@ test("later scope evidence takes precedence over a simultaneous calendar negativ
       };
     },
   });
-  assert.ok(
-    result.decisions.some(
-      (d) => d.termId === "chrono.1940s" && d.status === "direct",
-    ),
-  );
-  const c = inventory.find((c) => c.id === "chrono.1940s")!;
-  assert.equal(c.judgment?.score, 0);
-  assert.equal(c.adjudicationStatus, "deterministic");
-  assert.ok(c.validationIssues.some((s) => s.includes("disagreement")));
+  assert.ok(!result.decisions.some((d) => d.termId.startsWith("chrono.")));
 });
 test("era-qualified point claims cannot borrow the wrong era from adjacent dates", () => {
   const ps = [

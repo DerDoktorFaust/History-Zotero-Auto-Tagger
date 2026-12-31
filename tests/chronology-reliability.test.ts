@@ -1,4 +1,4 @@
-import { candidateReply } from "./fixtures/adjudication.ts";
+import { candidateReply, yearScope } from "./fixtures/adjudication.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -522,12 +522,9 @@ test("verified principal chronology resolves weak century evidence while preserv
       const p = JSON.parse(
         (body as { messages: { content: string }[] }).messages[1]!.content,
       );
-      if (!p.expectedIds)
-        return response({
-          concepts: [],
-          queries: [],
-          subjectRanges: literal("1942–1945"),
-        });
+      if (p.temporalEvidenceRefs)
+        return response({ scopes: [yearScope(1942, 1945, "M-title-1")] });
+      if (!p.expectedIds) return response({ concepts: [], queries: [] });
       assert.ok(
         !p.expectedIds.includes("chrono.20th-century"),
         status + rationale,
@@ -885,21 +882,7 @@ test("initial scope analysis applies explicit title-frame consistency before ret
       "This study examines 1918–1919 as historical background to wartime disability.",
   };
   const transport: Transport = async () =>
-    response({
-      concepts: [],
-      queries: [],
-      subjectRanges: [
-        {
-          range: "1918–1919",
-          role: "principal",
-          basis: "literal",
-          certainty: "confident",
-          rationale:
-            "Model incorrectly calls the background interval principal.",
-          evidence: ["M-abstract-1"],
-        },
-      ],
-    });
+    response({ scopes: [yearScope(1918, 1919, "M-abstract-1")] });
   const p = await classifyPublication(
     engine,
     metadata,
@@ -1036,12 +1019,9 @@ test("model calendar selections cannot extend independently verified principal c
     const p = JSON.parse(
       (body as { messages: { content: string }[] }).messages[1]!.content,
     );
-    if (!p.expectedIds)
-      return response({
-        concepts: [],
-        queries: [],
-        subjectRanges: literal("1942–1945"),
-      });
+    if (p.temporalEvidenceRefs)
+      return response({ scopes: [yearScope(1942, 1945, "M-title-1")] });
+    if (!p.expectedIds) return response({ concepts: [], queries: [] });
     const raw = candidateReply(engine, p);
     const row = raw.decisions.find((d) => d.id === "chrono.1930s");
     if (row) {

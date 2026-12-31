@@ -1,4 +1,4 @@
-import { candidateReply } from "./fixtures/adjudication.ts";
+import { candidateReply, yearScope } from "./fixtures/adjudication.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -257,6 +257,8 @@ test("batched classification retains regression anchors, review compatibility an
     const p = JSON.parse(
       (body as { messages: { content: string }[] }).messages[1]!.content,
     );
+    if (p.temporalEvidenceRefs)
+      return response({ scopes: [yearScope(1942, 1945, "M-title-1")] });
     if (!p.expectedIds)
       return response({
         concepts: wanted.map((id) => ({
@@ -310,6 +312,8 @@ test("focused candidate recovery preserves originals and exhaustion remains visi
     const p = JSON.parse(
       (body as { messages: { content: string }[] }).messages[1]!.content,
     );
+    if (p.temporalEvidenceRefs)
+      return response({ scopes: [yearScope(1942, 1945, "M-title-1")] });
     if (!p.expectedIds)
       return response({
         concepts: [
@@ -387,6 +391,8 @@ test("same-dimension recovery excludes hallucinated IDs without discarding valid
     const p = JSON.parse(
       (body as { messages: { content: string }[] }).messages[1]!.content,
     );
+    if (p.temporalEvidenceRefs)
+      return response({ scopes: [yearScope(1942, 1945, "M-title-1")] });
     if (!p.expectedIds) return response({ concepts: [], queries: [] });
     const raw = candidateReply(engine, p, [
       "subject.disability",
@@ -425,6 +431,8 @@ test("small output budgets retain dimension-aware opportunities and stop honestl
     const p = JSON.parse(
       (body as { messages: { content: string }[] }).messages[1]!.content,
     );
+    if (p.temporalEvidenceRefs)
+      return response({ scopes: [yearScope(1942, 1945, "M-title-1")] });
     if (!p.expectedIds) return response({ concepts: [], queries: [] });
     targets.push(p.dimensions.map((d: { id: string }) => d.id));
     return response(candidateReply(engine, p));
@@ -440,7 +448,8 @@ test("small output budgets retain dimension-aware opportunities and stop honestl
     new Cancellation(),
   );
   assert.ok(targets.some((g) => g.length > 1));
-  assert.equal(new Set(targets.flat()).size, 11);
+  assert.equal(new Set(targets.flat()).size, 10);
+  assert.ok(!targets.flat().includes("chronology"));
   assert.ok(p.dimensional?.complete);
   assert.ok(p.adjudication?.coverage.complete);
   const limited = await classifyPublication(

@@ -22,6 +22,7 @@ import {
 import {
   compactDiagnosticReport,
   diagnosticEntries,
+  writeReportAtomically,
 } from "../src/compact-report.ts";
 import {
   createInventory,
@@ -36,7 +37,7 @@ import { semanticDefaults } from "../src/semantic/settings.ts";
 import { defaultAdmissionLimits } from "../src/classification/adaptive.ts";
 import { Cancellation, LocalModelClient } from "../src/llm/client.ts";
 import { classifyPublication } from "../src/classification/pipeline.ts";
-import { candidateReply } from "./fixtures/adjudication.ts";
+import { candidateReply, yearScope } from "./fixtures/adjudication.ts";
 import type { Passage } from "../src/classification/evidence.ts";
 
 const passages: Passage[] = [
@@ -564,6 +565,11 @@ test("7A incremental queue checkpoints persist compact decisions separately and 
     ).includes("Title-level scope"),
   );
   assert.ok(b.entries.every((e) => !e.proposal?.compactDiagnostics));
+  const live = await exported(b, b.entries, storage);
+  const selected = await exported(b, [b.entries[1]!], storage);
+  assert.equal(live.evaluationSummary.diagnosticsAvailable, 2);
+  assert.equal(selected.evaluationSummary.diagnosticsAvailable, 1);
+  assert.equal(selected.publications[0]?.publication.key, b.entries[1]!.key);
   const restarted = nativeBatchStorage("/temporary", f);
   f.reads.length = 0;
   await restarted.summaries!();
@@ -873,26 +879,9 @@ test("7A real specialized pathways retain structural assignments and determinist
     );
     const response = payload.expectedIds
       ? candidateReply(engine, payload)
-      : {
-          concepts: [],
-          queries: [],
-          subjectRanges: [
-            {
-              range: "1933–1945",
-              role: "principal",
-              basis: "literal",
-              certainty: "confident",
-              scopeCertainty: "confident",
-              precision: "year",
-              continuity: "continuous",
-              granularity: "auto",
-              boundary: "inclusive",
-              namedPeriodIds: [],
-              rationale: "Explicit substantive scope",
-              evidence: ["M-abstract-1"],
-            },
-          ],
-        };
+      : payload.temporalEvidenceRefs
+        ? { scopes: [yearScope(1933, 1945, "M-abstract-1")] }
+        : { concepts: [], queries: [] };
     return {
       status: 200,
       body: {
@@ -942,6 +931,8 @@ test("7A Phase4 exposes distinct reporting levels and selected/attention exports
   const b = batch(3);
   b.entries[1]!.status = "Failed";
   let fullReads = 0;
+  let failExport = false;
+  const notices: string[] = [];
   const outputs: { name: string; value: unknown }[] = [];
   const commands = new Phase4Commands(
     {
@@ -955,14 +946,16 @@ test("7A Phase4 exposes distinct reporting levels and selected/attention exports
           return undefined;
         },
         export: async (name, chunks) => {
+          if (failExport) throw new Error("Permission denied");
           let value = "";
           for await (const c of chunks) value += c;
           outputs.push({ name, value: JSON.parse(value) });
+          return "/sandbox/" + name;
         },
       },
     },
     {
-      alert: () => {},
+      alert: (_parent, _title, text) => notices.push(text),
       confirm: () => true,
       select: (_parent, _title, _text, options, choice) => {
         assert.ok(
@@ -1013,6 +1006,14 @@ test("7A Phase4 exposes distinct reporting levels and selected/attention exports
     assert.ok(matchesReportSchema(o.value, compactReportSchema));
   await job.actions.export([b.entries[0]!], "share-safe", "selected");
   assert.equal(outputs.at(-1)!.name, "share-safe-diagnostics.json");
+  assert.equal(
+    notices.filter((text) => text.includes("Compact Diagnostics saved")).length,
+    4,
+  );
+  failExport = true;
+  await job.actions.export(b.entries, "compact", "batch");
+  assert.match(notices.at(-1) ?? "", /export failed.*Permission denied/u);
+  assert.equal(outputs.length, 5);
   const support = outputs.at(-1)!.value as Record<string, unknown>;
   assert.equal(support.reportType, "share-safe-classification-diagnostics");
   assert.equal(support.publications, 1);
@@ -1283,4 +1284,47 @@ test("7A retained proposal references can be checkpointed in another job without
     f.writes.filter((p) => p.includes("-compact-diagnostics-")).length,
     2,
   );
+});
+
+test("compact report write preserves the previous file if the async generator fails", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "compact-atomic-"));
+  try {
+    const destination = join(folder, "report.json");
+    const temporary = join(folder, "report.tmp");
+    await writeFile(destination, '"previous valid JSON"');
+    const output = {
+      createTemporary: async () => {
+        await writeFile(temporary, "");
+        return temporary;
+      },
+      append: (path: string, text: string) =>
+        writeFile(path, text, { flag: "a" }),
+      commit: (path: string) => rename(path, destination),
+      discard: (path: string) => rm(path),
+    };
+    async function* broken() {
+      yield '{"unfinished":';
+      throw new Error("Synthetic generator failure");
+    }
+    await assert.rejects(
+      writeReportAtomically(destination, broken(), output),
+      /Could not export.*Synthetic generator failure/u,
+    );
+    assert.equal(
+      JSON.parse(await readFile(destination, "utf8")),
+      "previous valid JSON",
+    );
+    await assert.rejects(access(temporary));
+    const b = batch(2);
+    await writeReportAtomically(
+      destination,
+      compactDiagnosticReport(b, b.entries),
+      output,
+    );
+    const report = JSON.parse(await readFile(destination, "utf8"));
+    assert.ok(matchesReportSchema(report, compactReportSchema));
+    assert.equal(report.publications.length, 2);
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
 });

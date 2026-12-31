@@ -12,14 +12,14 @@ Definitions, relationships and attributable evidence support consistent
 organization across subjects, places, periods, methods and publication forms.
 You review the proposals and explicitly choose when to change Zotero tags.
 
-**Version 1.0.0 · algorithm 8b1.4 · vocabulary 0.2.2.**
+**Version 1.1.0 · algorithm 8b1.6 · vocabulary 0.2.2.**
 [Source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger) ·
 [GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases) ·
-[Version 1.0.0 notes](docs/releases/1.0.0.md)
+[Version 1.1.0 notes](docs/releases/1.1.0.md)
 
-Published **2026-12-29**. [Download the production XPI](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.0.0/history-zotero-auto-tagger-1.0.0.xpi)
+Published **2026-12-31**. [Download the production XPI](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.1.0/history-zotero-auto-tagger-1.1.0.xpi)
 and verify its checksum against the release notes or
-[SHA256SUMS](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.0.0/SHA256SUMS).
+[SHA256SUMS](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.1.0/SHA256SUMS).
 Installation and upgrades remain manual.
 
 [Get started](docs/user-guide/getting-started.md) ·
@@ -55,7 +55,7 @@ _A completed synthetic job is ready for review and explicit tag application; pro
    classification model. Locally available readable PDF/EPUB attachments improve
    evidence; metadata-only classification is possible.
 2. **Install the production XPI manually.** Download
-   `history-zotero-auto-tagger-1.0.0.xpi` from GitHub Releases and compare its
+   `history-zotero-auto-tagger-1.1.0.xpi` from GitHub Releases and compare its
    SHA-256 checksum with the release notes. Open **Tools → Plugins** in Zotero and drag the
    installation file into that window. Follow the host prompts. Developers can
    [build from source](docs/developer-guide/development-testing.md).
@@ -174,29 +174,30 @@ For academic use, record the project title, exact software
 version and vocabulary version, and describe your model/configuration and human
 review procedure without exposing credentials or private texts.
 
-Installation and upgrades remain manual for version 1.0. Compatible existing
-classifications and embeddings are preserved; this milestone changes no
-classification algorithm or vocabulary. Read the
+Installation and upgrades remain manual. Version 1.1.0 uses classification
+revision **8b1.6** and vocabulary **0.2.2**. Saved classifications and compatible
+embeddings remain available. Read the
 [upgrade instructions](docs/user-guide/getting-started.md#upgrade-and-preserve-your-work).
 
 ## How to Cite
 
+For version **1.1.0**, cite the [tagged release](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.1.0) using [CITATION.cff](CITATION.cff).
+
 For research using version **1.0.0**, cite the version DOI:
 
-> Goodwin, Christopher Thomas. 2026. *History Zotero Auto-Tagger*. Version 1.0.0.
+> Goodwin, Christopher Thomas. 2026. _History Zotero Auto-Tagger_. Version 1.0.0.
 > Zenodo. <https://doi.org/10.5281/zenodo.25764298>.
 
 Published **December 29, 2026**. The [Zenodo record](https://zenodo.org/records/25764298)
-preserves the source for the existing `v1.0.0` Git tag. Use
-[CITATION.cff](CITATION.cff) for machine-readable metadata and the
+preserves the source for the existing `v1.0.0` Git tag. See the
 [release notes](docs/releases/1.0.0.md) for the associated software release.
 Record vocabulary version **0.2.2** and your model, configuration and human review
 procedure alongside the software citation.
 
 The [concept DOI, 10.5281/zenodo.25764297](https://doi.org/10.5281/zenodo.25764297),
 represents **all versions** and resolves to the latest archived version. Use it
-for a general reference to the project; use the version DOI above to identify
-the software used in a reproducible study. See the
+for a general reference to the project. Identify the version used in a
+reproducible study by its tag or assigned version DOI. See the
 [archive verification](docs/planning/zenodo-metadata.md) and
 [future archival workflow](docs/developer-guide/zenodo-archiving.md).
 

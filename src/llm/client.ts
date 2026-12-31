@@ -68,10 +68,11 @@ export function fitsContext(
   messages: readonly Message[],
   settings: ModelSettings,
   schema?: Record<string, unknown>,
+  generationTokens = settings.generationTokens,
 ): boolean {
   return (
     estimateInput(messages, schema) +
-      settings.generationTokens +
+      generationTokens +
       contextMargin(settings.contextTokens) <=
     settings.contextTokens
   );
@@ -100,10 +101,14 @@ export class RequestBudget {
   get available(): boolean {
     return this.remaining > 0 && Date.now() < this.deadline;
   }
-  next(messages: readonly Message[], schema?: Record<string, unknown>): number {
+  next(
+    messages: readonly Message[],
+    schema?: Record<string, unknown>,
+    generationTokens = this.settings.generationTokens,
+  ): number {
     if (!this.available)
       throw new Error("Classification request or elapsed-time budget reached.");
-    if (!fitsContext(messages, this.settings, schema))
+    if (!fitsContext(messages, this.settings, schema, generationTokens))
       throw new Error(
         "Classification request exceeds the configured context estimate.",
       );
@@ -112,9 +117,7 @@ export class RequestBudget {
     this.metrics.estimatedInputTokens += estimated;
     this.metrics.maximumEstimatedContext = Math.max(
       this.metrics.maximumEstimatedContext,
-      estimated +
-        this.settings.generationTokens +
-        contextMargin(this.settings.contextTokens),
+      estimated + generationTokens + contextMargin(this.settings.contextTokens),
     );
     return Math.max(
       1,
@@ -247,16 +250,24 @@ export class LocalModelClient {
       disableReasoning?: boolean;
       reasoningEffort?: "none" | "low";
       retryMalformed?: boolean;
+      generationTokens?: number;
+      maxAttempts?: 1 | 2;
     } = {},
   ): Promise<Record<string, unknown>> {
     if (!this.settings.modelIdentifier.trim())
       throw new Error("Choose a local model identifier.");
-    // Only one retry per logical request. It is included in the global budget.
-    for (let attempt = 0; attempt < 2; attempt++) {
+    const attempts = options.maxAttempts ?? 2;
+    const generationTokens = Math.min(
+      options.generationTokens ?? this.settings.generationTokens,
+      this.settings.generationTokens,
+    );
+    // Every transport attempt is included in the global budget.
+    for (let attempt = 0; attempt < attempts; attempt++) {
       cancel.check();
       const timeout = budget.next(
         messages,
         this.structured ? schema : undefined,
+        generationTokens,
       );
       const start = Date.now();
       let response: TransportResponse;
@@ -280,7 +291,7 @@ export class LocalModelClient {
             model: this.settings.modelIdentifier,
             messages,
             temperature: 0.1,
-            max_tokens: this.settings.generationTokens,
+            max_tokens: generationTokens,
             stream: false,
             ...(this.structured
               ? {
@@ -360,7 +371,7 @@ export class LocalModelClient {
         reasoningEffort &&
         optionalReasoning &&
         [400, 422].includes(response.status) &&
-        attempt === 0 &&
+        attempt + 1 < attempts &&
         budget.available
       ) {
         this.rejectsReasoningControl = true;
@@ -370,7 +381,7 @@ export class LocalModelClient {
         this.structured &&
         this.settings.structuredMode !== "schema" &&
         [400, 415, 422, 501].includes(response.status) &&
-        attempt === 0 &&
+        attempt + 1 < attempts &&
         budget.available
       ) {
         this.structured = false;
@@ -378,7 +389,7 @@ export class LocalModelClient {
       }
       if (
         [429, 502, 503, 504].includes(response.status) &&
-        attempt === 0 &&
+        attempt + 1 < attempts &&
         budget.available &&
         budget.deadline - Date.now() > 1000
       ) {
@@ -410,7 +421,7 @@ export class LocalModelClient {
         if (
           options.retryMalformed !== false &&
           this.settings.structuredMode !== "schema" &&
-          attempt === 0 &&
+          attempt + 1 < attempts &&
           budget.available
         ) {
           this.structured = false;

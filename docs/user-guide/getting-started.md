@@ -4,10 +4,10 @@
 
 [Project home](../../README.md) · [Model connections](connections.md) · [Privacy and security](privacy-security.md)
 
-This guide describes version **1.0.0**, with classification revision **8b1.4** and
+This guide describes version **1.1.0**, with classification revision **8b1.6** and
 built-in vocabulary **0.2.2**. The public
 [source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
-contains the source and documentation. Version 1.0.0 uses manual XPI installation.
+contains the source and documentation. Version 1.1.0 uses manual XPI installation.
 
 ## What the plugin does
 
@@ -39,7 +39,7 @@ You need:
 
 - Zotero desktop in the declared **11.0–11.x** range.
 - A trusted production `.xpi` installation file. Download
-  `history-zotero-auto-tagger-1.0.0.xpi` from the repository's
+  `history-zotero-auto-tagger-1.1.0.xpi` from the repository's
   [Releases page](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases)
   and compare its SHA-256 checksum with the release notes before installation.
 - A running model server with an OpenAI-compatible chat-completions interface,
@@ -166,12 +166,12 @@ organization more consistent; they do not make classification infallible.
 
 ## Upgrade and preserve your work
 
-Upgrades for version 1.0 are manual. Download the production
+Upgrades are manual. Download the production
 XPI from the repository’s Releases page, verify its checksum and install it
 through **Tools → Plugins** using the same plugin identity. No automatic update
-service is configured. Version 1.0.0 retains algorithm **8b1.4** and vocabulary
-**0.2.2**; the version number alone does not invalidate saved classifications or
-compatible embeddings. Historical job version labels are preserved.
+service is configured. Version 1.1.0 uses algorithm **8b1.6** and vocabulary
+**0.2.2**. Saved classifications, historical job version labels and compatible
+embeddings remain available.
 
 1. Record your installed version and review the new version's compatibility and
    upgrade notes. Make a backup appropriate to your Zotero library **and profile**

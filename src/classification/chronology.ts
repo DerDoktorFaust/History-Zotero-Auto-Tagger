@@ -3,6 +3,9 @@ import {
   CHRONOLOGY_POLICY,
   parseTemporalExpression,
   parseTemporalClaim,
+  temporalClaimLabel,
+  normalizeTemporalNumerals,
+  temporalSpanYears,
   temporalScopeExpressions,
   temporalOrdinal,
   temporalYear,
@@ -17,6 +20,7 @@ import type { Assessment } from "../vocabulary/classification.ts";
 import type { VocabularyEngine } from "../vocabulary/engine.ts";
 import {
   normalizeQuote,
+  passageCost,
   subjectDateText,
   explicitResearchArgument,
   type Passage,
@@ -29,7 +33,8 @@ export function observedSubjectYears(passages: readonly Passage[]): string[] {
   const years = new Set<string>();
   for (const p of passages.filter(temporalEvidenceEligible)) {
     if (p.kind === "item-type" || p.kind === "contents") continue;
-    const text = p.kind === "body" ? subjectDateText(p.text) : p.text;
+    const normalized = normalizeTemporalNumerals(p.text);
+    const text = p.kind === "body" ? subjectDateText(normalized) : normalized;
     for (const match of text.matchAll(/\b(\d{3,4})\b/gu))
       if (Number(match[1]) > 0) years.add(match[1]!);
     for (const match of text.matchAll(
@@ -47,9 +52,9 @@ export function observedSubjectYears(passages: readonly Passage[]): string[] {
  * An explicit investigation of comparison/reception can itself be a subject. */
 function calendarSubjectText(p: Passage): string {
   if (!temporalEvidenceEligible(p)) return "";
-  const text = subjectDateText(p.text);
+  const text = subjectDateText(normalizeTemporalNumerals(p.text));
   return text
-    .split(/(?<=[.!?;])\s+/u)
+    .split(/(?<=[.!?;])(?<!\b(?:c|ca|approx)\.)\s+/iu)
     .filter(
       (sentence) =>
         !/\b(?:published|publication date|copyright|cited|citation|references|bibliograph\w*|source[- ]material|(?:sources?|documents?|letters?|manuscripts?) (?:dated|from)|written in|printed in|edited by|university press|ISBN|doi)\b|©|\bpp?\.\s*\d|\b\d+\s*\(\d{4}\)/iu.test(
@@ -61,7 +66,7 @@ function calendarSubjectText(p: Passage): string {
         (!/\b(?:background|incidental|brief comparison|later reception)\b/iu.test(
           sentence,
         ) ||
-          explicitResearchArgument(sentence)),
+          authorialScope(sentence)),
     )
     .join(" ");
 }
@@ -71,14 +76,41 @@ function calendarSubjectText(p: Passage): string {
 function authorialScope(text: string): boolean {
   return (
     explicitResearchArgument(text) ||
-    /\b(?:(?:this|our|the present|the) (?:study|book|work|monograph|article|chapter|essay|paper|survey|account) (?:covers|studies|spans|begins|starts|ends|ranges|places)|(?:my|our) (?:headline |principal |main )?(?:cast|focus|subject|coverage)|(?:I|we) (?:shall|will) (?:be dealing|deal|trace|examine)|starting (?:this|the) book)\b/iu.test(
+    /\b(?:(?:this|our|the present|the) (?:study|book|work|monograph|article|chapter|essay|paper|survey|account) (?:thus )?(?:examines|explores|investigates|traces|covers|studies|spans|begins|starts|ends|ranges|places|cent(?:ers|res) on|focuses on)|(?:my|our) (?:headline |principal |main )?(?:cast|focus|subject|coverage)|(?:I|we) (?:shall|will) (?:be dealing|deal|trace|examine)|starting (?:this|the) book|(?:the )?(?:main|primary|principal) focus of (?:this|the|our) (?:study|book|work|article|chapter) (?:is|concerns|lies in)|chapter (?:[1-9]\d*|[IVX]+|one|two|three|four|five|six|seven|eight|nine)(?:,\s*["“][^"”]{1,100}["”],?)? (?:is (?:a|the) (?:\p{L}+ ){0,4}(?:chapter|section) that )?(?:examines|focuses on|explores|investigates|follows|covers|begins|starts|traces|analyzes|analyses)|(?:dieses buch|dieses kapitel|diese studie|die vorliegende arbeit) (?:befasst sich mit|untersucht|behandelt|konzentriert sich auf|analysiert))\b/iu.test(
       text,
     )
   );
 }
 
+function authorialDateText(text: string, explicitOnly = false): string {
+  const sentences = text.split(
+    /(?<=[!?;]|\p{L}{2}\.)(?<!\b(?:ca|approx)\.)\s+/u,
+  );
+  return sentences
+    .filter(
+      (sentence, index) =>
+        (authorialScope(sentence) &&
+          (!explicitOnly ||
+            !/\b(?:background|incidental|brief comparison|later reception|previous research)\b/iu.test(
+              sentence,
+            ))) ||
+        // Explicit anaphora can bind a preceding explanation to the current work.
+        (!explicitOnly &&
+          /\b(?:this|our) (?:essay|chapter|article|study|book) (?:examines|explores|investigates|traces) this (?:issue|process|period|development)\b/iu.test(
+            sentences[index + 1] ?? "",
+          ) &&
+          !/\b(?:previous|earlier|prior|existing|other) (?:scholarship|studies|research)|\baccording to\b/iu.test(
+            sentence,
+          )),
+    )
+    .join(" ");
+}
+
 type ScopeProof = { passage: Passage; expressions: TemporalExpression[] };
-function authoritativeScopes(passages: readonly Passage[]): ScopeProof[] {
+function authoritativeScopes(
+  passages: readonly Passage[],
+  explicitOnly = false,
+): ScopeProof[] {
   const titles = passages.filter(
     (p) => p.kind === "title" && temporalEvidenceEligible(p),
   );
@@ -116,24 +148,35 @@ function authoritativeScopes(passages: readonly Passage[]): ScopeProof[] {
       )
     )
       return [];
-    const expressions = temporalScopeExpressions(text);
-    if (authorialScope(text)) {
+    const scopeText =
+      p.kind === "title" ||
+      extractedTitle ||
+      (!explicitOnly &&
+        (p.kind === "abstract" || purpose || p.source?.parentScope))
+        ? text
+        : authorialDateText(text, explicitOnly);
+    const expressions = temporalScopeExpressions(scopeText);
+    if (authorialScope(scopeText)) {
       // A scope can run from one dated person/event to another. Preserve only
       // those locally connected date annotations; ordinary citation parentheses
       // still pass through subjectDateText's exclusion above.
-      for (const m of p.text.matchAll(
-        /\bfrom\s+[^.!?;]{0,100}?\((?:born|died|assassinated|established|founded)(?: in)?\s+(\d{1,4}\s*(?:BCE|BC|CE|AD))\)\s+to\s+[^.!?;]{0,100}?\((?:born|died|assassinated|established|founded)(?: in)?\s+(\d{1,4}\s*(?:BCE|BC|CE|AD))\)/giu,
+      for (const m of normalizeTemporalNumerals(p.text)
+        .split(/(?<=[!?;]|\p{L}{2}\.)(?<!\b(?:ca|approx)\.)\s+/u)
+        .filter(authorialScope)
+        .join(" ")
+        .matchAll(
+          /\bfrom\s+[^.!?;]{0,100}?\((?:born|died|assassinated|established|founded)(?: in)?\s+(\d{1,4}\s*(?:BCE|BC|CE|AD))\)\s+to\s+[^.!?;]{0,100}?\((?:born|died|assassinated|established|founded)(?: in)?\s+(\d{1,4}\s*(?:BCE|BC|CE|AD))\)/giu,
+        )) {
+        const parsed = parseTemporalExpression(`${m[1]}–${m[2]}`);
+        if (parsed) expressions.push(parsed);
+      }
+      for (const m of scopeText.matchAll(
+        /\bbetween\s+((?:(?:c\.|ca\.|circa|about|approximately|around|roughly|approx\.?)\s*)?\d{1,4}(?:\s*(?:BCE|BC|CE|AD))?)\s+and\s+((?:(?:c\.|ca\.|circa|about|approximately|around|roughly|approx\.?)\s*)?\d{1,4}(?:\s*(?:BCE|BC|CE|AD))?)/giu,
       )) {
         const parsed = parseTemporalExpression(`${m[1]}–${m[2]}`);
         if (parsed) expressions.push(parsed);
       }
-      for (const m of text.matchAll(
-        /\bbetween\s+(\d{1,4}(?:\s*(?:BCE|BC|CE|AD))?)\s+and\s+(\d{1,4}(?:\s*(?:BCE|BC|CE|AD))?)/giu,
-      )) {
-        const parsed = parseTemporalExpression(`${m[1]}–${m[2]}`);
-        if (parsed) expressions.push(parsed);
-      }
-      for (const m of text.matchAll(
+      for (const m of scopeText.matchAll(
         /\b(?:begins|starts|opens)\s+in\s+(\d{1,4}(?:\s*(?:BCE|BC|CE|AD))?)[^.!?;]{0,60}?\b(?:ends|closes|concludes)\s+in\s+(\d{1,4}(?:\s*(?:BCE|BC|CE|AD))?)/giu,
       )) {
         const parsed = parseTemporalExpression(`${m[1]}–${m[2]}`);
@@ -142,6 +185,113 @@ function authoritativeScopes(passages: readonly Passage[]): ScopeProof[] {
     }
     return expressions.length ? [{ passage: p, expressions }] : [];
   });
+}
+
+/** Give high-confidence dated scope statements a small share of the existing
+ * mixed analysis packet. General document sampling fills the rest. */
+export function calendarScopePassages(
+  passages: readonly Passage[],
+  maxChars: number,
+): Passage[] {
+  const selected: Passage[] = [];
+  const sections = new Set<string>();
+  let used = 0;
+  for (const { passage } of authoritativeScopes(
+    passages.filter((p) => p.kind === "body" && authorialScope(p.text)),
+  )) {
+    if (
+      passage.kind !== "body" ||
+      !passage.section ||
+      sections.has(passage.section)
+    )
+      continue;
+    const cost = passageCost(passage);
+    if (used + cost > maxChars) continue;
+    sections.add(passage.section);
+    selected.push(passage);
+    used += cost;
+    if (selected.length === 6) break;
+  }
+  return selected;
+}
+
+/** Rank evidence for temporal inference. Scope and structural evidence enter
+ * first, with repeated headers and overlapping sections kept in proportion. */
+export function chronologyEvidence(
+  passages: readonly Passage[],
+  maxChars: number,
+): Passage[] {
+  const eligible = passages.filter(temporalEvidenceEligible);
+  const proofs = new Set(
+    authoritativeScopes(eligible).map(({ passage }) => passage.id),
+  );
+  const metadata = eligible.filter(
+    (p) => p.kind === "title" || p.kind === "abstract",
+  );
+  const body = eligible.filter(
+    (p) => p.kind !== "title" && p.kind !== "abstract",
+  );
+  const ranked = body
+    .map((p, index) => {
+      const dateText = calendarSubjectText(p);
+      const dated =
+        temporalScopeExpressions(dateText).length > 0 ||
+        /\b(?:\d{3,4}|\d{1,4}\s*(?:BCE|BC|CE|AD))\b/iu.test(dateText);
+      const boundary =
+        index < body.length * 0.18 || index >= body.length * 0.85;
+      return {
+        passage: p,
+        index,
+        score:
+          (proofs.has(p.id) ? 32 : 0) +
+          (p.kind === "contents" ? 23 : 0) +
+          (authorialScope(dateText) ? 16 : 0) +
+          (p.strategic || p.researchScope ? 10 : 0) +
+          (dated ? 9 : 0) +
+          (boundary ? 4 : 0),
+      };
+    })
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+  const selected: Passage[] = [];
+  const ids = new Set<string>();
+  const texts = new Set<string>();
+  const sections = new Map<string, number>();
+  let remaining = maxChars;
+  const add = (passage: Passage) => {
+    const signature = normalizeQuote(passage.text).toLowerCase();
+    const cost = passageCost(passage);
+    if (ids.has(passage.id) || texts.has(signature) || cost > remaining) return;
+    ids.add(passage.id);
+    texts.add(signature);
+    selected.push(passage);
+    remaining -= cost;
+  };
+  metadata.forEach(add);
+  const reserve = Math.floor(remaining / 4);
+  for (const { passage, score } of ranked) {
+    if (remaining <= reserve || score < 9) break;
+    const section = passage.section ?? passage.id;
+    const used = sections.get(section) ?? 0;
+    if (used >= 2) continue;
+    const before = selected.length;
+    add(passage);
+    if (selected.length > before) sections.set(section, used + 1);
+  }
+  // Include dated prose from across the work and preserve earlier scopes when
+  // the packet must be trimmed for a smaller model.
+  const dated = ranked
+    .filter((row) => row.score >= 9)
+    .sort((a, b) => a.index - b.index);
+  const slots = Math.min(
+    dated.length,
+    Math.max(1, Math.floor(remaining / 450)),
+  );
+  for (let i = 0; i < slots; i++) {
+    const row = dated[Math.floor(((i + 0.5) * dated.length) / slots)];
+    if (row) add(row.passage);
+  }
+  for (const row of ranked) if (row.score >= 9) add(row.passage);
+  return selected;
 }
 
 function investigatedChronology(
@@ -262,8 +412,7 @@ export function mapSubjectRanges(
   const corroboratingPoints = new Set(
     (Array.isArray(raw) ? raw : []).flatMap((value) => {
       const r = record(value);
-      const x =
-        typeof r?.range === "string" ? parseTemporalClaim(r) : undefined;
+      const x = r ? parseTemporalClaim(r) : undefined;
       if (
         !r ||
         temporalClaimIssue(r) ||
@@ -293,10 +442,7 @@ export function mapSubjectRanges(
       ? row.evidence.filter((v): v is string => typeof v === "string")
       : [];
     const trace: TemporalScopeTrace = {
-      expression:
-        typeof row?.range === "string"
-          ? row.range.slice(0, 160)
-          : "Invalid expression",
+      expression: row ? temporalClaimLabel(row) : "Invalid expression",
       role: String(row?.role ?? "unknown"),
       status: "withheld",
       reason: "",
@@ -363,9 +509,17 @@ export function mapSubjectRanges(
     const expression = parseTemporalClaim(row);
     if (!expression) {
       withhold(
-        "Malformed, reversed, ambiguous or unsupported temporal expression; year zero is prohibited",
+        row.version === 2 &&
+          record(row.start)?.unit === "unknown" &&
+          record(row.end)?.unit === "unknown"
+          ? "No verified calendar endpoints were returned"
+          : "Malformed, reversed, ambiguous or unsupported temporal expression; year zero is prohibited",
         false,
-        "Parsing failure",
+        row.version === 2 &&
+          record(row.start)?.unit === "unknown" &&
+          record(row.end)?.unit === "unknown"
+          ? "Temporal ambiguity"
+          : "Parsing failure",
       );
       continue;
     }
@@ -373,72 +527,107 @@ export function mapSubjectRanges(
     trace.start = expression.start;
     trace.end = expression.end;
     trace.continuity = String(row.continuity ?? "unspecified");
-    if (
+    const correctedPrecision =
       row.precision !== undefined &&
       row.precision !== expression.precision &&
-      row.precision !== "approximate"
-    ) {
-      withhold("Declared temporal precision contradicts the expression");
-      continue;
-    }
+      row.precision !== "approximate";
     const cited = passages.filter((p) => refs.includes(p.id));
-    if (
-      cited.length !== refs.length ||
-      cited.some((p) => !temporalEvidenceEligible(p))
-    ) {
-      withhold("Invalid, unoffered or ineligible parent-scope provenance");
+    if (cited.length !== refs.length) {
+      withhold(
+        "Parent-scope evidence references were not offered",
+        false,
+        "Evidence provenance",
+      );
       continue;
     }
-    const proof =
-      row.certainty === "confident" &&
-      scopeProofs.find(({ expressions }) =>
-        expressions.some((observed) => {
-          if (
-            !observed.start ||
-            !observed.end ||
-            !expression.start ||
-            !expression.end
-          )
-            return false;
-          const lo = temporalOrdinal(observed.start),
-            hi = temporalOrdinal(observed.end);
-          const a = temporalOrdinal(expression.start),
-            b = temporalOrdinal(expression.end);
-          const continuous =
-            !observed.centuries ||
-            observed.centuries.length ===
-              Math.abs(observed.centuries[0]! - observed.centuries.at(-1)!) + 1;
-          return (
-            continuous &&
-            ((lo === a &&
-              hi === b &&
-              (observed.precision !== "approximate" ||
-                expression.precision === "approximate" ||
-                (!!observed.centuries && !!expression.centuries))) ||
-              // Broad explicit coverage warrants contained centuries, never detailed
-              // decades or unverified exact model endpoints.
-              ((observed.precision === "century" ||
-                (!!expression.centuries &&
-                  observed.precision === "year" &&
-                  hi - lo >= 50)) &&
-                a >= lo &&
-                b <= hi &&
-                (expression.precision === "century" ||
-                  row.granularity === "century" ||
-                  b - a + 1 >= CHRONOLOGY_POLICY.maxDecadeSpanYears)))
-          );
-        }),
+    if (cited.some((p) => !temporalEvidenceEligible(p))) {
+      withhold(
+        "Cited passages are ineligible for parent chronology",
+        false,
+        "Evidence provenance",
       );
-    if (proof && !refs.includes(proof.passage.id)) {
-      refs.push(proof.passage.id);
-      cited.push(proof.passage);
+      continue;
+    }
+    const proof = scopeProofs.find(({ expressions }) =>
+      expressions.some((observed) => {
+        if (
+          !observed.start ||
+          !observed.end ||
+          !expression.start ||
+          !expression.end
+        )
+          return false;
+        const lo = temporalOrdinal(observed.start),
+          hi = temporalOrdinal(observed.end);
+        const a = temporalOrdinal(expression.start),
+          b = temporalOrdinal(expression.end);
+        const continuous =
+          !observed.centuries ||
+          observed.centuries.length ===
+            Math.abs(observed.centuries[0]! - observed.centuries.at(-1)!) + 1;
+        return (
+          continuous &&
+          ((lo === a &&
+            hi === b &&
+            (observed.precision !== "approximate" ||
+              expression.precision === "approximate" ||
+              (!!observed.centuries && !!expression.centuries))) ||
+            // Broad explicit coverage warrants contained centuries, never detailed
+            // decades or unverified exact model endpoints.
+            ((observed.precision === "century" ||
+              (!!expression.centuries &&
+                observed.precision === "year" &&
+                hi - lo >= 50)) &&
+              a >= lo &&
+              b <= hi &&
+              (expression.precision === "century" ||
+                row.granularity === "century" ||
+                b - a + 1 >= CHRONOLOGY_POLICY.maxDecadeSpanYears)))
+        );
+      }),
+    );
+    const independentCentury =
+      row.certainty === "uncertain" &&
+      expression.start &&
+      expression.end &&
+      !expression.centuries &&
+      scopeProofs.find(
+        ({ passage, expressions }) =>
+          (refs.includes(passage.id) || passage.kind === "title") &&
+          expressions.some(
+            (observed) =>
+              observed.centuries?.length === 1 &&
+              engine
+                .calendarCandidates(expression.start!, expression.end!)
+                .some(({ term }) => {
+                  const d = term.historical_dates;
+                  return (
+                    d?.kind === "inclusive_calendar_bin" &&
+                    temporalSpanYears(d.start, d.end) >= 90 &&
+                    temporalSpanYears(d.start, d.end) <= 110 &&
+                    d.start.era === observed.centuryEra &&
+                    (d.start.era === "BCE"
+                      ? Math.ceil(d.start.year / 100)
+                      : Math.floor(d.start.year / 100) + 1) ===
+                      observed.centuries?.[0] &&
+                    temporalOrdinal(d.start) <=
+                      temporalOrdinal(expression.start!) &&
+                    temporalOrdinal(d.end) >= temporalOrdinal(expression.end!)
+                  );
+                }),
+          ),
+      );
+    const corroboration = proof || independentCentury;
+    if (corroboration && !refs.includes(corroboration.passage.id)) {
+      refs.push(corroboration.passage.id);
+      cited.push(corroboration.passage);
       trace.provenance.push({
-        ref: proof.passage.id,
-        relationship: proof.passage.source
+        ref: corroboration.passage.id,
+        relationship: corroboration.passage.source
           ? "primary parent text"
           : "parent metadata",
-        ...(proof.passage.source
-          ? { attachment: proof.passage.source.key }
+        ...(corroboration.passage.source
+          ? { attachment: corroboration.passage.source.key }
           : {}),
       });
     }
@@ -453,13 +642,16 @@ export function mapSubjectRanges(
         (p) =>
           p.kind === "body" &&
           temporalDateObserved(p, expression.start!) &&
-          (row.precision === undefined ||
+          ((row.version === undefined && row.precision === undefined) ||
             p.researchScope ||
             p.strategic ||
             p.source?.parentScope ||
             explicitResearchArgument(calendarSubjectText(p))),
       );
-    if (!checked.valid || (!checked.sufficient && !principalPoint && !proof)) {
+    if (
+      !checked.valid ||
+      (!checked.sufficient && !principalPoint && !corroboration)
+    ) {
       withhold("Insufficient citeable substantive scope evidence");
       continue;
     }
@@ -468,46 +660,63 @@ export function mapSubjectRanges(
         .toLowerCase()
         .replace(/[–—-]/gu, "-")
         .replace(/\s*-\s*/gu, "-");
-    const scopeWording = (p: Passage) =>
-      p.kind === "title" ||
-      p.kind === "abstract" ||
-      p.researchScope ||
-      p.source?.parentScope ||
-      authorialScope(calendarSubjectText(p));
     const literal =
-      !!proof ||
-      cited.some(
-        (p) =>
-          scopeWording(p) &&
-          ((expression.precision !== "century" &&
-            folded(calendarSubjectText(p)).includes(
-              folded(row.range as string),
-            )) ||
-            temporalScopeExpressions(calendarSubjectText(p)).some(
-              (observed) =>
-                observed.start &&
-                observed.end &&
-                expression.start &&
-                expression.end &&
-                temporalOrdinal(observed.start) ===
-                  temporalOrdinal(expression.start) &&
-                temporalOrdinal(observed.end) ===
-                  temporalOrdinal(expression.end) &&
-                // Approximate source bounds cannot prove exact model endpoints.
-                (observed.precision !== "approximate" ||
-                  expression.precision === "approximate" ||
-                  (!!observed.centuries && !!expression.centuries)) &&
-                (!observed.centuries ||
-                  (expression.centuries
-                    ? JSON.stringify(observed.centuries) ===
-                      JSON.stringify(expression.centuries)
-                    : observed.centuries.length ===
-                      Math.abs(
-                        observed.centuries[0]! - observed.centuries.at(-1)!,
-                      ) +
-                        1)),
-            )),
-      );
+      !!corroboration ||
+      cited.some((p) => {
+        const text = calendarSubjectText(p);
+        const scopedText =
+          p.kind === "title" ||
+          p.kind === "abstract" ||
+          p.researchScope ||
+          p.source?.parentScope
+            ? text
+            : authorialDateText(text);
+        return (
+          (expression.precision !== "century" &&
+            typeof row.range === "string" &&
+            folded(scopedText).includes(folded(row.range))) ||
+          (expression.precision === "open" &&
+            !expression.qualifiedBoundaries &&
+            scopedText
+              .match(
+                /\b(?:since|after|before|until|from)\s+\d{1,4}(?:\s*(?:BCE|BC|CE|AD))?/giu,
+              )
+              ?.some((text) => {
+                const observed = parseTemporalExpression(text);
+                return (
+                  observed?.precision === "open" &&
+                  observed.start?.year === expression.start?.year &&
+                  observed.start?.era === expression.start?.era &&
+                  observed.end?.year === expression.end?.year &&
+                  observed.end?.era === expression.end?.era
+                );
+              })) ||
+          temporalScopeExpressions(scopedText).some(
+            (observed) =>
+              observed.start &&
+              observed.end &&
+              expression.start &&
+              expression.end &&
+              temporalOrdinal(observed.start) ===
+                temporalOrdinal(expression.start) &&
+              temporalOrdinal(observed.end) ===
+                temporalOrdinal(expression.end) &&
+              // Approximate source bounds cannot prove exact model endpoints.
+              (observed.precision !== "approximate" ||
+                expression.precision === "approximate" ||
+                (!!observed.centuries && !!expression.centuries)) &&
+              (!observed.centuries ||
+                (expression.centuries
+                  ? JSON.stringify(observed.centuries) ===
+                    JSON.stringify(expression.centuries)
+                  : observed.centuries.length ===
+                    Math.abs(
+                      observed.centuries[0]! - observed.centuries.at(-1)!,
+                    ) +
+                      1)),
+          )
+        );
+      });
     const endpointPresent = (date: HistoricalYear) =>
       cited.some((p) => temporalDateObserved(p, date));
     const synthesized =
@@ -560,7 +769,12 @@ export function mapSubjectRanges(
               t.historical_dates?.kind === "open_calendar_bin" &&
               temporalOrdinal(t.historical_dates.end) === temporalOrdinal(end),
           );
-      if (open && literal && row.certainty !== "uncertain") {
+      if (
+        open &&
+        literal &&
+        !expression.qualifiedBoundaries &&
+        row.certainty !== "uncertain"
+      ) {
         trace.granularity = "open";
         trace.status = "mapped";
         trace.reason =
@@ -599,29 +813,54 @@ export function mapSubjectRanges(
       withhold("Empty interval or contradictory point continuity");
       continue;
     }
+    const modelApproximate =
+      expression.precision === "approximate" || row.precision === "approximate";
+    const sameYearInterval = (observed: TemporalExpression) =>
+      !observed.centuries &&
+      (observed.precision === "year" || observed.precision === "approximate") &&
+      !!observed.start &&
+      !!observed.end &&
+      temporalOrdinal(observed.start) === temporalOrdinal(start) &&
+      temporalOrdinal(observed.end) === temporalOrdinal(end);
+    const explicitInterval =
+      modelApproximate || row.certainty === "uncertain"
+        ? authoritativeScopes(
+            cited.filter((p) =>
+              scopeProofs.some(
+                (scope) =>
+                  scope.passage === p &&
+                  scope.expressions.some(sameYearInterval),
+              ),
+            ),
+            true,
+          ).flatMap(({ expressions }) => expressions.filter(sameYearInterval))
+        : [];
+    // Only evidence that independently states the same endpoints can remove
+    // approximation. A coarse unit's expanded boundary is not an exact year.
+    const exactBounds =
+      modelApproximate &&
+      (row.version !== 2 ||
+        [record(row.start), record(row.end)].every(
+          (e) =>
+            e?.unit === "year" &&
+            (e.qualifier === "whole" || e.qualifier === "approximate"),
+        )) &&
+      explicitInterval.some((e) => e.precision === "year");
+    if (exactBounds) trace.precision = "year";
     const approximate =
+      !exactBounds &&
       !expression.centuries &&
-      (expression.precision === "approximate" ||
-        row.precision === "approximate" ||
+      (modelApproximate ||
         cited.some((p) =>
           new RegExp(
-            `(?:c\\.|ca\\.|circa|about|approximately)\\s*${start.year}\\b`,
+            `(?:c\\.|ca\\.|circa|about|approximately|around|roughly)\\s*${start.year}\\b`,
             "iu",
           ).test(p.text),
         ));
-    if (
+    const coarseOnly =
       row.certainty === "uncertain" &&
       !expression.centuries &&
-      !approximate &&
-      !["century", "decade"].includes(expression.precision)
-    ) {
-      withhold(
-        "Exact temporal boundaries remain uncertain; only independently observed bins may be recovered",
-        false,
-        "Temporal ambiguity",
-      );
-      continue;
-    }
+      expression.precision !== "decade";
     if (
       row.role === "principal" &&
       frames.length &&
@@ -646,9 +885,10 @@ export function mapSubjectRanges(
       );
       continue;
     }
-    const span = high - low + 1;
+    const span = temporalSpanYears(temporalYear(low), temporalYear(high));
     const fine =
       !approximate &&
+      !coarseOnly &&
       !(proof && proof.expressions.some((e) => e.precision === "century")) &&
       expression.precision !== "century" &&
       row.granularity !== "century" &&
@@ -703,14 +943,26 @@ export function mapSubjectRanges(
         return expression.centuries!.includes(n);
       });
     }
-    if (approximate)
+    if (approximate || coarseOnly) {
+      const margin =
+        independentCentury || (proof && !approximate)
+          ? 0
+          : CHRONOLOGY_POLICY.approximateBoundaryBufferYears;
+      // Verified continuous scope supports each century reached by its
+      // conservative interior. Uncertain fringe years alone prove no bin.
+      const innerLow = low + margin;
+      const innerHigh = high - margin;
       selected = bins.filter(
         (b) =>
           b.width >= 90 &&
           b.width <= 110 &&
-          low - CHRONOLOGY_POLICY.approximateBoundaryBufferYears >= b.first &&
-          high + CHRONOLOGY_POLICY.approximateBoundaryBufferYears <= b.last,
+          ((low - margin >= b.first && high + margin <= b.last) ||
+            (explicitInterval.length > 0 &&
+              innerLow <= innerHigh &&
+              innerLow <= b.last &&
+              innerHigh >= b.first)),
       );
+    }
     if (
       (expression.centuries && start.era === "CE") ||
       (start.era === "CE" && start.year % 100 === 0) ||
@@ -724,17 +976,27 @@ export function mapSubjectRanges(
     trace.mappedIds = selected.map((b) => b.c.term.id);
     if (!selected.length) {
       withhold(
-        approximate
-          ? "Approximate boundaries do not safely establish a released century bin"
+        approximate || coarseOnly
+          ? "Uncertain boundaries do not safely establish a released century bin"
           : "No approved calendar bin at the supported precision",
+        false,
+        coarseOnly ? "Temporal ambiguity" : "Unsupported scope",
       );
       continue;
     }
     trace.status = "mapped";
-    trace.reason = approximate
-      ? "Approximate scope supports only a coarse bin with boundary margin; no exact endpoints asserted"
-      : `Validated ${row.role} ${fine ? "narrow scope; approved decades where available, otherwise centuries" : "broad/coarse scope; decades excluded by granularity policy"}`;
-    if (expression.qualifiedBoundaries)
+    if (coarseOnly || approximate) trace.partial = true;
+    trace.reason =
+      approximate || coarseOnly
+        ? "Evidence establishes the selected coarse calendar coverage. Narrower coverage remains unresolved, with no exact endpoints asserted"
+        : `Validated ${row.role} ${fine ? "narrow scope; approved decades where available, otherwise centuries" : "broad/coarse scope; decades excluded by granularity policy"}`;
+    if (exactBounds)
+      trace.reason +=
+        ". Explicit authorial scope verifies the proposed endpoint years";
+    if (correctedPrecision)
+      trace.reason +=
+        ". Legacy precision was reconciled with the validated temporal expression";
+    if (expression.qualifiedBoundaries && !exactBounds)
       trace.reason +=
         "; qualified century boundaries retained without precise endpoint years";
     if (proof)
@@ -778,13 +1040,14 @@ export function calendarAssessments(
 /** Recover supported bins, not invented interval endpoints. A model can identify
  * the correct principal frame yet supply its conventional boundary years. Require
  * independently dated, topic-bearing prose corroboration (or chapter scope
- * plus dated prose) before deriving a bin. Repeated evidence of one year suffices. This never expands an event into calendar tags. */
+ * plus dated prose) before deriving a bin. The dedicated path also requires distinct observed years. This never expands an event into calendar tags. */
 export function mapSupportedPrincipalBins(
   raw: unknown,
   engine: VocabularyEngine,
   passages: readonly Passage[],
   title: string,
   frames: readonly PrincipalFrame[] = [],
+  options: { requireDistinctYears?: boolean } = {},
 ): {
   decisions: Assessment[];
   warnings: string[];
@@ -797,18 +1060,19 @@ export function mapSupportedPrincipalBins(
       " ",
     ),
   );
-  const stems = [
+  const topicStems = (label: string) => [
     ...new Set(
       (
-        title
+        label
           .normalize("NFKC")
           .toLowerCase()
-          .match(/[\p{L}]{4,}/gu) ?? []
+          .match(/[\p{L}]{3,}/gu) ?? []
       )
-        .filter((w) => !stop.has(w))
-        .map((w) => w.slice(0, 5)),
+        .filter((word) => !stop.has(word))
+        .map((word) => word.slice(0, 5)),
     ),
   ];
+  const titleStems = topicStems(title);
   for (const value of Array.isArray(raw) ? raw : []) {
     const r = record(value);
     if (
@@ -817,7 +1081,6 @@ export function mapSupportedPrincipalBins(
       r.scopeCertainty === "uncertain" ||
       !substantiveTemporalRole(r.role) ||
       !(r.certainty === "confident" || r.scopeCertainty === "confident") ||
-      typeof r.range !== "string" ||
       typeof r.rationale !== "string" ||
       r.rationale.trim().length < 15 ||
       !Array.isArray(r.evidence)
@@ -828,37 +1091,50 @@ export function mapSupportedPrincipalBins(
       r.continuity === "unknown" ||
       r.precision === "approximate" ||
       r.precision === "open" ||
-      r.precision === "century" ||
-      r.granularity === "century"
+      r.granularity === "century" ||
+      r.boundary === "exclusive"
     )
       continue;
-    const m =
-      /^(\d{1,4})(?:\s*(?:–|—|-|to|bis)\s*(\d{1,4}))?(?:\s*(BCE|BC|CE|AD))?$/iu.exec(
-        r.range.trim(),
-      );
-    if (!m) continue;
-    const era = /^(?:BCE|BC)$/iu.test(m[3] ?? "") ? "BCE" : "CE";
-    const a = Number(m[1]),
-      b = Number(m[2] ?? m[1]),
-      start = Math.min(a, b),
-      end = Math.max(a, b);
+    const subjectStems =
+      r.version === 2 && typeof r.subject === "string"
+        ? topicStems(r.subject)
+        : [];
+    const x = parseTemporalClaim(r);
     if (
-      !start ||
-      (!m[3] && start < 100) ||
-      (era === "CE" && (a > b || end > 2099)) ||
-      (era === "BCE" && a < b)
+      x?.precision !== "year" ||
+      !x.start ||
+      !x.end ||
+      x.start.era !== x.end.era
     )
       continue;
+    const era = x.start.era;
+    const start = Math.min(x.start.year, x.end.year);
+    const end = Math.max(x.start.year, x.end.year);
+    if (era === "CE" && end > 2099) continue;
     if (!citations(r.evidence, passages, "chronology").valid) continue;
     const evidenceRefs: unknown[] = r.evidence;
     const cited = passages.filter((p) => evidenceRefs.includes(p.id));
-    if (!investigatedChronology(r.role, cited)) continue;
+    if (
+      cited.some((p) => !temporalEvidenceEligible(p)) ||
+      !investigatedChronology(r.role, cited)
+    )
+      continue;
     // Contents can establish a chapter's intended scope but cannot prove a bin
     // without independently dated substantive prose inside that scope.
     const anchors = cited.filter(
       (p) =>
-        ["title", "abstract", "contents"].includes(p.kind) &&
-        normalizeQuote(p.text).includes(normalizeQuote(r.range as string)),
+        (["title", "abstract", "contents"].includes(p.kind) ||
+          /^(?:[ivxlc]+\s+)?(?:table of )?contents\b/iu.test(p.text)) &&
+        (temporalScopeExpressions(calendarSubjectText(p)).some(
+          (observed) =>
+            observed.start?.year === x.start?.year &&
+            observed.start?.era === x.start?.era &&
+            observed.end?.year === x.end?.year &&
+            observed.end?.era === x.end?.era,
+        ) ||
+          (typeof r.range === "string" &&
+            !!parseTemporalExpression(r.range) &&
+            normalizeQuote(p.text).includes(normalizeQuote(r.range)))),
     );
     const buckets = new Map<
       string,
@@ -872,11 +1148,17 @@ export function mapSupportedPrincipalBins(
         /^\d{1,3}\s+(?:for|see|on|cf\.)\b/iu.test(p.text)
       )
         continue;
-      const prose = calendarSubjectText(p),
-        folded = prose.normalize("NFKC").toLowerCase();
-      const topic =
-        stems.length >= 2 &&
-        stems.filter((stem) => folded.includes(stem)).length >= 2;
+      const text = calendarSubjectText(p);
+      // A repeated pagination header announces scope. Count dated prose after
+      // it, even when the header and body arrived in one extracted passage.
+      const prose = text.replace(
+        /^.{0,140}?\b\d{3,4}\s*[–—-]\s*\d{3,4}\s+\d{1,3}\s+\d{1,3}\s+/u,
+        "",
+      );
+      const folded = prose.normalize("NFKC").toLowerCase();
+      const topic = [titleStems, subjectStems].some(
+        (stems) => stems.filter((stem) => folded.includes(stem)).length >= 2,
+      );
       if (
         !topic &&
         !(anchors.length && evidenceRefs.includes(p.id)) &&
@@ -902,6 +1184,8 @@ export function mapSupportedPrincipalBins(
         );
         if (
           localEra !== era ||
+          (!marker &&
+            !temporalDateObserved({ ...p, text: prose }, { year, era })) ||
           year < start ||
           year > end ||
           /\b(?:background|incidental|brief comparison|later reception|published|publication|copyright|cited|citation|bibliograph\w*|source[- ]material|sources? dated|documents? dated|written in|printed in)\b|©/iu.test(
@@ -935,7 +1219,8 @@ export function mapSupportedPrincipalBins(
           );
         });
         const selected =
-          end - start <= 50 && decades.length
+          temporalSpanYears(x.start, x.end) <=
+            CHRONOLOGY_POLICY.maxDecadeSpanYears && decades.length
             ? decades
             : candidates.filter((c) => {
                 const d = c.term.historical_dates!;
@@ -959,6 +1244,7 @@ export function mapSupportedPrincipalBins(
     for (const [termId, bucket] of buckets) {
       if (
         decisions.some((d) => d.termId === termId) ||
+        (options.requireDistinctYears && bucket.years.size < 2) ||
         !(bucket.refs.size >= 2 || (anchors.length && bucket.refs.size >= 1))
       )
         continue;
@@ -972,13 +1258,13 @@ export function mapSupportedPrincipalBins(
       decisions.push({
         termId,
         status: "direct",
-        rationale: `Verified ${r.role} calendar bin from substantive dated evidence within proposed scope ${r.range}. ${uncertainty}`,
+        rationale: `Verified ${r.role} calendar bin from substantive dated evidence within proposed scope ${temporalClaimLabel(r)}. ${uncertainty}`,
         evidence: checked.evidence,
       });
       provenance.push({
         basis:
           r.role === "secondary" ? "secondary_analysis" : "principal_analysis",
-        source: r.range,
+        source: temporalClaimLabel(r),
         refs,
         observations: [...bucket.years].map(String),
         termIds: [termId],
@@ -1053,6 +1339,7 @@ export function calendarScopeFallback(
             !year ||
             (year < 100 && !marker) ||
             (era === "CE" && year > 2099) ||
+            (!marker && !m[3] && !temporalDateObserved(p, { year, era })) ||
             /(?:published|publication|copyright|©|reference|bibliograph\w*|ISBN|doi|\bpp?\.)[^.!?;]*$/iu.test(
               before,
             )
@@ -1141,7 +1428,6 @@ export function calendarScopeFallback(
       r.scopeCertainty === "uncertain" ||
       !substantiveTemporalRole(r.role) ||
       !(r.scopeCertainty === "confident" || r.certainty === "confident") ||
-      typeof r.range !== "string" ||
       typeof r.rationale !== "string" ||
       r.rationale.trim().length < 15 ||
       !Array.isArray(r.evidence)
@@ -1152,7 +1438,7 @@ export function calendarScopeFallback(
       r.continuity === "unknown" ||
       r.precision === "approximate" ||
       r.precision === "open" ||
-      r.precision === "century" ||
+      r.boundary === "exclusive" ||
       r.granularity === "century" ||
       !citations(r.evidence, passages, "chronology").valid
     )
@@ -1160,31 +1446,41 @@ export function calendarScopeFallback(
     const refs = r.evidence.filter((v): v is string => typeof v === "string"),
       obs = observe(refs, r.role !== "secondary");
     if (
+      passages.some(
+        (p) => refs.includes(p.id) && !temporalEvidenceEligible(p),
+      ) ||
       !investigatedChronology(
         r.role,
         passages.filter((p) => refs.includes(p.id)),
       )
     )
       continue;
-    const m = /^(\d{3,4})s(?:\s*(?:CE|AD))?$/u.exec(r.range.trim());
-    // A coarse claim must itself occur literally; fabricated decade hypotheses
-    // and exact ranges already handled by the primary mapper are not rescued.
+    const x = parseTemporalClaim(r);
+    const decade = x?.start?.year;
+    // A decade claim must occur literally in eligible evidence.
     if (
-      !m ||
+      x?.precision !== "decade" ||
+      x.start?.era !== "CE" ||
+      !decade ||
+      x.end?.year !== decade + 9 ||
       !refs.some((ref) =>
         passages.some(
           (p) =>
-            p.id === ref && subjectDateText(p.text).includes(r.range as string),
+            p.id === ref &&
+            temporalScopeExpressions(calendarSubjectText(p)).some(
+              (observed) =>
+                observed.precision === "decade" &&
+                observed.start?.year === decade &&
+                observed.end?.year === decade + 9,
+            ),
         ),
       )
     )
       continue;
-    const decade = Number(m[1]);
-    if (decade % 10 !== 0) continue;
     if (decade % 100 !== 0)
       propose(
         r.role === "secondary" ? "secondary_analysis" : "principal_analysis",
-        r.range,
+        temporalClaimLabel(r),
         refs,
         obs.filter(
           (o) => o.era === "CE" && o.start >= decade && o.end <= decade + 9,
@@ -1200,7 +1496,7 @@ export function calendarScopeFallback(
     )
       propose(
         r.role === "secondary" ? "secondary_analysis" : "principal_analysis",
-        r.range,
+        temporalClaimLabel(r),
         refs,
         obs,
       );
@@ -1212,20 +1508,15 @@ export function calendarScopeFallback(
       dates = t?.historical_dates;
     if (t?.facet !== "period" || dates?.kind !== "conventional_or_event_extent")
       continue;
-    const m =
-      /^(\d{1,4})\s*(BCE|BC|CE|AD)?\s*[–-]\s*(\d{1,4})\s*(BCE|BC|CE|AD)(?:\s*\([^)]*\))?$/iu.exec(
-        dates.display,
-      );
-    if (!m) continue;
-    const signed = (year: number, era: string) =>
-      /^BC/iu.test(era) ? -year : year;
-    const a = signed(Number(m[1]), m[2] ?? m[4]!),
-      b = signed(Number(m[3]), m[4]!);
-    const lo = Math.min(a, b),
-      hi = Math.max(a, b);
+    const extent = dates.display.replace(/\s+\([^()]*\)$/u, "");
+    const bounds = parseTemporalExpression(extent);
+    if (!/\b(?:BCE|BC|CE|AD)\b/iu.test(extent) || !bounds?.start || !bounds.end)
+      continue;
+    const lo = temporalOrdinal(bounds.start);
+    const hi = temporalOrdinal(bounds.end);
     const obs = observe(proof.evidence).filter((o) => {
-      const start = signed(o.start, o.era),
-        end = signed(o.end, o.era);
+      const start = temporalOrdinal({ year: o.start, era: o.era });
+      const end = temporalOrdinal({ year: o.end, era: o.era });
       return Math.min(start, end) >= lo && Math.max(start, end) <= hi;
     });
     // A broad verified period may contain several independently demonstrated

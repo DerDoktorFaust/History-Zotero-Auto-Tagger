@@ -154,6 +154,7 @@ test("production XPI contains only plugin assets and is byte-reproducible", asyn
     const schema = req.response_format?.json_schema?.schema;
     let data;
     if (schema?.properties?.ok) data = { ok: true };
+    else if (schema?.properties?.scopes) data = { scopes: [] };
     else if (schema?.properties?.concepts) {
       if (switchDuringRun) {
         switchDuringRun = false;
