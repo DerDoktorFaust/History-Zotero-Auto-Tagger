@@ -5,6 +5,8 @@ message: >-
 type: software
 title: History Zotero Auto-Tagger
 version: 1.1.1
+doi: 10.5281/zenodo.25823775
+repository-artifact: https://zenodo.org/records/25823775
 date-released: "2026-12-31"
 identifiers:
   - type: doi

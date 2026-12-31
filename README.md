@@ -182,7 +182,15 @@ embeddings remain available. Read the
 
 ## How to Cite
 
-For version **1.1.1**, use the [tagged release](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.1.1) and [CITATION.cff](CITATION.cff).
+For version **1.1.1**, cite the version DOI:
+
+> Goodwin, Christopher Thomas. 2026. _History Zotero Auto-Tagger_. Version 1.1.1.
+> Zenodo. <https://doi.org/10.5281/zenodo.25823775>.
+
+Version 1.1.1 was published on **December 31, 2026**. See the
+[Zenodo record](https://zenodo.org/records/25823775),
+[tagged release](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.1.1)
+and [CITATION.cff](CITATION.cff).
 
 For version **1.1.0**, cite the [tagged release](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.1.0) using its [CITATION.cff](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/blob/v1.1.0/CITATION.cff).
 
