@@ -1,7 +1,19 @@
 {
   "addons": {
     "history-auto-tagger@history-zotero-auto-tagger": {
-      "updates": []
+      "updates": [
+        {
+          "version": "1.1.1",
+          "update_link": "https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.1.1/history-zotero-auto-tagger-1.1.1.xpi",
+          "update_hash": "sha256:50075b7201c7c589f925b5a1b4a01646ddd1a640cccee803e1d0b90c8018473d",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "11.0",
+              "strict_max_version": "11.*"
+            }
+          }
+        }
+      ]
     }
   }
 }
