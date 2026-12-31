@@ -100,7 +100,6 @@ export function recordEntryContext(
       entry.history?.configurationFingerprint ??
       historyConfiguration(host, engine.identity),
     dateModified: entry.history?.dateModified ?? item.dateModified,
-    sourceIDs: entry.proposal?.attachments?.map((a) => a.attachment.id),
     tags: entry.proposal?.result.terms
       .filter((t) => ["direct", "inherited"].includes(t.status))
       .map((t) => ({
@@ -121,7 +120,8 @@ export function historicalChanges(
     entry.history?.outdated ||
     (entry.history?.metadataFingerprint &&
       entry.history.metadataFingerprint !== metadataFingerprint(current)) ||
-    (dateModified &&
+    (!entry.history?.metadataFingerprint &&
+      dateModified &&
       entry.history?.dateModified &&
       dateModified !== entry.history.dateModified)
   )

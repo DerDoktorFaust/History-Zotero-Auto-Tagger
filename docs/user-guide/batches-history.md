@@ -34,13 +34,21 @@ the retry set deliberately. **Force reclassification of every selected publicati
 overrides skipping. Check the resulting counts instead of relying on a remembered
 mode; the last mode/options can be retained.
 
-Freshness uses metadata and locally discovered attachment state, including file
-size and modification information. It does not hash every file's contents during
-preflight. Unknown or incomplete evidence is treated conservatively, so a
-potentially outdated count is not proof of a content change. Conversely, the check
-cannot detect every edit that preserves the recorded file state. Cache eviction
-alone does not make a completed classification stale. A model or vocabulary change
-is a configuration difference, distinct from a source edit.
+Freshness checks bibliographic metadata and the Zotero attachment keys of PDFs
+and EPUBs used as evidence. Removing a used attachment, moving it to another
+publication or replacing it with a new attachment changes the source. Opening,
+scrolling, annotating, renaming or syncing an attachment preserves its key.
+Adding or removing unused files such as book reviews leaves a full-text result
+current. A metadata-only result can become outdated when a PDF or EPUB becomes
+locally available. Editing the contents of a file under the same Zotero
+attachment key is invisible to this check.
+
+Older classifications and embedding preparations remain available. Opening an
+older classification in History recovers its source keys when retained evidence
+identifies them. When the original source is uncertain, preflight can select
+the result for reclassification and the column retains its historical status
+unless another known change applies. Model, vocabulary and cache compatibility
+are checked separately.
 
 ## Navigate the Classification Manager
 
@@ -148,16 +156,16 @@ The optional **Classification** library column summarizes saved classification,
 known tag operations and preparation checkpoints. Under **Advanced → Classification history**, check **Enable optional Classification
 library column**, then show it through Zotero's column picker if desired.
 
-| Displayed status  | Meaning and limit                                                                                                                   |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Not classified    | No applicable retained classification/preparation record is available. It does not prove inference never occurred.                  |
-| Embedded          | Matching recorded standalone preparation, when no classification takes precedence; not verified current passage-cache completeness. |
-| Classified        | Retained classification exists; it is not proof that tags were applied.                                                             |
-| Needs attention   | Retained processing/attention information calls for inspection, including failed or canceled work.                                  |
-| Source changed    | Known source/metadata change or recorded outdated state; inspect freshness before reuse.                                            |
-| Tagged            | A known application is recorded, including a recorded replacement; not an exhaustive audit of later manual edits.                   |
-| Partially applied | Known application state indicates only part of the accepted set remains/applied.                                                    |
-| Tags removed      | Known application was undone or generated tags removed.                                                                             |
+| Displayed status  | Meaning and limit                                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Not classified    | No applicable retained classification/preparation record is available. It does not prove inference never occurred.                                    |
+| Embedded          | Matching recorded standalone preparation, when no classification takes precedence; not verified current passage-cache completeness.                   |
+| Classified        | Retained classification exists; it is not proof that tags were applied.                                                                               |
+| Needs attention   | Retained processing/attention information calls for inspection, including failed or canceled work.                                                    |
+| Source changed    | A used attachment left the publication, full text became available for a metadata-only result, or classification metadata or saved freshness changed. |
+| Tagged            | A known application is recorded, including a recorded replacement; not an exhaustive audit of later manual edits.                                     |
+| Partially applied | Known application state indicates only part of the accepted set remains/applied.                                                                      |
+| Tags removed      | Known application was undone or generated tags removed.                                                                                               |
 
 Job/result views also retain detailed outcomes such as **Failed**, **Incomplete**,
 skipped and canceled/unprocessed entries. Do not infer that every internal status

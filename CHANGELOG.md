@@ -4,6 +4,15 @@ User-visible functionality and upgrade considerations. Version **1.0.0** was
 published on **2026-12-29**; historical development artifacts are not promised as
 public downloads.
 
+## 1.1.3 — Development
+
+- Track the Zotero attachment keys used by classifications and embedding
+  preparations. Reading, annotating, renaming, syncing and changing unused
+  supplements no longer invalidate the recorded source.
+- Detect removed or replaced sources and newly available full text for
+  metadata-only results. Recover older source keys when saved records identify
+  them and retain history with uncertain source identity.
+
 ## 1.1.1 — 2026-12-31
 
 - Enable Zotero's native plugin update checks for verified GitHub Releases.

@@ -17,6 +17,9 @@ export interface NativeItem extends BibliographicItem {
   getAttachments?(includeTrashed?: boolean): number[];
   isPDFAttachment?(): boolean;
   isEPUBAttachment?(): boolean;
+  isFileAttachment?(): boolean;
+  fileExistsCached?(): boolean | null;
+  fileExists?(): Promise<boolean>;
   getFilePathAsync?(): Promise<string | false>;
 }
 

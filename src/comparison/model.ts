@@ -179,7 +179,10 @@ export function compareRow(
     if (
       !a.identity.source?.complete ||
       !b.identity.source?.complete ||
-      a.identity.source.fingerprint !== b.identity.source.fingerprint
+      (a.identity.source.attachmentKeys && b.identity.source.attachmentKeys
+        ? JSON.stringify(a.identity.source.attachmentKeys) !==
+          JSON.stringify(b.identity.source.attachmentKeys)
+        : a.identity.source.fingerprint !== b.identity.source.fingerprint)
     )
       limitations.push(
         "Source document fingerprints differ or are unverifiable.",
@@ -344,7 +347,17 @@ export function comparison(
     rows,
     summary: summarize(rows),
     fingerprint: historyFingerprint(
-      rows.map((r) => [r.key, r.original, r.alternative]),
+      rows.map((r) => [
+        r.key,
+        ...[r.original, r.alternative].map((result) => {
+          if (!result?.identity.source) return result;
+          const { fingerprint, complete } = result.identity.source;
+          return {
+            ...result,
+            identity: { ...result.identity, source: { fingerprint, complete } },
+          };
+        }),
+      ]),
     ),
   };
 }
@@ -374,9 +387,11 @@ export async function loadResults(
       }
       return;
     }
+    const indexed = summaryEntries.get(publicationKey(entry));
     const value = project(summary, entry);
+    value.identity.source = indexed?.sourceSnapshot ?? value.identity.source;
     value.identity.model ??= publicModelIdentity(summary.modelIdentity);
-    if (summaryEntries.get(publicationKey(entry))?.outdated) value.stale = true;
+    if (indexed?.outdated) value.stale = true;
     map.set(publicationKey(entry), value);
   };
   if (storage.statistics) {

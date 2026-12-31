@@ -1,6 +1,10 @@
 import { PREF_PREFIX, type Preferences } from "../llm/settings.ts";
 import type { DocumentCache } from "./document-cache.ts";
 import type { SemanticSettings } from "./settings.ts";
+import {
+  recordedSources,
+  type SourceSnapshot,
+} from "../history/batch-selection.ts";
 import { historyFingerprint } from "../history/records.ts";
 import { validateCache, vocabularyKey, type EmbeddingCache } from "./cache.ts";
 import type { VocabularyEngine } from "../vocabulary/engine.ts";
@@ -16,7 +20,8 @@ export interface EmbeddedPublication {
   sourceFingerprint?: string;
   metadataFingerprint?: string;
   vocabularyFingerprint?: string;
-  sourceIDs: number[];
+  sourceIDs?: number[];
+  sourceSnapshot?: SourceSnapshot;
   configuration: string;
   epoch: string;
 }
@@ -73,6 +78,7 @@ export function embeddedPublications(
     const value = JSON.parse(
       String(prefs?.get(EMBEDDING_INDEX, true) ?? "null"),
     );
+    const epoch = embeddingEpoch(prefs);
     return value?.version === 1 && Array.isArray(value.rows)
       ? value.rows.filter(
           (r: EmbeddedPublication) =>
@@ -80,17 +86,38 @@ export function embeddedPublications(
             typeof r.key === "string" &&
             Number.isSafeInteger(r.id) &&
             Number.isSafeInteger(r.libraryID) &&
-            Array.isArray(r.sourceIDs) &&
-            r.sourceIDs.every(Number.isSafeInteger) &&
+            ((Array.isArray(r.sourceSnapshot?.attachmentKeys) &&
+              r.sourceSnapshot.attachmentKeys.every(
+                (key) => typeof key === "string" && !!key,
+              ) &&
+              (r.sourceSnapshot.availableKeys === undefined ||
+                (Array.isArray(r.sourceSnapshot.availableKeys) &&
+                  r.sourceSnapshot.availableKeys.every(
+                    (key) => typeof key === "string",
+                  )))) ||
+              (Array.isArray(r.sourceIDs) &&
+                r.sourceIDs.every(Number.isSafeInteger) &&
+                typeof r.sourceFingerprint === "string")) &&
             typeof r.configuration === "string" &&
             typeof r.metadataFingerprint === "string" &&
-            typeof r.sourceFingerprint === "string" &&
-            r.epoch === embeddingEpoch(prefs),
+            r.epoch === epoch,
         )
       : [];
   } catch {
     return [];
   }
+}
+/** Old complete rows required at least one processed file. A lone inventory
+ * ID therefore identifies that file. Multiple IDs can include unused files. */
+export function migrateEmbeddingSource(
+  row: EmbeddedPublication,
+  attachment: (id: number) => { libraryID: number; key: string } | undefined,
+): EmbeddedPublication {
+  if (row.sourceSnapshot || row.sourceIDs?.length !== 1) return row;
+  const original = attachment(row.sourceIDs[0]!);
+  return original?.libraryID === row.libraryID
+    ? { ...row, sourceSnapshot: recordedSources([original.key]) }
+    : row;
 }
 type CacheRows = { key: string; entries: { input: string }[] };
 /** Bulk preparation must never evict previously prepared compatible inputs.

@@ -301,12 +301,7 @@ export function compactBatch(batch: Batch): Batch {
               consolidation: entry.history.consolidation,
               vocabulary: entry.history.vocabulary,
               metadataFingerprint: entry.history.metadataFingerprint,
-              sourceSnapshot: entry.history.sourceSnapshot
-                ? {
-                    fingerprint: entry.history.sourceSnapshot.fingerprint,
-                    complete: entry.history.sourceSnapshot.complete,
-                  }
-                : undefined,
+              sourceSnapshot: entry.history.sourceSnapshot,
               classificationRevision: entry.history.classificationRevision,
               configurationFingerprint: entry.history.configurationFingerprint,
               dateModified: entry.history.dateModified,

@@ -1,5 +1,10 @@
 import { canInspectComparison } from "../comparison/model.ts";
 import { readCompactDiagnostics } from "../classification/compact-diagnostics.ts";
+import {
+  publicationKey,
+  recordedSources,
+  recoverEmptySource,
+} from "../history/batch-selection.ts";
 import type { Batch, BatchEntry, BatchStorage } from "../batch.ts";
 import {
   compactBatch,
@@ -69,19 +74,20 @@ export function nativeBatchStorage(
       throw new Error(
         "History index is unreadable; existing result files were preserved.",
       );
-    return (cache = value.jobs.map((job) =>
-      job.finished || job.queueState
-        ? job
-        : {
-            ...job,
-            finished: true,
-            entries: job.entries.map((e) =>
-              ["Queued", "Processing"].includes(e.status)
-                ? { ...e, status: "Canceled or not processed" as const }
-                : e,
-            ),
-          },
-    ));
+    return (cache = value.jobs.map((job) => ({
+      ...job,
+      finished: job.queueState ? job.finished : true,
+      entries: job.entries.map((e) => ({
+        ...e,
+        sourceSnapshot: recoverEmptySource(e.sourceSnapshot),
+        status:
+          !job.finished &&
+          !job.queueState &&
+          ["Queued", "Processing"].includes(e.status)
+            ? ("Canceled or not processed" as const)
+            : e.status,
+      })),
+    })));
   }
   const writeIndex = async (jobs: HistorySummary[]) => {
     await files.writeJSON(
@@ -116,15 +122,93 @@ export function nativeBatchStorage(
       batch.finished = true;
     }
     const summary = (await index()).find((j) => j.id === id);
-    const outdated = new Set(
-      summary?.entries
-        .filter((e) => e.outdated)
-        .map((e) => `${e.libraryID}:${e.key}`),
+    const indexed = new Map(
+      summary?.entries.map((e) => [publicationKey(e), e]),
     );
-    for (const e of batch.entries)
-      if (outdated.has(`${e.libraryID}:${e.key}`))
-        e.history = { ...e.history, outdated: true };
+    for (const e of batch.entries) {
+      const prior = indexed.get(publicationKey(e));
+      if (prior?.libraryID !== e.libraryID) continue;
+      if (prior.outdated) e.history = { ...e.history, outdated: true };
+      if (
+        prior.sourceSnapshot?.attachmentKeys &&
+        !e.history?.sourceSnapshot?.attachmentKeys
+      )
+        e.history = { ...e.history, sourceSnapshot: prior.sourceSnapshot };
+    }
     return batch;
+  }
+  async function recoverSources(batch: Batch, summary: HistorySummary) {
+    let migrated = false;
+    const indexed = new Map(
+      summary.entries.map((e) => [`${e.libraryID}:${e.key}`, e]),
+    );
+    for (const [ordinal, entry] of batch.entries.entries()) {
+      const snapshot = entry.history?.sourceSnapshot;
+      const target = indexed.get(`${entry.libraryID}:${entry.key}`);
+      if (!target || !entry.history || snapshot?.attachmentKeys) continue;
+      let recovered = recoverEmptySource(snapshot);
+      if (!recovered?.attachmentKeys) {
+        let evidence: unknown = entry.proposal?.attachments;
+        const record = entry.compactDiagnosticRecord;
+        if (
+          !evidence &&
+          record?.version === 1 &&
+          [0, 1].includes(record.slot)
+        ) {
+          try {
+            const raw = await files.readJSON(
+              compactPath(batch.id, ordinal, record.slot),
+            );
+            const diagnostic = readCompactDiagnostics(raw);
+            if (
+              diagnostic?.publication.libraryID === entry.libraryID &&
+              diagnostic.publication.key === entry.key &&
+              historyFingerprint(raw) === record.fingerprint
+            ) {
+              evidence = diagnostic.document.attachments;
+            }
+          } catch {
+            // Keep the original source unknown when a retained record is unavailable.
+          }
+        }
+        if (
+          Array.isArray(evidence) &&
+          evidence.length &&
+          evidence.every(
+            (a) =>
+              a?.attachment?.libraryID === entry.libraryID &&
+              typeof a.attachment.key === "string" &&
+              Number.isSafeInteger(a.usedPassages) &&
+              a.usedPassages >= 0,
+          )
+        ) {
+          const keys = evidence
+            .filter(
+              (a) =>
+                a.status === "processed" &&
+                a.usedPassages > 0 &&
+                (a.attachment.format === "pdf" ||
+                  a.attachment.format === "epub"),
+            )
+            .map((a) => a.attachment.key as string);
+          // Compact diagnostics have no file-availability baseline. Use them
+          // only when they prove that full text contributed to the result.
+          if (keys.length) {
+            recovered = recordedSources(keys);
+            if (snapshot) {
+              recovered.fingerprint = snapshot.fingerprint;
+              recovered.complete = snapshot.complete;
+            }
+          }
+        }
+      }
+      if (recovered?.attachmentKeys) {
+        entry.history.sourceSnapshot = recovered;
+        target.sourceSnapshot = recovered;
+        migrated = true;
+      }
+    }
+    return migrated;
   }
   // Stable ordinal result references reuse the history namespace. Each record is
   // the sole authoritative result AND checkpoint, atomically replaced via tmpPath.
@@ -521,6 +605,15 @@ export function nativeBatchStorage(
         ) {
           yield { entry: manifest, unavailable: true, connection };
         } else {
+          const indexed = summary.entries[i];
+          const source = indexed?.sourceSnapshot;
+          if (
+            indexed?.libraryID === entry.libraryID &&
+            indexed.key === entry.key &&
+            source?.attachmentKeys &&
+            !entry.history?.sourceSnapshot?.attachmentKeys
+          )
+            entry.history = { ...entry.history, sourceSnapshot: source };
           yield { entry, connection };
         }
         if (i % 25 === 24)
@@ -565,16 +658,22 @@ export function nativeBatchStorage(
           throw new Error("History record was deleted; close this old review.");
         const prior = await index();
         const previous = prior.find((j) => j.id === snapshot.id);
-        for (const entry of snapshot.entries)
-          if (
-            previous?.entries.some(
-              (e) =>
-                e.libraryID === entry.libraryID &&
-                e.key === entry.key &&
-                e.outdated,
-            )
-          )
+        const previousEntries = new Map(
+          previous?.entries.map((e) => [`${e.libraryID}:${e.key}`, e]),
+        );
+        for (const entry of snapshot.entries) {
+          const prior = previousEntries.get(`${entry.libraryID}:${entry.key}`);
+          if (prior?.outdated)
             entry.history = { ...entry.history, outdated: true };
+          if (
+            prior?.sourceSnapshot?.attachmentKeys &&
+            !entry.history?.sourceSnapshot?.attachmentKeys
+          )
+            entry.history = {
+              ...entry.history,
+              sourceSnapshot: prior.sourceSnapshot,
+            };
+        }
         if (detailed)
           await files.writeJSON(path(snapshot.id, true), detailed, {
             tmpPath: path(snapshot.id, true) + ".tmp",
@@ -619,9 +718,22 @@ export function nativeBatchStorage(
       return copy(await index());
     },
     async load(id) {
-      await writes.catch(() => {});
-      if (!(await index()).some((j) => j.id === id)) return undefined;
-      return load(id);
+      let batch: Batch | undefined;
+      await enqueue(async () => {
+        const jobs = await index();
+        const summary = jobs.find((j) => j.id === id);
+        if (!summary) return;
+        batch = await load(id);
+        if (!batch) return;
+        const migrated = copy(summary);
+        if (await recoverSources(batch, migrated))
+          await writeIndex(jobs.map((j) => (j.id === id ? migrated : j))).catch(
+            () => {
+              // Opening a readable result still works if migration cannot be saved.
+            },
+          );
+      });
+      return batch;
     },
     delete(id) {
       return enqueue(async () => {

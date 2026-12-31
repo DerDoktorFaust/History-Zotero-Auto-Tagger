@@ -44,7 +44,7 @@ export interface TagTarget {
   };
   expectedVocabulary?: string;
   expectedSource?: string;
-  expectedSources?: { fingerprint: string; complete: boolean };
+  expectedSources?: import("../history/batch-selection.ts").SourceSnapshot;
 }
 export interface TagLibrary {
   id: number;

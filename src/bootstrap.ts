@@ -10,7 +10,7 @@ import {
 } from "./zotero/statistics-source.ts";
 import { VocabularyExplorerWindow } from "./zotero/vocabulary-explorer.ts";
 import type { VocabularySearchHost } from "./zotero/vocabulary-search.ts";
-import { sourceSnapshot } from "./history/batch-selection.ts";
+import { sourceSnapshot, sourceChanged } from "./history/batch-selection.ts";
 import { TagManager } from "./application/operations.ts";
 import { nativeTagJournal } from "./zotero/tag-journal.ts";
 import {
@@ -379,10 +379,10 @@ export async function startup(data: BootstrapData): Promise<void> {
         if (!target.expectedSources) return;
         const sources = await documents.inspectSources(target.publication);
         if (
-          !target.expectedSources.complete ||
-          !sources ||
-          sourceSnapshot(sources).fingerprint !==
-            target.expectedSources.fingerprint
+          sourceChanged(
+            target.expectedSources,
+            sources && sourceSnapshot(sources),
+          ) !== false
         )
           throw new Error(
             "Classification source attachment state changed or cannot be verified.",

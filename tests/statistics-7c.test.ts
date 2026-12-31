@@ -110,7 +110,11 @@ async function fixture(n = 6, terms = 5) {
       key: `P${i + 1}`,
       metadataFingerprint: `meta-${i + 1}`,
       dateModified: "date",
-      source: { complete: true, fingerprint: "sources" },
+      source: {
+        complete: true,
+        fingerprint: "sources",
+        attachmentKeys: ["ATT"],
+      },
       stamp: `stamp-${i + 1}`,
       tags: [{ tag: `Classification ${i % terms}`, type: 0 }],
       ownershipAvailable: true,
@@ -168,7 +172,11 @@ async function fixture(n = 6, terms = 5) {
         configurationFingerprint: "config",
         classificationRevision: CLASSIFICATION_REVISION,
         dateModified: "date",
-        sourceSnapshot: { complete: true, fingerprint: "sources" },
+        sourceSnapshot: {
+          complete: true,
+          fingerprint: "sources",
+          attachmentKeys: ["ATT"],
+        },
       },
     };
     const record = { jobID, timestamp, connection: "Connection A", entry: e };
@@ -310,7 +318,8 @@ test("7C freshness detects metadata, source, configuration, revision and vocabul
     const f = await fixture(1),
       e = f.entry(1);
     if (change === "metadata") f.publications[0]!.metadataFingerprint = "new";
-    if (change === "source") f.publications[0]!.source!.fingerprint = "new";
+    if (change === "source")
+      f.publications[0]!.source!.attachmentKeys = ["REPLACEMENT"];
     if (change === "configuration") f.setConfiguration("new");
     if (change === "revision") e.history!.classificationRevision = "old";
     if (change === "vocabulary") await f.catalog.restore();

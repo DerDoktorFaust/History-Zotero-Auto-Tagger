@@ -424,11 +424,11 @@ test("column rendering is synchronous, memory-only and requires no file/cache/mo
       );
     assert.equal(f.reads.length, reads);
     assert.equal(configReads, settingsReads);
-    notify!("modify", "item", [99]); // deleted/unloaded attachment resolves from compact source IDs
+    notify!("modify", "item", [99]); // Legacy inventory IDs cannot establish source identity.
     await storage.summaries!();
     assert.equal(
       provider!({ ...metadata.publication, isRegularItem: () => true }),
-      "Source changed",
+      "Classified",
     );
     assert.ok(refreshed.length);
   } finally {

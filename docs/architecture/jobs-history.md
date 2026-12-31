@@ -17,8 +17,9 @@ with the summary index and current metadata/source/configuration observations.
 `new_changed`, `changed_only` and `retry`, plus review/configuration inclusion
 and force options. Skipped rows retain reasons and previous-result references;
 they are not new completed classifications. A selection with no work can be saved
-as finished history without creating a worker. Preflight inspects metadata and
-attachment inventory/stat information; it does not rerun classification.
+as finished history without creating a worker. Preflight checks bibliographic
+metadata and attachment membership. For metadata-only results it can also check
+local PDF or EPUB availability.
 
 When work is authorized, the controller captures the inference connection/token,
 embedding settings/service, vocabulary, admission limits, classification revision,
@@ -164,15 +165,26 @@ alternative dependencies are retained. [Storage](integration-storage.md) explain
 limits, explicit deletion and legacy records.
 
 `assessFreshness` distinguishes `new`, `unchanged`, `source_changed`,
-`configuration_changed` and `unknown`. Source identity combines bibliographic
-metadata with attachment keys/formats/availability, names, sizes and timestamps;
-it is **not a content hash of every attachment**. Missing/incomplete stamps,
-legacy revision data or invalidation make freshness uncertain. Matching all
-required observations permits an unchanged conclusion under that contract, not
-proof that source bytes are identical. Vocabulary/configuration/revision changes
-are separate from source changes, and vector eviction is separate from either.
-Conservative skip policies can select unknown work again; force permits deliberate
-reclassification. See [batch selection tests](../../tests/batch-selection-5i.test.ts).
+`configuration_changed` and `unknown`. Classification records store the keys of
+PDFs and EPUBs that supplied reviewed passages. Standalone embedding records
+store the keys of attachments that supplied eligible inputs. For a full-text
+result, freshness checks membership of the recorded keys in the parent
+publication. For a metadata-only result, it checks for newly available full text
+against the recorded availability baseline. A replacement that retains its key
+is undetectable. Zotero supplies membership and cached availability to the column.
+Notifier handling may check an affected PDF or EPUB's availability after an
+attachment event for a metadata-only row. Cell rendering performs no file I/O.
+
+A legacy empty inventory proves metadata-only evidence. When a saved job opens,
+verified attachment-level passage counts in retained diagnostics can recover
+keys and save them in the summary index. An old complete embedding row with just
+one inventory ID can recover that attachment's key from Zotero. Legacy inventory
+fingerprints and lists containing unused files cannot establish which files
+contributed. Unknown source identity leaves the historical status intact and
+preflight handles it conservatively. Vocabulary, configuration, instruction
+revision and cache eviction retain their own checks. See the
+[batch selection tests](../../tests/batch-selection-5i.test.ts) and
+[column and embedding regression tests](../../tests/operational-8b13.test.ts).
 
 [HistoryStatusIndex.status](../../src/zotero/history-column.ts) derives the current
 column label from the newest indexed non-skipped/non-pending result and observed

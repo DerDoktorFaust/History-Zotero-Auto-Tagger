@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   assessFreshness,
   sourceSnapshot,
+  recordedSources,
   selectPublications,
   preflightCounts,
   inspectSelection,
@@ -54,7 +55,7 @@ const attachment = (
   filename: "text.pdf",
   ...extra,
 });
-const source = sourceSnapshot([attachment()]);
+const source = recordedSources(["ATTACH"]);
 const identity = {
   id: 1,
   libraryID: 1,
@@ -80,7 +81,7 @@ const previous = (
 });
 const current = {
   metadataFingerprint: "meta",
-  source,
+  source: sourceSnapshot([attachment()]),
   configurationFingerprint: "cfg",
   revision: CLASSIFICATION_REVISION,
 };
@@ -200,28 +201,36 @@ test("configuration-only changes can be declined independently of source changes
   }
 });
 
-test("metadata, additions, removals, sizes, modification stamps and attachment metadata detect source changes", () => {
+test("only removing or replacing used attachments changes a full-text source", () => {
   for (const candidates of [
-    [],
-    [attachment(), attachment({ id: 3, key: "NEW" })],
-    [attachment({ sizeBytes: 2000 })],
-    [attachment({ modifiedAt: 101 })],
-    [attachment({ title: "Changed title" })],
-    [attachment({ dateModified: "changed" })],
+    [attachment(), attachment({ id: 3, key: "REVIEW", title: "Book review" })],
+    [attachment({ sizeBytes: 2000, modifiedAt: 101 })],
     [
       attachment({
-        availability: "missing",
-        sizeBytes: null,
-        modifiedAt: undefined,
+        title: "New title",
+        filename: "renamed.pdf",
+        dateModified: "changed",
       }),
     ],
+    [attachment({ availability: "missing", sizeBytes: null })],
+    [attachment()],
   ]) {
-    const freshness = assessFreshness(identity, previous(), {
-      ...current,
-      source: sourceSnapshot(candidates),
-    });
-    assert.equal(freshness.sourceChanged, true);
-    assert.equal(freshness.freshness, "source_changed");
+    assert.equal(
+      assessFreshness(identity, previous(), {
+        ...current,
+        source: sourceSnapshot(candidates),
+      }).freshness,
+      "unchanged",
+    );
+  }
+  for (const candidates of [[], [attachment({ key: "REPLACEMENT" })]]) {
+    assert.equal(
+      assessFreshness(identity, previous(), {
+        ...current,
+        source: sourceSnapshot(candidates),
+      }).freshness,
+      "source_changed",
+    );
   }
   assert.equal(
     assessFreshness(identity, previous(), {
@@ -230,19 +239,44 @@ test("metadata, additions, removals, sizes, modification stamps and attachment m
     }).sourceChanged,
     true,
   );
-  assert.equal(
-    assessFreshness(identity, previous(), current).freshness,
-    "unchanged",
-  );
 });
 
-test("missing stamps, unavailable history and unknown revisions are conservative rather than silent skips", async () => {
-  const missing = sourceSnapshot([attachment({ modifiedAt: undefined })]);
-  assert.equal(missing.complete, false);
+test("metadata-only freshness detects newly usable PDF or EPUB sources", () => {
+  const old = previous({
+    sourceSnapshot: recordedSources([], ["ALREADY_AVAILABLE"]),
+  });
+  for (const a of [
+    attachment({ availability: "missing" }),
+    attachment({ format: "unsupported" }),
+    attachment({ key: "ALREADY_AVAILABLE", title: "Renamed" }),
+  ]) {
+    assert.equal(
+      assessFreshness(identity, old, {
+        ...current,
+        source: sourceSnapshot([a]),
+      }).freshness,
+      "unchanged",
+    );
+  }
+  for (const format of ["pdf", "epub"] as const) {
+    assert.equal(
+      assessFreshness(identity, old, {
+        ...current,
+        source: sourceSnapshot([attachment({ format })]),
+      }).freshness,
+      "source_changed",
+    );
+  }
+});
+
+test("unavailable history and unknown revisions are conservative rather than silent skips", async () => {
   for (const old of [
     previous({ classificationRevision: undefined }),
     previous({ metadataFingerprint: undefined }),
     previous({ sourceSnapshot: undefined }),
+    previous({
+      sourceSnapshot: { fingerprint: "old-inventory", complete: true },
+    }),
     previous({ outdated: true }),
   ]) {
     const row = assessFreshness(identity, old, current);

@@ -30,8 +30,10 @@ import {
   preflightCounts,
   selectionEntries,
   sourceSnapshot,
+  sourceChanged,
+  recordedSources,
+  publicationKey,
   CLASSIFICATION_REVISION,
-  type SourceSnapshot,
 } from "../history/batch-selection.ts";
 import { metadataFingerprint } from "../history/records.ts";
 import {
@@ -75,6 +77,7 @@ import {
   embeddingConfiguration,
   embeddingEpoch,
   embeddedPublications,
+  migrateEmbeddingSource,
   retainedDocumentCache,
   type EmbeddedPublication,
 } from "../semantic/preembedding.ts";
@@ -216,7 +219,12 @@ export class Phase4Commands {
     const completed: EmbeddedPublication[] = [];
     const attempted = new Set<number>();
     let saveCheckpoint: ((state: string) => void) | undefined;
-    const prior = embeddedPublications(this.host.Prefs);
+    const prior = new Map(
+      embeddedPublications(this.host.Prefs).map((row) => [
+        publicationKey(row),
+        row,
+      ]),
+    );
     try {
       if (!this.host.Prefs.set)
         throw new Error("Persistent embedding checkpoints are unavailable.");
@@ -272,19 +280,25 @@ export class Phase4Commands {
             settings,
             engine,
           );
-          const cached = prior.find(
-            (r) =>
-              r.libraryID === item.libraryID &&
-              r.key === item.key &&
-              r.configuration === configuration &&
-              vocabularyFingerprint !== undefined &&
-              r.vocabularyFingerprint === vocabularyFingerprint &&
-              r.epoch === embeddingEpoch(this.host.Prefs) &&
-              r.metadataFingerprint === metadataFingerprint(metadata) &&
-              source?.complete &&
-              r.sourceFingerprint === source.fingerprint,
-          );
-          if (cached && !regenerate) {
+          const checkpointRow = prior.get(publicationKey(item));
+          const cached =
+            checkpointRow &&
+            checkpointRow.configuration === configuration &&
+            vocabularyFingerprint !== undefined &&
+            checkpointRow.vocabularyFingerprint === vocabularyFingerprint &&
+            checkpointRow.epoch === embeddingEpoch(this.host.Prefs) &&
+            checkpointRow.metadataFingerprint === metadataFingerprint(metadata)
+              ? migrateEmbeddingSource(checkpointRow, (id) =>
+                  sources?.find(
+                    (a) => a.id === id && !a.key.startsWith("unavailable-"),
+                  ),
+                )
+              : undefined;
+          if (
+            cached &&
+            sourceChanged(cached.sourceSnapshot, source) === false &&
+            !regenerate
+          ) {
             counts.previous++;
             completed.push({ ...cached, dateModified: stamp });
           } else {
@@ -293,13 +307,12 @@ export class Phase4Commands {
               this.options(parent, cancel, true),
             );
             const passages = makePassages(metadata, document);
-            const inputs = passages
-              .filter(
-                (p) =>
-                  p.source?.retrievalEligible !== false &&
-                  ["title", "abstract", "body"].includes(p.kind),
-              )
-              .map((p) => p.text);
+            const eligible = passages.filter(
+              (p) =>
+                p.source?.retrievalEligible !== false &&
+                ["title", "abstract", "body"].includes(p.kind),
+            );
+            const inputs = eligible.map((p) => p.text);
             const protectedCache = retainedDocumentCache(
               cache,
               inputs,
@@ -330,19 +343,12 @@ export class Phase4Commands {
               engine,
             );
             const complete =
-              source?.complete === true &&
               durableVocabulary !== undefined &&
               result.diagnostics.status === "success" &&
               !result.diagnostics.cacheWriteFailed &&
               !result.diagnostics.documentCache?.writeFailed &&
               inputs.every((input) => durable.has(input)) &&
-              document.attachments?.some((a) => a.status === "processed") &&
-              !document.incomplete &&
-              !document.attachments.some(
-                (a) =>
-                  a.attachment.format !== "unsupported" &&
-                  ["failed", "skipped"].includes(a.status),
-              );
+              (document.source === "metadata-only" || !document.incomplete);
             if (complete) {
               if (result.diagnostics.documentCache?.embedded) counts.newly++;
               else counts.previous++;
@@ -353,12 +359,16 @@ export class Phase4Commands {
                 dateModified: (
                   item as BibliographicItem & { dateModified?: string }
                 ).dateModified,
-                sourceIDs: document.attachments!.map((a) => a.attachment.id),
                 configuration,
                 vocabularyFingerprint: durableVocabulary,
-                sourceFingerprint: source?.complete
-                  ? source.fingerprint
-                  : undefined,
+                sourceSnapshot: recordedSources(
+                  eligible.flatMap((p) => (p.source ? [p.source.key] : [])),
+                  document.attachments
+                    ? sourceSnapshot(
+                        document.attachments.map((a) => a.attachment),
+                      ).availableKeys
+                    : source?.availableKeys,
+                ),
                 metadataFingerprint: metadataFingerprint(metadata),
                 epoch: embeddingEpoch(this.host.Prefs),
               });
@@ -382,7 +392,9 @@ export class Phase4Commands {
           JSON.stringify({
             version: 1,
             rows: [
-              ...prior.filter((r) => r.epoch === epoch && !attempted.has(r.id)),
+              ...[...prior.values()].filter(
+                (r) => r.epoch === epoch && !attempted.has(r.id),
+              ),
               ...completed.map((r) => ({ ...r, epoch })),
             ],
           }),
@@ -461,38 +473,6 @@ export class Phase4Commands {
     if (!items.length && !rejected.length) return;
     // Every selection is a durable batch, including a single publication.
     return this.classifyBatch(parent, [...items], engine, rejected);
-  }
-
-  private recordExtractedSources(
-    entry: BatchEntry,
-    document: import("../document/types.ts").DocumentEvidence,
-  ) {
-    entry.history ??= {};
-    entry.history.sourceSnapshot = document.attachments
-      ? sourceSnapshot(document.attachments.map((a) => a.attachment))
-      : undefined;
-  }
-
-  private async captureSourceContext(
-    entry: BatchEntry,
-    item: BibliographicItem,
-  ) {
-    let snapshot: SourceSnapshot | undefined;
-    try {
-      const candidates = await this.extraction.inspectSources(
-        publicationIdentity(item),
-      );
-      if (candidates) snapshot = sourceSnapshot(candidates);
-    } catch {
-      /* Freshness remains unknown; extraction has its existing fallback. */
-    }
-    entry.history ??= {};
-    if (
-      !snapshot?.complete ||
-      (entry.history.sourceSnapshot &&
-        snapshot.fingerprint !== entry.history.sourceSnapshot.fingerprint)
-    )
-      entry.history.outdated = true;
   }
 
   private retainedReview(
@@ -577,6 +557,39 @@ export class Phase4Commands {
       ? item
       : undefined;
   }
+  private async historicalSourceChanges(
+    entry: BatchEntry,
+    item: BibliographicItem,
+  ) {
+    const changes = historicalChanges(
+      entry,
+      await publicationMetadata(item, this.host),
+      historyConfiguration(
+        this.host,
+        this.host.HistoryAutoTaggerVocabularies?.catalog.active().identity ??
+          this.lastEngine?.identity,
+      ),
+      (item as BibliographicItem & { dateModified?: string }).dateModified,
+    );
+    const expected = entry.history?.sourceSnapshot;
+    if (expected?.attachmentKeys) {
+      const sources = await this.extraction
+        .inspectSources(publicationIdentity(item))
+        .catch(() => undefined);
+      const changed = sourceChanged(
+        expected,
+        sources && sourceSnapshot(sources),
+      );
+      if (changed !== false)
+        changes.push(
+          changed
+            ? "The full-text source changed."
+            : "The original attachments could not be verified.",
+        );
+    }
+    return changes;
+  }
+
   private async confirmHistoricalApplication(
     entry: BatchEntry,
     parent: Window,
@@ -597,16 +610,7 @@ export class Phase4Commands {
       throw new Error(
         "Original publication is inaccessible; this history is read-only.",
       );
-    const changes = historicalChanges(
-      entry,
-      await publicationMetadata(item, this.host),
-      historyConfiguration(
-        this.host,
-        this.host.HistoryAutoTaggerVocabularies?.catalog.active().identity ??
-          this.lastEngine?.identity,
-      ),
-      (item as BibliographicItem & { dateModified?: string }).dateModified,
-    );
+    const changes = await this.historicalSourceChanges(entry, item);
     if (
       changes.length &&
       !this.prompt.confirm?.(
@@ -682,10 +686,10 @@ export class Phase4Commands {
               metadata.publication,
             );
             if (
-              !sources ||
-              !entry.history.sourceSnapshot?.complete ||
-              sourceSnapshot(sources).fingerprint !==
-                entry.history.sourceSnapshot.fingerprint
+              sourceChanged(
+                entry.history.sourceSnapshot,
+                sources && sourceSnapshot(sources),
+              ) !== false
             )
               throw new Error(
                 "Source attachments changed or cannot be verified.",
@@ -930,9 +934,10 @@ export class Phase4Commands {
                         current.publication,
                       );
                       if (
-                        !sources ||
-                        sourceSnapshot(sources).fingerprint !==
-                          entry.history.sourceSnapshot.fingerprint
+                        sourceChanged(
+                          entry.history.sourceSnapshot,
+                          sources && sourceSnapshot(sources),
+                        ) !== false
                       )
                         continue;
                     }
@@ -1181,17 +1186,7 @@ export class Phase4Commands {
         this.reviews.add(review);
         try {
           const changes = item
-            ? historicalChanges(
-                entry,
-                await publicationMetadata(item, this.host),
-                historyConfiguration(
-                  this.host,
-                  this.host.HistoryAutoTaggerVocabularies?.catalog.active()
-                    .identity ?? this.lastEngine?.identity,
-                ),
-                (item as BibliographicItem & { dateModified?: string })
-                  .dateModified,
-              )
+            ? await this.historicalSourceChanges(entry, item)
             : ["Publication is missing or inaccessible; review is read-only."];
           if (changes.length)
             this.prompt.alert(
@@ -1886,7 +1881,6 @@ export class Phase4Commands {
             batch.queue!.snapshot.largeDocumentPolicy,
           ),
         );
-        this.recordExtractedSources(entry, document);
         signal.check();
         const transport = zoteroTransport(settings, token);
         entry.proposal = await classifyPublication(
@@ -1948,7 +1942,16 @@ export class Phase4Commands {
           )
         )
           entry.infrastructureFailure = true;
-        await this.captureSourceContext(entry, item);
+        const available =
+          document.attachments &&
+          sourceSnapshot(document.attachments.map((a) => a.attachment))
+            .availableKeys;
+        entry.history!.sourceSnapshot = recordedSources(
+          (entry.proposal.attachments ?? [])
+            .filter((a) => (a.usedPassages ?? 0) > 0)
+            .map((a) => a.attachment.key),
+          available,
+        );
         recordEntryContext(entry, this.host, engine, item);
       });
     } finally {
@@ -2058,9 +2061,10 @@ export class Phase4Commands {
               current.publication,
             );
             if (
-              !sources ||
-              sourceSnapshot(sources).fingerprint !==
-                entry.history.sourceSnapshot.fingerprint
+              sourceChanged(
+                entry.history.sourceSnapshot,
+                sources && sourceSnapshot(sources),
+              ) !== false
             )
               throw new Error(
                 `Source attachment state changed or is unverifiable: ${entry.title}. Reclassify before applying.`,

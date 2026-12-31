@@ -124,7 +124,11 @@ function batch(
         methodFingerprint: "same-method",
         vocabulary: engine.identity,
         metadataFingerprint: "same-metadata",
-        sourceSnapshot: { fingerprint: "same-source", complete: true },
+        sourceSnapshot: {
+          fingerprint: "same-source",
+          complete: true,
+          attachmentKeys: ["ATT"],
+        },
         classificationRevision: CLASSIFICATION_REVISION,
         configurationFingerprint: `config-${p.id}`,
         deterministicIds: [],
@@ -147,7 +151,11 @@ const opts = {
 };
 const current = {
   metadataFingerprint: "same-metadata",
-  source: { fingerprint: "same-source", complete: true },
+  source: {
+    fingerprint: "same-source",
+    complete: true,
+    attachmentKeys: ["ATT"],
+  },
   configurationFingerprint: "config-a",
   revision: CLASSIFICATION_REVISION,
 };
@@ -328,7 +336,7 @@ test("7D same model alias on another connection does not count as prior compatib
 });
 test("7D stale and failed alternatives are eligible for classification and retry modes", () => {
   const a = batch("a");
-  a.entries[0]!.history!.sourceSnapshot!.fingerprint = "old";
+  a.entries[0]!.history!.sourceSnapshot!.attachmentKeys = ["OLD"];
   let r = modelPreflight(
     { ...a.entries[0]! },
     modelResults([historySummary(a)], modelIdentity(profile())),
@@ -405,7 +413,7 @@ for (const change of [
     if (change === "metadata")
       b.entries[0]!.history!.metadataFingerprint = "other";
     if (change === "source")
-      b.entries[0]!.history!.sourceSnapshot!.fingerprint = "other";
+      b.entries[0]!.history!.sourceSnapshot!.attachmentKeys = ["OTHER"];
     if (change === "algorithm")
       b.entries[0]!.history!.classificationRevision = "other";
     if (change === "method") b.entries[0]!.history!.methodFingerprint = "other";

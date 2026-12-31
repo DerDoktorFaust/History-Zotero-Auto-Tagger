@@ -1328,3 +1328,57 @@ test("compact report write preserves the previous file if the async generator fa
     await rm(folder, { recursive: true, force: true });
   }
 });
+
+test("opening legacy history recovers the used PDF and EPUB keys from verified compact diagnostics", async () => {
+  const b = batch();
+  const entry = b.entries[0]!;
+  const doc = entry.proposal!.compactDiagnostics!.document;
+  const attachment = (key: string, format: string, usedPassages: number) => ({
+    status: "processed",
+    reason: null,
+    duplicateOf: null,
+    sections: 1,
+    characters: 400,
+    passages: 1,
+    eligiblePassages: 1,
+    usedPassages,
+    extractionMs: 1,
+    warnings: [],
+    embedding: null,
+    attachment: {
+      key,
+      format,
+      title: key,
+      filename: null,
+      libraryID: entry.libraryID,
+    },
+    role: { role: "primary", uncertain: false, reason: "fixture" },
+  });
+  doc.attachments = [
+    attachment("PRIMARY", "pdf", 1),
+    attachment("EPUB", "epub", 2),
+    attachment("REVIEW", "pdf", 0),
+  ];
+  entry.history = {
+    sourceSnapshot: { fingerprint: "legacy-inventory", complete: true },
+    sourceIDs: [10, 11, 12],
+  };
+  const f = files();
+  const storage = nativeBatchStorage("/temporary", f);
+  await storage.save(b);
+  const restarted = nativeBatchStorage("/temporary", f);
+  assert.equal(
+    (await restarted.summaries!())[0]!.entries[0]!.sourceSnapshot
+      ?.attachmentKeys,
+    undefined,
+  );
+  const opened = await restarted.load!(b.id);
+  assert.deepEqual(
+    opened?.entries[0]?.history?.sourceSnapshot?.attachmentKeys,
+    ["EPUB", "PRIMARY"],
+  );
+  const after = nativeBatchStorage("/temporary", f);
+  const migrated = (await after.summaries!())[0]!.entries[0]!.sourceSnapshot;
+  assert.deepEqual(migrated?.attachmentKeys, ["EPUB", "PRIMARY"]);
+  assert.equal(migrated?.fingerprint, "legacy-inventory");
+});

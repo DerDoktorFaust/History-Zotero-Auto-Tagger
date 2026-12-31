@@ -43,36 +43,71 @@ export function readSelectionOptions(prefs: Preferences): SelectionOptions {
 export interface SourceSnapshot {
   fingerprint: string;
   complete: boolean;
+  /** Recorded evidence keys, or all associated keys in a current inventory. */
+  attachmentKeys?: string[];
+  /** Locally usable PDF/EPUB keys. For metadata-only results this is the baseline. */
+  availableKeys?: string[];
 }
-/** Only already-discovered identifiers and local stat metadata; never file contents. */
+
+export function recordedSources(
+  keys: readonly string[],
+  availableKeys: readonly string[] = [],
+): SourceSnapshot {
+  const attachmentKeys = [...new Set(keys)].sort();
+  return {
+    fingerprint: historyFingerprint(attachmentKeys),
+    complete: true,
+    attachmentKeys,
+    availableKeys: attachmentKeys.length
+      ? undefined
+      : [...new Set(availableKeys)].sort(),
+  };
+}
+
 export function sourceSnapshot(
   attachments: readonly AttachmentCandidate[],
 ): SourceSnapshot {
-  const rows = attachments
-    .map((a) => [
-      a.libraryID,
-      a.key,
-      a.format,
-      a.title,
-      a.filename ?? "",
-      a.dateModified ?? "",
-      a.availability,
-      a.sizeBytes,
-      a.modifiedAt ?? null,
-    ])
-    .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  const keys = attachments.filter((a) => !a.key.startsWith("unavailable-"));
   return {
-    fingerprint: historyFingerprint(rows),
-    complete: attachments.every(
-      (a) =>
-        !a.key.startsWith("unavailable-") &&
-        ((a.format === "unsupported" && a.availability !== "unsafe") ||
-          (a.availability === "available" &&
-            a.sizeBytes !== null &&
-            typeof a.modifiedAt === "number" &&
-            Number.isFinite(a.modifiedAt))),
-    ),
+    ...recordedSources(keys.map((a) => a.key)),
+    complete: keys.length === attachments.length,
+    availableKeys: keys
+      .filter(
+        (a) => a.format !== "unsupported" && a.availability === "available",
+      )
+      .map((a) => a.key),
   };
+}
+
+/** The old empty-inventory fingerprint proves no attachment was used. */
+export function recoverEmptySource(snapshot: SourceSnapshot | undefined) {
+  return snapshot &&
+    !snapshot.attachmentKeys &&
+    snapshot.complete &&
+    snapshot.fingerprint === historyFingerprint([])
+    ? { ...snapshot, ...recordedSources([]) }
+    : snapshot;
+}
+
+/** Undefined means evidence or membership could not be established. */
+export function sourceChanged(
+  saved: SourceSnapshot | undefined,
+  current: SourceSnapshot | undefined,
+): boolean | undefined {
+  const used = saved?.attachmentKeys,
+    associated = current?.attachmentKeys;
+  if (!used || !associated) return undefined;
+  if (used.length) {
+    const missing = used.some((key) => !associated.includes(key));
+    return !missing ? false : current?.complete ? true : undefined;
+  }
+  return current?.availableKeys?.some(
+    (key) => !saved.availableKeys?.includes(key),
+  )
+    ? true
+    : current?.complete
+      ? false
+      : undefined;
 }
 export type Freshness =
   | "new"
@@ -175,19 +210,16 @@ export function assessFreshness(
     };
   const metadataKnown =
     !!old.metadataFingerprint && !!current.metadataFingerprint;
-  const sourceKnown =
-    !!old.sourceSnapshot?.complete && !!current.source?.complete;
+  const attachmentChange = sourceChanged(old.sourceSnapshot, current.source);
   const configurationKnown =
     !!old.configurationFingerprint &&
     !!current.configurationFingerprint &&
     !!old.classificationRevision &&
     !!current.revision;
-  const sourceChanged =
+  const changedSource =
     (metadataKnown &&
       old.metadataFingerprint !== current.metadataFingerprint) ||
-    (!!old.sourceSnapshot &&
-      !!current.source &&
-      old.sourceSnapshot.fingerprint !== current.source.fingerprint);
+    attachmentChange === true;
   const configurationChanged =
     (!!old.configurationFingerprint &&
       !!current.configurationFingerprint &&
@@ -196,8 +228,11 @@ export function assessFreshness(
       !!current.revision &&
       old.classificationRevision !== current.revision);
   const unknown =
-    !metadataKnown || !sourceKnown || !configurationKnown || !!old.outdated;
-  const freshness = sourceChanged
+    !metadataKnown ||
+    attachmentChange === undefined ||
+    !configurationKnown ||
+    !!old.outdated;
+  const freshness = changedSource
     ? "source_changed"
     : unknown
       ? "unknown"
@@ -207,15 +242,15 @@ export function assessFreshness(
   return {
     ...base,
     freshness,
-    sourceChanged,
+    sourceChanged: changedSource,
     configurationChanged,
-    reason: sourceChanged
-      ? "Publication metadata or attachment inventory/stat metadata changed."
+    reason: changedSource
+      ? "Publication metadata or the full-text source changed."
       : unknown
-        ? "Freshness cannot be established from the available metadata, source stamps or recorded revision; reclassification is conservative."
+        ? "Freshness cannot be established from the available metadata, source keys or recorded revision; reclassification is conservative."
         : configurationChanged
           ? "Classification configuration, vocabulary or instruction revision changed."
-          : "Metadata, attachment stamps and substantive configuration match the recorded classification.",
+          : "Metadata, source keys and substantive configuration match the recorded classification.",
   };
 }
 export interface SelectionDecision {

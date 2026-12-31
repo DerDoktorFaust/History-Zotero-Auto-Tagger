@@ -117,8 +117,6 @@ export function resultIdentity(
     settings: entry.history?.configurationFingerprint ?? null,
     method: entry.history?.methodFingerprint ?? null,
     metadata: entry.history?.metadataFingerprint ?? null,
-    source: source
-      ? { fingerprint: source.fingerprint, complete: source.complete }
-      : null,
+    source: source ?? null,
   };
 }
