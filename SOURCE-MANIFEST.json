@@ -13,13 +13,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 6535,
-      "sha256": "5e52bb1c2f594d82097d2704e8e655270674f22e7c83f337eda0daf4f2ad1488"
+      "bytes": 6545,
+      "sha256": "b90670a680194f1fd4c34e7327fa884883da59125ef9f1fc496750c72a3559a2"
     },
     {
       "path": "CITATION.cff",
       "bytes": 1263,
-      "sha256": "8de3ccf2759c599a186beeea9e761ea72a6ff5d3864b81cddbcb74440d39eee4"
+      "sha256": "1f43b54929ad0bafdfb6a6ef4daf4fd6535ae83212793ee155269c8dde695529"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -44,7 +44,7 @@
     {
       "path": "README.md",
       "bytes": 13701,
-      "sha256": "867a02717177d6b78dd22865646d55fbc513041bb1f0dea8c1bb5c38072f7728"
+      "sha256": "730edc78de4e7edbda61ea57b53f6d1bd54af09a8d63a9f9e21ca44277615593"
     },
     {
       "path": "SECURITY.md",
@@ -68,8 +68,8 @@
     },
     {
       "path": "config/public-source.json",
-      "bytes": 19225,
-      "sha256": "b23ff8883fbafe308ff364f77be29bb38277d49606521331bd5aa92e6fcb3162"
+      "bytes": 19281,
+      "sha256": "761902f1be5dfa0d171368aa171ab235f9c02ae1b2d3aba4207d69d61a261915"
     },
     {
       "path": "config/zotero-test.example.json",
@@ -209,7 +209,7 @@
     {
       "path": "docs/index.md",
       "bytes": 7463,
-      "sha256": "b34dd44c935cceba34a07a91b164d6f37a2de34f165398100b5f7b97e3397797"
+      "sha256": "effe5782562a432b15311a338695627145a534bcccd796ae759ee0a8522606bf"
     },
     {
       "path": "docs/planning/8c2-architecture-inventory.md",
@@ -287,6 +287,11 @@
       "sha256": "8fd83cafd46a8b04e09a1ef9db56ccaa367d8570b942885f728f7a540d1fafd6"
     },
     {
+      "path": "docs/releases/1.1.5.md",
+      "bytes": 797,
+      "sha256": "89bc87127a24266902e8e79d09ef66cd9f1e8e5dad04e43714b166463502cef5"
+    },
+    {
       "path": "docs/releasing.md",
       "bytes": 508,
       "sha256": "511ec65cc4a0aa706fd6789022f362c32e9a8e07f4f067986b5429b541d7942b"
@@ -329,7 +334,7 @@
     {
       "path": "docs/user-guide/getting-started.md",
       "bytes": 12581,
-      "sha256": "631b1e0247b18df2ecb23470d6ee733a2589ef8e213164a9d36dbe30e23b2553"
+      "sha256": "4670664a4adae62da99f6b92b3d97337850f35ad05d7009fd945330b310a00fe"
     },
     {
       "path": "docs/user-guide/limitations.md",
@@ -389,12 +394,12 @@
     {
       "path": "package-lock.json",
       "bytes": 62486,
-      "sha256": "9ea31b207e955e7e83d82205ee4b6c25a0fd59cbceabf8b500a62076e51418ad"
+      "sha256": "87bf756201214dc55c6dbe0879f58f953708c02412cc396d4b9067afaac1f079"
     },
     {
       "path": "package.json",
       "bytes": 1890,
-      "sha256": "64015347dee6e35a2f85afa7465119160663fdb1f5d0c15f7434be2b0a372d8d"
+      "sha256": "10f564f7685529d0f8339ea928128dd7e0ec2b51b1525d51a898b38e29082076"
     },
     {
       "path": "plugin/content/preferences.xhtml",
@@ -414,7 +419,7 @@
     {
       "path": "plugin/manifest.json",
       "bytes": 510,
-      "sha256": "3c6a82f73b84c1cc85760ac0d56e8d5a6cea31c74be5ace30883b809ba01008a"
+      "sha256": "1a62c530d196ecea1c22e7faed24eb1de86767a7af615a39f46ae945ca5eca66"
     },
     {
       "path": "plugin/prefs.js",
