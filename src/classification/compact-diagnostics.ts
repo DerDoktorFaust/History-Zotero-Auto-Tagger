@@ -1,3 +1,4 @@
+import { finishWork } from "../cooperative.ts";
 import {
   compactDiagnosticsSchema,
   compactMetricNames,
@@ -111,6 +112,17 @@ export function captureCompactDiagnostics(
   passages: readonly Passage[],
   engine: VocabularyEngine,
 ): CompactDiagnostics {
+  return finishWork(
+    captureCompactDiagnosticsWork(p, metadata, passages, engine),
+  );
+}
+
+export function* captureCompactDiagnosticsWork(
+  p: Proposal,
+  metadata: PublicationMetadata,
+  passages: readonly Passage[],
+  engine: VocabularyEngine,
+): Generator<void, CompactDiagnostics> {
   const inventory = p.adjudication?.inventory ?? [],
     terms = new Map(p.result.terms.map((t) => [t.termId, t])),
     assigned = new Set(p.result.assignedTermIds),
@@ -158,7 +170,9 @@ export function captureCompactDiagnostics(
     });
     return id;
   };
-  const candidates: CompactCandidate[] = inventory.map((c) => {
+  const candidates: CompactCandidate[] = [];
+  for (const c of inventory) {
+    yield;
     const term = terms.get(c.id),
       isAssigned = assigned.has(c.id),
       resource =
@@ -190,7 +204,7 @@ export function captureCompactDiagnostics(
                     c.judgment.score < 2
                   ? "adjudicated_rejected"
                   : "accepted_not_assigned";
-    return {
+    candidates.push({
       ...fields(
         c,
         "rank retrievalScore priority lexicalBaselineAdmission semanticAdmission semanticExpansion admissionRoute admissionReason lexicalRank lexicalScore semanticRank semanticScore semanticDiscovered semanticQualityRank semanticExclusionReason offered adjudicationStatus validationStatus validationIssues deterministic evidenceState",
@@ -287,8 +301,8 @@ export function captureCompactDiagnostics(
         : null,
       inferencePaths: term?.inferencePaths ?? [],
       blockedInferencePaths: term?.blockedInferencePaths ?? [],
-    };
-  });
+    });
+  }
   const candidateById = new Map(candidates.map((c) => [c.id, c]));
   const assignments: JSONObject[] = p.result.assignedTermIds.map((id) => {
     const t = terms.get(id),

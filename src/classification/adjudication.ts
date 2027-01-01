@@ -1,3 +1,4 @@
+import { finishWork, workSlices } from "../cooperative.ts";
 import type { ChronologyInference } from "./chronology-inference.ts";
 import {
   type TemporalScopeTrace,
@@ -7,7 +8,7 @@ import {
   citedGeographyIdentity,
   corroborateCity,
   corroboratePerson,
-  personIdentityRefs,
+  personIdentitySearch,
 } from "./identity.ts";
 import { MULTI_SOURCE_INSTRUCTION } from "../document/roles.ts";
 import { genreContext, enforceGenreConsistency } from "./genre.ts";
@@ -38,7 +39,7 @@ import {
   type Passage,
   type PublicationMetadata,
   selectPassages,
-  candidatePassages,
+  candidatePassageIndex,
   explicitResearchArgument,
   principalPassage,
 } from "./evidence.ts";
@@ -458,19 +459,43 @@ export function createInventory(
   thorough: boolean,
   deterministic: readonly Assessment[],
 ): CandidateRecord[] {
-  const forms = sourceWordForms(
-    passages
-      .filter((p) => p.kind === "body")
-      .map((p) => p.text)
-      .join("\n"),
+  return finishWork(
+    createInventoryWork(engine, rankings, passages, thorough, deterministic),
   );
+}
+
+export function* createInventoryWork(
+  engine: VocabularyEngine,
+  rankings: readonly CandidateRanking[],
+  passages: readonly Passage[],
+  thorough: boolean,
+  deterministic: readonly Assessment[],
+): Generator<void, CandidateRecord[]> {
+  // Derived deterministic-only records never query the body.
+  const hasRankings = rankings.some((facet) => facet.candidates.length);
+  const rankPassages = hasRankings
+    ? yield* candidatePassageIndex(passages)
+    : undefined;
+  const forms = hasRankings
+    ? sourceWordForms(
+        passages
+          .filter((p) => p.kind === "body")
+          .map((p) => p.text)
+          .join("\n"),
+      )
+    : undefined;
+  const deterministicIds = deterministic.map((d) => d.termId);
+  const passagesById = new Map<string, Passage>();
+  if (hasRankings)
+    for (const p of passages)
+      if (!passagesById.has(p.id)) passagesById.set(p.id, p);
   const inventory: CandidateRecord[] = [];
+  let personRefs: ReturnType<typeof personIdentitySearch> | undefined;
   for (const facet of engine.vocabulary.facets) {
     const ranked = rankings.find((r) => r.facet === facet.id)?.candidates ?? [];
     for (const c of ranked) {
       const term = engine.get(c.id);
       if (!term || term.facet !== facet.id) continue;
-      const deterministicIds = deterministic.map((d) => d.termId);
       const baseline =
         (c.lexicalBaselineAdmission ??
           lexicalEligible(facet.id, c, thorough, deterministicIds)) ||
@@ -484,22 +509,22 @@ export function createInventory(
         : semanticAdmission
           ? "semantic"
           : "excluded";
+      yield;
       const queries = [
         term.label,
         ...term.aliases,
-        ...forms(term.label).variants,
+        ...forms!(term.label).variants,
       ];
-      const lexical = candidatePassages(
-        passages,
+      const lexical = yield* rankPassages!(
         queries,
         term.definition,
         c.evidenceRefs,
       );
       const relevant = c.semanticEvidence?.length
-        ? fuseEvidence(lexical, c.semanticEvidence, passages)
+        ? fuseEvidence(lexical, c.semanticEvidence, passages, passagesById)
         : lexical;
       const strongestSemantic = c.semanticEvidence?.find(
-        (e) => e.score >= 0.3 && passages.some((p) => p.id === e.ref),
+        (e) => e.score >= 0.3 && passagesById.has(e.ref),
       );
       const chapterBody = c.chapterEvidenceRef
         ? lexical.find(
@@ -551,7 +576,7 @@ export function createInventory(
         semanticEvidence: c.semanticEvidence,
         identityEvidenceRefs:
           term.facet === "person"
-            ? personIdentityRefs(engine, term.id, passages)
+            ? (personRefs ??= personIdentitySearch(engine, passages))(term.id)
             : c.identityEvidenceRefs,
         requiredEvidenceRefs: strongestSemantic
           ? [
@@ -779,6 +804,10 @@ export async function adjudicate(input: AdjudicationInput) {
     infer,
     onProgress,
   } = input;
+  const checkpoint = workSlices(cancel);
+  const passagesById = new Map<string, Passage>();
+  for (const p of passages)
+    if (!passagesById.has(p.id)) passagesById.set(p.id, p);
   const facets = engine.vocabulary.facets.map((f) => f.id),
     warnings: string[] = [],
     invalidIds = new Set<string>();
@@ -1184,9 +1213,11 @@ export async function adjudicate(input: AdjudicationInput) {
       required = new Map();
       additional = new Map();
       for (const id of ids) {
+        const pause = checkpoint();
+        if (pause) await pause;
         const c = inventory.find((c) => c.id === id)!;
         const ranked = c.evidenceRefs
-          .map((ref) => passages.find((p) => p.id === ref))
+          .map((ref) => passagesById.get(ref))
           .filter((p): p is Passage => !!p);
         const strongest = ranked
           .slice(
@@ -1212,9 +1243,8 @@ export async function adjudicate(input: AdjudicationInput) {
             ...strongest,
             ...(c.requiredEvidenceRefs ?? []),
             ...(b.reason === "recovery"
-              ? (c.judgment?.evidence.filter((ref) =>
-                  passages.some((p) => p.id === ref),
-                ) ?? [])
+              ? (c.judgment?.evidence.filter((ref) => passagesById.has(ref)) ??
+                [])
               : []),
             ...newRefs,
           ]),
@@ -1239,6 +1269,8 @@ export async function adjudicate(input: AdjudicationInput) {
         ).values(),
       ];
       while (!fitsContext(messages(), budget.settings, schema())) {
+        const pause = checkpoint();
+        if (pause) await pause;
         const secondary = evidence.findLastIndex(
           (p) => !essential.has(p.id) && !principalPassage(p),
         );

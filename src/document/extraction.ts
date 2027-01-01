@@ -40,7 +40,7 @@ export function pdfSections(
   return split
     .map((page, index) => {
       const trimmed = page.trim();
-      const heading = trimmed.split(/\n/)[0]?.trim() ?? "";
+      const heading = /^[^\n]*/u.exec(trimmed)?.[0].trim() ?? "";
       return {
         id: `P${index + 1}`,
         location: reliable
@@ -238,11 +238,14 @@ export class DocumentExtraction {
       );
     // Compare whole normalized documents, never filenames or partial/repeated review descriptions.
     const contents = new Map<string, AttachmentEvidence>();
-    const principalFirst = [...readable].sort(
-      (a, b) =>
-        Number(["primary", "primary_portion"].includes(b.role.role)) -
-        Number(["primary", "primary_portion"].includes(a.role.role)),
-    );
+    const principalFirst =
+      readable.length < 2
+        ? []
+        : [...readable].sort(
+            (a, b) =>
+              Number(["primary", "primary_portion"].includes(b.role.role)) -
+              Number(["primary", "primary_portion"].includes(a.role.role)),
+          );
     for (const file of principalFirst) {
       const signature = file.sections
         .map((s) => s.text)

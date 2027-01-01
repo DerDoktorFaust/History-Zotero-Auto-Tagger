@@ -504,7 +504,8 @@ export class ClassificationManager {
       ),
     );
     panel.append(heading);
-    const applicationKeys = job.actions.bulkApplicationKeys?.();
+    const keys = job.actions.bulkApplicationKeys?.();
+    const applicationKeys = keys ? new Set(keys) : undefined;
     const bulkApplied = batch.entries.filter(
       (e) =>
         e.proposal &&
@@ -513,8 +514,7 @@ export class ClassificationManager {
         e.metadata &&
         !attentionReason(e) &&
         !e.history?.outdated &&
-        (!applicationKeys ||
-          applicationKeys.includes(`${e.libraryID}:${e.key}`)),
+        (!applicationKeys || applicationKeys.has(`${e.libraryID}:${e.key}`)),
     );
     const applied =
       bulkApplied.length > 0 &&

@@ -1,4 +1,5 @@
-import { personIdentityRefs } from "../classification/identity.ts";
+import { finishWork } from "../cooperative.ts";
+import { personIdentitySearch } from "../classification/identity.ts";
 import {
   lexicalEligible,
   semanticAllocation,
@@ -8,6 +9,7 @@ import {
 import {
   contextualSemanticEvidence,
   passageQualityProfiles,
+  semanticPassageLocations,
   SEMANTIC_RETRIEVAL_FLOOR,
   type SemanticQuality,
   type SemanticEvidence,
@@ -30,13 +32,9 @@ const named = new Set(["geography", "institution", "person"]);
 export function dot(a: readonly number[], b: readonly number[]): number {
   if (a.length !== b.length)
     throw new Error("Incompatible vectors cannot be compared.");
-  return Math.max(
-    -1,
-    Math.min(
-      1,
-      a.reduce((s, x, i) => s + x * b[i]!, 0),
-    ),
-  );
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += a[i]! * b[i]!;
+  return Math.max(-1, Math.min(1, sum));
 }
 export function rankSemantic(
   ids: readonly string[],
@@ -44,25 +42,45 @@ export function rankSemantic(
   passages: readonly Passage[],
   vectors: readonly number[][],
 ): SemanticMatches {
+  return finishWork(rankSemanticWork(ids, termVectors, passages, vectors));
+}
+
+export function* rankSemanticWork(
+  ids: readonly string[],
+  termVectors: readonly number[][],
+  passages: readonly Passage[],
+  vectors: readonly number[][],
+): Generator<void, SemanticMatches> {
   if (ids.length !== termVectors.length || passages.length !== vectors.length)
     throw new Error("Semantic index cardinality mismatch.");
   const profiles = passageQualityProfiles(passages);
-  return new Map(
-    ids.map((id, i) => {
-      const evidence = passages
-        .map((p, j) => ({
-          ref: p.id,
-          score: dot(termVectors[i]!, vectors[j]!),
-        }))
-        .sort((a, b) => b.score - a.score || a.ref.localeCompare(b.ref));
-      const contextual = contextualSemanticEvidence(
-        evidence,
-        passages,
-        profiles,
-      );
-      return [id, { id, score: evidence[0]?.score ?? -1, ...contextual }];
-    }),
-  );
+  const byId = semanticPassageLocations(passages);
+  const duplicateRefs = byId.size !== passages.length;
+  const matches: SemanticMatches = new Map();
+  for (const [i, id] of ids.entries()) {
+    yield;
+    const evidence: SemanticEvidence[] = [];
+    let peak = -1;
+    for (let j = 0; j < passages.length; j++) {
+      if (j % 32 === 0) yield;
+      const score = dot(termVectors[i]!, vectors[j]!);
+      if (score > peak) peak = score;
+      if (score >= SEMANTIC_RETRIEVAL_FLOOR)
+        evidence.push({ ref: passages[j]!.id, score });
+    }
+    // For duplicate refs preserve the original order entering the quality
+    // check, which keeps the last occurrence of each qualifying reference.
+    if (duplicateRefs)
+      evidence.sort((a, b) => b.score - a.score || a.ref.localeCompare(b.ref));
+    const contextual = contextualSemanticEvidence(
+      evidence,
+      passages,
+      profiles,
+      byId,
+    );
+    matches.set(id, { id, score: peak, ...contextual });
+  }
+  return matches;
 }
 /** RRF remains a ranking signal; admission is the protected lexical baseline
  * UNION an independent semantic expansion. Fused rank never defines a quota. */
@@ -77,28 +95,55 @@ export function fuseRankings(
     expansion?: SemanticExpansion;
   } = {},
 ): CandidateRanking[] {
-  const identity = new Map<string, string[]>(),
-    profiles = passageQualityProfiles(passages);
-  for (const p of passages.filter((p) =>
-    ["title", "abstract", "body"].includes(p.kind),
-  ))
+  return finishWork(
+    fuseRankingsWork(engine, lexical, semantic, passages, options),
+  );
+}
+
+export function* fuseRankingsWork(
+  engine: VocabularyEngine,
+  lexical: CandidateRanking[],
+  semantic: SemanticMatches,
+  passages: readonly Passage[],
+  options: Parameters<typeof fuseRankings>[4] = {},
+): Generator<void, CandidateRanking[]> {
+  const identity = new Map<string, Set<string>>();
+  const collect = (id: string, refs: readonly string[]) => {
+    let current = identity.get(id);
+    if (!current) identity.set(id, (current = new Set()));
+    for (const ref of refs) current.add(ref);
+  };
+  for (const p of passages) {
+    if (!["title", "abstract", "body"].includes(p.kind)) continue;
+    yield;
     for (const s of engine.retrieval.matchText(p.text))
-      for (const id of s.candidateTermIds)
-        identity.set(id, [...new Set([...(identity.get(id) ?? []), p.id])]);
-  for (const term of engine.facet("person")) {
-    const refs = personIdentityRefs(engine, term.id, passages);
-    if (refs.length)
-      identity.set(term.id, [
-        ...new Set([...(identity.get(term.id) ?? []), ...refs]),
-      ]);
+      for (const id of s.candidateTermIds) collect(id, [p.id]);
+  }
+  const people = engine.facet("person");
+  const personRefs = people.length
+    ? personIdentitySearch(engine, passages)
+    : undefined;
+  for (const term of people) {
+    yield;
+    const refs = personRefs!(term.id);
+    if (refs.length) collect(term.id, refs);
   }
   // Assess test/injected results as well as normal service results. No lexical
   // expression is required for conceptual semantic eligibility.
-  const matches = [...semantic.values()].map((m) =>
-    m.quality
-      ? m
-      : { ...m, ...contextualSemanticEvidence(m.evidence, passages, profiles) },
-  );
+  const matches: SemanticMatch[] = [];
+  let profiles, byId;
+  for (const m of semantic.values()) {
+    yield;
+    if (m.quality) matches.push(m);
+    else {
+      profiles ??= passageQualityProfiles(passages);
+      byId ??= semanticPassageLocations(passages);
+      matches.push({
+        ...m,
+        ...contextualSemanticEvidence(m.evidence, passages, profiles, byId),
+      });
+    }
+  }
   return engine.vocabulary.facets.map((facet) => {
     const lex = (
       lexical.find((f) => f.facet === facet.id)?.candidates ?? []
@@ -202,7 +247,7 @@ export function fuseRankings(
           chapterEvidenceRef: l?.chapterEvidenceRef,
           semanticEvidence: supported ? m!.evidence : [],
           ...(named.has(facet.id) && supported
-            ? { identityEvidenceRefs: identity.get(id) ?? [] }
+            ? { identityEvidenceRefs: [...(identity.get(id) ?? [])] }
             : {}),
           signals: [
             ...(l?.signals ?? []),
@@ -229,27 +274,28 @@ export function fuseEvidence(
   lexical: readonly Passage[],
   semantic: readonly { ref: string; score: number }[],
   passages: readonly Passage[],
+  byId?: ReadonlyMap<string, Passage>,
 ): Passage[] {
-  const refs = [
-    ...new Set([
-      ...lexical.map((p) => p.id),
-      ...semantic
-        .filter((s) => s.score >= SEMANTIC_RETRIEVAL_FLOOR)
-        .map((s) => s.ref),
-    ]),
-  ];
-  return refs
+  const lexicalRanks = new Map<string, number>();
+  lexical.forEach((p, i) => {
+    if (!lexicalRanks.has(p.id)) lexicalRanks.set(p.id, i);
+  });
+  const semanticRanks = new Map<string, number>();
+  semantic.forEach(({ ref, score }, i) => {
+    if (score >= SEMANTIC_RETRIEVAL_FLOOR && !semanticRanks.has(ref))
+      semanticRanks.set(ref, i);
+  });
+  const refs = new Set([...lexicalRanks.keys(), ...semanticRanks.keys()]);
+  return [...refs]
     .map((ref) => {
-      const li = lexical.findIndex((p) => p.id === ref),
-        si = semantic.findIndex(
-          (p) => p.ref === ref && p.score >= SEMANTIC_RETRIEVAL_FLOOR,
-        ),
-        p = passages.find((p) => p.id === ref)!;
+      const li = lexicalRanks.get(ref),
+        si = semanticRanks.get(ref),
+        p = byId ? byId.get(ref)! : passages.find((p) => p.id === ref)!;
       return {
         p,
         score:
-          (li >= 0 ? 1 / (61 + li) : 0) +
-          (si >= 0 ? 1 / (61 + si) : 0) +
+          (li !== undefined ? 1 / (61 + li) : 0) +
+          (si !== undefined ? 1 / (61 + si) : 0) +
           (p && (p.researchScope || explicitResearchArgument(p.text))
             ? 0.002
             : 0),

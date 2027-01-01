@@ -1,3 +1,4 @@
+import { finishWork } from "../cooperative.ts";
 import type { VocabularyEngine } from "../vocabulary/engine.ts";
 import type { CandidateRecord } from "./adjudication.ts";
 import type { Analysis } from "./responses.ts";
@@ -48,15 +49,39 @@ export function adaptiveAdmission(
   analysis: Analysis,
   rawLimits: AdmissionLimits = defaultAdmissionLimits,
 ) {
+  return finishWork(
+    adaptiveAdmissionWork(
+      engine,
+      inventory,
+      metadata,
+      passages,
+      analysis,
+      rawLimits,
+    ),
+  );
+}
+
+export function* adaptiveAdmissionWork(
+  engine: VocabularyEngine,
+  inventory: CandidateRecord[],
+  metadata: PublicationMetadata,
+  passages: readonly Passage[],
+  analysis: Analysis,
+  rawLimits: AdmissionLimits = defaultAdmissionLimits,
+) {
   const limits = validateAdmissionLimits(rawLimits),
     byId = new Map(passages.map((p) => [p.id, p]));
   const literal = new Map<string, Passage[]>();
-  for (const p of passages.filter((p) =>
-    ["title", "abstract", "contents", "body"].includes(p.kind),
-  ))
+  for (const p of passages) {
+    if (!["title", "abstract", "contents", "body"].includes(p.kind)) continue;
+    yield;
     for (const hit of engine.retrieval.matchText(p.text))
-      for (const id of hit.candidateTermIds)
-        literal.set(id, [...(literal.get(id) ?? []), p]);
+      for (const id of hit.candidateTermIds) {
+        let rows = literal.get(id);
+        if (!rows) literal.set(id, (rows = []));
+        rows.push(p);
+      }
+  }
   const protectedCount = inventory.filter((c) => c.admitted).length;
   const capacity = Math.min(
     limits.maxAdditional,
@@ -64,6 +89,7 @@ export function adaptiveAdmission(
   );
   const queues = new Map<string, CandidateRecord[]>();
   for (const c of inventory) {
+    yield;
     if (c.admitted) {
       c.adaptive = {
         eligible: false,

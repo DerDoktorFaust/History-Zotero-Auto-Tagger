@@ -12,12 +12,12 @@ Definitions, relationships and attributable evidence support consistent
 organization across subjects, places, periods, methods and publication forms.
 You review the proposals and explicitly choose when to change Zotero tags.
 
-**Version 1.2.0 · algorithm 8b1.13 · vocabulary 0.2.7.**
+**Version 1.2.1 · algorithm 8b1.13 · vocabulary 0.2.7.**
 [Source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger) ·
 [GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases) ·
-[Version 1.2.0 notes](docs/releases/1.2.0.md)
+[Pending changes](CHANGELOG.md#unreleased)
 
-Published **2027-01-01**. [Download the production XPI](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.2.0/history-zotero-auto-tagger-1.2.0.xpi)
+The latest published release is **1.2.0**. Published **2027-01-01**. [Download the production XPI](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.2.0/history-zotero-auto-tagger-1.2.0.xpi)
 and verify its checksum against [SHA256SUMS](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.2.0/SHA256SUMS).
 
 [Get started](docs/user-guide/getting-started.md) ·
@@ -173,14 +173,16 @@ version and vocabulary version, and describe your model/configuration and human
 review procedure without exposing credentials or private texts.
 
 Zotero can receive later compatible releases through its plugin updater once
-1.1.1 is installed. Version 1.2.0 uses classification revision **8b1.13** and vocabulary **0.2.7**. Saved classifications and compatible
+1.1.1 is installed. Version 1.2.1 uses classification revision **8b1.13** and vocabulary **0.2.7**. Saved classifications and compatible
 embeddings remain available. Read the
 [upgrade instructions](docs/user-guide/getting-started.md#upgrade-and-preserve-your-work).
 
 ## How to Cite
 
 <!-- current-release-citation -->
-Cite [Release v1.2.0](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/tag/v1.2.0) using [CITATION.cff](CITATION.cff). Its version DOI is pending Zenodo archival.
+
+Use [CITATION.cff](CITATION.cff) for the 1.2.1 candidate metadata. For published versions, see [GitHub Releases](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases).
+
 <!-- /current-release-citation -->
 
 For version **1.1.1**, cite the version DOI:

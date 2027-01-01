@@ -523,3 +523,36 @@ test("raising capacity preserves every compatible vector when new input still fi
       .every((input) => input !== A && input !== B),
   );
 });
+
+test("native cache readers reuse stable files and observe replacements", async () => {
+  const { files, reads } = storage();
+  const vocabulary = nativeEmbeddingCache("/fixture", files);
+  const documents = nativeDocumentCache("/fixture", files);
+  const vocabularyPath =
+    "/fixture/history-auto-tagger-vocabulary-embeddings-v1.json";
+  await files.writeJSON(vocabularyPath, { value: "old" }, { tmpPath: "" });
+  await files.writeJSON(
+    vectorPath,
+    { entries: [{ input: "old" }] },
+    { tmpPath: "" },
+  );
+
+  assert.deepEqual(await vocabulary.read(), { value: "old" });
+  const original = await documents.read();
+  assert.deepEqual(await documents.read(), original);
+  assert.deepEqual(await vocabulary.read(), { value: "old" });
+  assert.deepEqual(reads, [vocabularyPath, vectorPath]);
+
+  await files.writeJSON(vocabularyPath, { value: "new" }, { tmpPath: "" });
+  await files.writeJSON(
+    vectorPath,
+    { entries: [{ input: "new" }] },
+    { tmpPath: "" },
+  );
+  assert.deepEqual(await vocabulary.read(), { value: "new" });
+  assert.notDeepEqual(await documents.read(), original);
+  await vocabulary.clear!();
+  await documents.clear!();
+  assert.equal(await vocabulary.read(), undefined);
+  assert.equal(await documents.read(), undefined);
+});

@@ -14,8 +14,12 @@ export const entryKey = (e: Pick<BatchEntry, "libraryID" | "key">) =>
 export function attentionReason(e: BatchEntry): string | undefined {
   return processingPresentation(e).attentionReason;
 }
-export function outcome(
+export function outcome(e: BatchEntry) {
+  return entryOutcome(e);
+}
+function entryOutcome(
   e: BatchEntry,
+  needsAttention?: boolean,
 ):
   | "successful"
   | "partial"
@@ -29,7 +33,7 @@ export function outcome(
   if (e.status === "Processing") return "running";
   if (e.status === "Canceled or not processed") return "unprocessed";
   if (e.status === "Failed") return "failed";
-  if (attentionReason(e)) return "partial";
+  if (needsAttention ?? !!attentionReason(e)) return "partial";
   return "successful";
 }
 export function proposedCount(e: BatchEntry): number {
@@ -125,14 +129,25 @@ export function overview(batch: Batch, now = Date.now()) {
     reused = 0,
     embedded = 0,
     embeddingKnown = false;
+  const samples: number[] = [];
+  let current: BatchEntry | undefined;
   for (const e of batch.entries) {
-    counts[outcome(e)]++;
-    if (
-      processingPresentation(e).status ===
-      "Completed with informational notices"
-    )
+    const presentation = processingPresentation(e);
+    const status = entryOutcome(e, !!presentation.attentionReason);
+    counts[status]++;
+    if (presentation.status === "Completed with informational notices")
       notices++;
-    if (attentionReason(e)) attention++;
+    if (presentation.attentionReason) attention++;
+    if (status === "running") current ??= e;
+    if (
+      (status === "successful" ||
+        status === "partial" ||
+        status === "failed") &&
+      (e.elapsedMs ?? 0) > 0
+    ) {
+      if (samples.length === 20) samples.shift();
+      samples.push(e.elapsedMs!);
+    }
     assignments += proposedCount(e);
     const cache = e.proposal?.semantic?.documentCache;
     if (cache) {
@@ -145,20 +160,11 @@ export function overview(batch: Batch, now = Date.now()) {
   }
   const processed = counts.successful + counts.partial + counts.failed,
     done = processed + counts.skipped;
-  const current = batch.entries.find((e) => e.status === "Processing"),
-    state = jobState(batch);
+  const state = jobState(batch);
   const currentMs =
     current?.startedAt && state === "running"
       ? Math.max(0, now - Date.parse(current.startedAt))
       : 0;
-  const samples = batch.entries
-    .filter(
-      (e) =>
-        ["successful", "partial", "failed"].includes(outcome(e)) &&
-        (e.elapsedMs ?? 0) > 0,
-    )
-    .slice(-20)
-    .map((e) => e.elapsedMs!);
   const sorted = [...samples].sort((a, b) => a - b),
     trim = samples.length >= 5 ? Math.floor(samples.length * 0.2) : 0;
   const stable = sorted.slice(trim, sorted.length - trim),

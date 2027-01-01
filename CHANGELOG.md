@@ -4,6 +4,15 @@ User-visible functionality and upgrade considerations. Version **1.0.0** was
 published on **2026-12-29**; historical development artifacts are not promised as
 public downloads.
 
+## Unreleased
+
+- Keep Zotero responsive during long classification jobs by yielding during
+  PDF text processing, evidence preparation, candidate ranking, and diagnostics.
+  The Classification Manager reports preparation and ranking progress while jobs run.
+- Reuse parsed embedding caches and passage indexes, score repeated lexical
+  queries once, and write checkpoints with less JSON copying. Evidence coverage,
+  candidate limits, tagging rules, and batch recovery are preserved.
+
 ## 1.2.0 — 2027-01-01
 
 - Better recognize geographic names in cited research evidence, including

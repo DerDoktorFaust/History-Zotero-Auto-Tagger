@@ -32,8 +32,10 @@ export function passageQualityProfiles(
 ): Map<string, Profile> {
   return new Map(
     passages.map((p) => {
-      const text = normalizeQuote(p.text),
-        letters = text.match(/\p{L}/gu)?.length ?? 0;
+      const text = normalizeQuote(p.text);
+      let letters = 0;
+      const letter = /\p{L}/gu;
+      while (letters < 70 && letter.test(text)) letters++;
       const eligible =
         p.source?.retrievalEligible !== false &&
         ["body", "title", "abstract"].includes(p.kind);
@@ -63,12 +65,16 @@ export function passageQualityProfiles(
     }),
   );
 }
+export function semanticPassageLocations(passages: readonly Passage[]) {
+  return new Map(passages.map((p, i) => [p.id, { p, i }]));
+}
+
 export function contextualSemanticEvidence(
   raw: readonly SemanticEvidence[],
   passages: readonly Passage[],
   profiles = passageQualityProfiles(passages),
+  byId = semanticPassageLocations(passages),
 ): { quality: SemanticQuality; evidence: SemanticEvidence[] } {
-  const byId = new Map(passages.map((p, i) => [p.id, { p, i }]));
   const ranked = [
     ...new Map(
       raw
@@ -106,6 +112,7 @@ export function contextualSemanticEvidence(
   });
   const scope = support.find((e) => profiles.get(e.ref)?.scope);
   const fragments = ranked.filter((e) => !profiles.get(e.ref)?.substantive);
+  const strongRefs = new Set(strong.map((e) => e.ref));
   const contextual = fragments.flatMap((e) => {
     const { p, i } = byId.get(e.ref)!;
     if (p.kind !== "body" || !p.section) return [];
@@ -114,7 +121,7 @@ export function contextualSemanticEvidence(
         !!q &&
         q.kind === "body" &&
         q.section === p.section &&
-        strong.some((s) => s.ref === q.id),
+        strongRefs.has(q.id),
     );
     return context.length
       ? [{ ...e, contextRefs: context.map((q) => q.id) }]

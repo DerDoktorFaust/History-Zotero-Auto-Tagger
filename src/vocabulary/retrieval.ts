@@ -1,3 +1,4 @@
+import { finishWork } from "../cooperative.ts";
 import {
   compareIds,
   fold,
@@ -150,18 +151,35 @@ export class VocabularyRetrieval {
   }
 
   private *matches(source: string) {
-    const tokens = tokenize(source);
-    for (let index = 0; index < tokens.length; index++) {
-      const first = tokens[index]!;
-      for (const entry of this.expressions.get(fold(first[0])) ?? []) {
-        const last = tokens[index + entry.tokens - 1];
+    const incoming = source.matchAll(/[\p{L}\p{M}\p{N}\p{Pc}]+|[^\s]/gu);
+    const lookahead: RegExpMatchArray[] = [];
+    let index = 0;
+    for (;;) {
+      if (index++ % 256 === 0) yield;
+      const next = lookahead.shift() ?? incoming.next().value;
+      if (!next) break;
+      const first = next;
+      const firstFolded = fold(first[0]);
+      const bucket = this.expressions.get(firstFolded);
+      if (!bucket) continue;
+      const folds: (string | undefined)[] = [undefined, firstFolded];
+      for (const entry of bucket) {
+        while (lookahead.length < entry.tokens - 1) {
+          const next = incoming.next();
+          if (next.done) break;
+          lookahead.push(next.value);
+        }
+        const last = entry.tokens === 1 ? first : lookahead[entry.tokens - 2];
         if (!last) continue;
-        const span = source.slice(first.index, last.index + last[0].length);
+        const end = last.index! + last[0].length;
         if (
-          fold(span) === entry.normalized &&
-          (!entry.caseSensitive || span === normalizeSpacing(entry.expression))
+          (folds[entry.tokens] ??= fold(source.slice(first.index, end))) ===
+            entry.normalized &&
+          (!entry.caseSensitive ||
+            source.slice(first.index, end) ===
+              normalizeSpacing(entry.expression))
         ) {
-          yield { entry, start: first.index, end: last.index + last[0].length };
+          yield { entry, start: first.index!, end };
         }
       }
     }
@@ -169,22 +187,28 @@ export class VocabularyRetrieval {
 
   /** Offsets refer to the spelling in normalizeSpacing(text). */
   matchSpans(text: string) {
-    return [...this.matches(normalizeSpacing(text))].map(
-      ({ entry, start, end }) => ({
+    return [...this.matches(normalizeSpacing(text))]
+      .filter((match) => match !== undefined)
+      .map(({ entry, start, end }) => ({
         expression: entry.expression,
         kind: entry.kind,
         candidateTermIds: entry.candidateTermIds,
         caseSensitive: entry.caseSensitive,
         start,
         end,
-      }),
-    );
+      }));
   }
 
   matchText(text: string): MatchSignal[] {
+    return finishWork(this.matchTextWork(text));
+  }
+
+  *matchTextWork(text: string): Generator<void, MatchSignal[]> {
     const matched = new Map<IndexedExpression, number>();
-    for (const { entry } of this.matches(normalizeSpacing(text)))
-      matched.set(entry, (matched.get(entry) ?? 0) + 1);
+    for (const match of this.matches(normalizeSpacing(text))) {
+      if (!match) yield;
+      else matched.set(match.entry, (matched.get(match.entry) ?? 0) + 1);
+    }
     return [...matched]
       .map(([entry, occurrences]) => ({
         expression: entry.expression,
@@ -198,6 +222,14 @@ export class VocabularyRetrieval {
   }
 
   search(text: string, options: SearchOptions = {}): SearchResult {
+    return finishWork(this.searchWork(text, options));
+  }
+
+  *searchWork(
+    text: string,
+    options: SearchOptions = {},
+    matched?: MatchSignal[],
+  ): Generator<void, SearchResult> {
     const { limit = 40, offset = 0, facets, expand = false } = options;
     if (
       !Number.isSafeInteger(limit) ||
@@ -208,7 +240,7 @@ export class VocabularyRetrieval {
       throw new Error("Invalid search pagination");
     if (facets?.some((facet) => !this.facets.has(facet)))
       throw new Error("Unknown search facet");
-    const signals = this.matchText(text);
+    const signals = matched ?? (yield* this.matchTextWork(text));
     const ranks = new Map<
       string,
       {
@@ -239,11 +271,13 @@ export class VocabularyRetrieval {
         row.signals.push(signal);
       }
     }
+    let postingCount = 0;
     for (const word of [...words(text)].sort(compareIds)) {
       const postings = this.postings.get(word);
       if (!postings) continue;
       const specificity = Math.log(1 + this.terms.size / postings.size);
       for (const [id, weight] of postings) {
+        if (++postingCount % 2048 === 0) yield;
         const row = rank(id);
         row.score += weight * specificity;
         row.lexicalMatches.push(word);

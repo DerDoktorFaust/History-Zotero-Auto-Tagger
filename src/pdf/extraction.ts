@@ -1,3 +1,4 @@
+import { finishWork, runWork } from "../cooperative.ts";
 // The service has no Zotero globals. Native extraction and attachment discovery
 // are supplied by the adapter, so the result contract can be tested independently.
 export interface Publication {
@@ -129,17 +130,21 @@ function validateNativeResponse(value: unknown): {
 // Count Unicode code points and approximate words without materializing arrays
 // of all characters or words. Form feeds and newlines stay in the returned text.
 export function textMetrics(text: string) {
+  return finishWork(textMetricsWork(text));
+}
+
+function* textMetricsWork(text: string) {
   let characterCount = 0;
   let wordCount = 0;
   for (const character of text) {
     void character;
-    characterCount++;
+    if (++characterCount % 16384 === 0) yield;
   }
   for (const match of text.matchAll(
     /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’‐-][\p{L}\p{M}\p{N}]+)*/gu,
   )) {
     void match;
-    wordCount++;
+    if (++wordCount % 2048 === 0) yield;
   }
   return { characterCount, wordCount };
 }
@@ -354,7 +359,10 @@ export class PdfExtractionService {
           "The PDF worker exceeded the requested page limit.",
         );
       }
-      Object.assign(result, response, textMetrics(response.text), {
+      const metrics = await runWork(textMetricsWork(response.text), {
+        check: () => checkStopped(options.signal),
+      });
+      Object.assign(result, response, metrics, {
         truncated: response.extractedPages < response.totalPages,
       });
       if (response.extractedPages < expected) {

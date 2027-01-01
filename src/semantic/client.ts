@@ -12,7 +12,10 @@ export interface EmbeddingCompatibility {
   input: string;
   vector: number[];
 }
-export function normalizeVector(raw: unknown, dimensions?: number): number[] {
+function checkVector(
+  raw: unknown,
+  dimensions?: number,
+): asserts raw is number[] {
   if (
     !Array.isArray(raw) ||
     !raw.length ||
@@ -23,6 +26,17 @@ export function normalizeVector(raw: unknown, dimensions?: number): number[] {
     throw new EmbeddingError(
       "Embedding vector has invalid dimensions or non-finite numbers.",
     );
+}
+/** Cached vectors already have unit length. Check them without allocating
+ * normalized copies that the caller would immediately discard. */
+export function validateUnitVector(raw: unknown, dimensions: number): void {
+  checkVector(raw, dimensions);
+  if (Math.abs(Math.hypot(...raw) - 1) > 0.0001)
+    throw new EmbeddingError("Cached vectors are not normalized.");
+}
+
+export function normalizeVector(raw: unknown, dimensions?: number): number[] {
+  checkVector(raw, dimensions);
   const scale = Math.max(...raw.map(Math.abs));
   if (!scale) throw new EmbeddingError("Embedding vector has zero norm.");
   const scaled = raw.map((n) => n / scale),

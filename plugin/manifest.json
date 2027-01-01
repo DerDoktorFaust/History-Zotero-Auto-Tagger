@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "History Zotero Auto-Tagger",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "History Zotero Auto-Tagger: multi-model classification, saved comparison and reversible consolidation.",
   "applications": {
     "zotero": {

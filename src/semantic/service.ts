@@ -1,3 +1,4 @@
+import { runWork, yieldToHost } from "../cooperative.ts";
 import type { AttachmentEmbeddingDiagnostics } from "../document/types.ts";
 import {
   documentVectors,
@@ -13,12 +14,12 @@ import { EmbeddingClient, EmbeddingError } from "./client.ts";
 import {
   vocabularyKey,
   termInput,
-  validateCache,
+  validateCacheWork,
   additiveVocabularyCache,
   type EmbeddingCache,
   type VocabularyVectors,
 } from "./cache.ts";
-import { rankSemantic, type SemanticMatches } from "./retrieval.ts";
+import { rankSemanticWork, type SemanticMatches } from "./retrieval.ts";
 
 export interface SemanticDiagnostics {
   documentCache?: DocumentCacheMetrics;
@@ -75,30 +76,35 @@ export class SemanticService implements SemanticRetrieval {
     info: SemanticDiagnostics,
     force: boolean,
     progress: (text: string) => void,
+    prior?: { saved: unknown },
   ): Promise<VocabularyVectors> {
     const ids = engine.vocabulary.terms.map((t) => t.id),
       key = vocabularyKey(engine.vocabulary, this.client.settings);
     let saved: unknown;
     let retained: Map<string, number[]> | undefined;
     try {
-      saved = await this.cache.read();
+      saved = prior ? prior.saved : await this.cache.read();
     } catch {
       info.cacheReason = "Vocabulary cache could not be read.";
     }
     cancel.check();
     if (saved && !force) {
       try {
-        const hit = validateCache(
-          saved,
-          key,
-          ids,
-          this.client.dimensions!,
-          this.client.responseModel,
-          this.client.compatibility,
+        const hit = await runWork(
+          validateCacheWork(
+            saved,
+            key,
+            ids,
+            this.client.dimensions!,
+            this.client.responseModel,
+            this.client.compatibility,
+          ),
+          cancel,
         );
         info.cache = "hit";
         return hit;
       } catch (error) {
+        cancel.check();
         info.cache = "invalidated";
         info.cacheReason =
           error instanceof EmbeddingError
@@ -177,6 +183,7 @@ export class SemanticService implements SemanticRetrieval {
         );
       info.passageCount = eligible.length;
       progress("Checking local semantic embedding caches…");
+      await yieldToHost(cancel);
       const inputs = eligible.map((p) => p.text);
       let savedVocabulary: unknown;
       let localVocabulary: VocabularyVectors | undefined;
@@ -195,18 +202,22 @@ export class SemanticService implements SemanticRetrieval {
             cancel,
             undefined,
             {
-              allowOffline: (metadata) => {
+              allowOffline: async (metadata) => {
                 try {
-                  localVocabulary = validateCache(
-                    savedVocabulary,
-                    vocabularyKey(engine.vocabulary, this.client.settings),
-                    engine.vocabulary.terms.map((t) => t.id),
-                    metadata.dimensions,
-                    metadata.responseModel,
-                    metadata.compatibility,
+                  localVocabulary = await runWork(
+                    validateCacheWork(
+                      savedVocabulary,
+                      vocabularyKey(engine.vocabulary, this.client.settings),
+                      engine.vocabulary.terms.map((t) => t.id),
+                      metadata.dimensions,
+                      metadata.responseModel,
+                      metadata.compatibility,
+                    ),
+                    cancel,
                   );
                   return true;
                 } catch {
+                  cancel.check();
                   return false;
                 }
               },
@@ -223,15 +234,24 @@ export class SemanticService implements SemanticRetrieval {
       if (localVocabulary) info.cache = "hit";
       const vocabulary =
         localVocabulary ??
-        (await this.vocabulary(engine, cancel, info, false, progress));
+        (await this.vocabulary(
+          engine,
+          cancel,
+          info,
+          false,
+          progress,
+          // Retry an unreadable cache through the normal failure path.
+          savedVocabulary === undefined
+            ? undefined
+            : { saved: savedVocabulary },
+        ));
       cancel.check();
       stage = "semantic ranking";
       progress("Ranking vocabulary against individual source passages…");
-      matches = rankSemantic(
-        vocabulary.ids,
-        vocabulary.vectors,
-        eligible,
-        vectors,
+      await yieldToHost(cancel);
+      matches = await runWork(
+        rankSemanticWork(vocabulary.ids, vocabulary.vectors, eligible, vectors),
+        cancel,
       );
       info.status = "success";
     } catch (error) {
@@ -253,7 +273,9 @@ export class SemanticService implements SemanticRetrieval {
         ["title", "abstract", "body"].includes(p.kind),
     )) {
       const key = `${p.source!.libraryID}:${p.source!.key}`;
-      sourceGroups.set(key, [...(sourceGroups.get(key) ?? []), p]);
+      let rows = sourceGroups.get(key);
+      if (!rows) sourceGroups.set(key, (rows = []));
+      rows.push(p);
     }
     if (sourceGroups.size)
       info.attachments = [

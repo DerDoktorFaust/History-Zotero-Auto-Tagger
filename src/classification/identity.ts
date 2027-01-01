@@ -143,20 +143,39 @@ export function personIdentityRefs(
   id: string,
   passages: readonly Passage[],
 ): string[] {
-  const term = engine.get(id);
-  if (term?.facet !== "person") return [];
-  const names = [term.label, ...term.aliases].filter(
-    (name) => normalizeIdentity(name).includes(" ") || name === term.label,
-  );
-  return passages
+  return engine.get(id)?.facet === "person"
+    ? personIdentitySearch(engine, passages)(id)
+    : [];
+}
+
+/** Normalize principal passages once when checking multiple person terms. */
+export function personIdentitySearch(
+  engine: VocabularyEngine,
+  passages: readonly Passage[],
+) {
+  const eligible = passages
     .filter(
       (p) =>
         principalPassage(p) &&
         p.source?.retrievalEligible !== false &&
-        ["title", "abstract", "body"].includes(p.kind) &&
-        names.some((name) => contains(p.text, name)),
+        ["title", "abstract", "body"].includes(p.kind),
     )
-    .map((p) => p.id);
+    .map((p) => ({ id: p.id, text: ` ${normalizeIdentity(p.text)} ` }));
+  return (id: string): string[] => {
+    const term = engine.get(id);
+    if (term?.facet !== "person") return [];
+    const names = [term.label, ...term.aliases]
+      .map((name) => ({ name, normalized: normalizeIdentity(name) }))
+      .filter(
+        ({ name, normalized }) =>
+          normalized.includes(" ") || name === term.label,
+      )
+      .map(({ normalized }) => ` ${normalized} `);
+    const refs: string[] = [];
+    for (const p of eligible)
+      if (names.some((name) => p.text.includes(name))) refs.push(p.id);
+    return refs;
+  };
 }
 
 /** Supplement a positive judgment only when cited prose names the same person.

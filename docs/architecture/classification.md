@@ -60,6 +60,20 @@ model to assess them independently. Excluded inventory terms remain diagnosable.
 See [retrieval](vocabulary-retrieval.md) and [documents](documents-evidence.md)
 for admission and passage selection rather than duplicating those algorithms here.
 
+## Application responsiveness
+
+Zotero's PDF worker extracts text asynchronously. The add-on gives Zotero event
+loop turns during local PDF text counting, passage preparation, cache
+validation, semantic and lexical ranking, adjudication preparation, and compact
+diagnostic capture. Yielding points check the current cancellation signal.
+Lexical retrieval ranks each repeated query once and takes the same per-facet
+results. Candidate evidence ranking reuses normalized passage features.
+
+The Classification Manager coalesces progress updates. The worker still commits
+each publication's checkpoint before advancing. Large JSON reads, writes, and
+individual native operations can still delay input. See the
+[cooperative scheduling helper](../../src/cooperative.ts).
+
 ## LLM questions, schemas and budgets
 
 Initial analysis asks for short facet-specific concepts, evidence refs, a few

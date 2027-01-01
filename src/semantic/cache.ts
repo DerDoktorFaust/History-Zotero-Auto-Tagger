@@ -1,8 +1,9 @@
+import { finishWork } from "../cooperative.ts";
 import type { LocalCacheStatistics } from "./cache-management.ts";
 import type { Vocabulary } from "../vocabulary/types.ts";
 import type { SemanticSettings } from "./settings.ts";
 import {
-  normalizeVector,
+  validateUnitVector,
   EmbeddingError,
   type EmbeddingCompatibility,
 } from "./client.ts";
@@ -55,6 +56,19 @@ export function validateCache(
   responseModel?: string,
   compatibility?: EmbeddingCompatibility,
 ): VocabularyVectors {
+  return finishWork(
+    validateCacheWork(raw, key, ids, dimensions, responseModel, compatibility),
+  );
+}
+
+export function* validateCacheWork(
+  raw: unknown,
+  key: string,
+  ids: string[],
+  dimensions: number,
+  responseModel?: string,
+  compatibility?: EmbeddingCompatibility,
+): Generator<void, VocabularyVectors> {
   const c = raw as VocabularyVectors | null;
   if (
     !Number.isSafeInteger(dimensions) ||
@@ -75,18 +89,16 @@ export function validateCache(
       "Cache identity, format, vocabulary, model or dimensions changed.",
     );
   for (const vector of c.vectors) {
-    normalizeVector(vector, dimensions);
-    if (Math.abs(Math.hypot(...vector) - 1) > 0.0001)
-      throw new EmbeddingError("Cached vectors are not normalized.");
+    yield;
+    validateUnitVector(vector, dimensions);
   }
   if (compatibility) {
     if (!c.compatibility || c.compatibility.input !== compatibility.input)
       throw new EmbeddingError(
         "Vocabulary cache compatibility metadata is missing or changed.",
       );
-    normalizeVector(c.compatibility.vector, dimensions);
+    validateUnitVector(c.compatibility.vector, dimensions);
     if (
-      Math.abs(Math.hypot(...c.compatibility.vector) - 1) > 0.0001 ||
       c.compatibility.vector.some(
         (v, i) => Math.abs(v - compatibility.vector[i]!) > 0.000001,
       )

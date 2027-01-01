@@ -894,3 +894,25 @@ test("corrupt embedding responses produce explicit lexical fallbacks instead of 
   assert.equal(result.matches.size, 0);
   assert.match(result.diagnostics.error!, /zero norm/);
 });
+
+test("semantic ranking gives the host a turn to cancel before computing matches", async () => {
+  const cancel = new Cancellation();
+  const service = new SemanticService(fakeEmbeddings().client(), memoryCache());
+  await assert.rejects(
+    service.prepare(
+      engine,
+      [
+        body(
+          "P1",
+          "This study examines National Belonging in regional communities.",
+        ),
+      ],
+      cancel,
+      (stage) => {
+        if (stage.startsWith("Ranking vocabulary"))
+          setTimeout(() => cancel.cancel(), 0);
+      },
+    ),
+    /Classification cancelled/u,
+  );
+});

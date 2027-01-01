@@ -308,10 +308,11 @@ export function normalizeSpacing(text: string): string {
 }
 
 export function fold(text: string): string {
-  return Array.from(
-    text,
+  if (/^[\x00-\x7f]*$/u.test(text)) return text.toLowerCase();
+  return text.replace(
+    /[A-Z]|[^\x00-\x7f]/gu,
     (character) => exceptions[character] ?? character.toLowerCase(),
-  ).join("");
+  );
 }
 
 export function normalize(text: string): string {

@@ -2,8 +2,8 @@
 
 [Project home](../README.md) · [Current status](../STATUS.md)
 
-These guides describe version **1.2.0**, classification revision **8b1.13** and
-built-in vocabulary **0.2.7**. See the [version 1.2.0 release notes](releases/1.2.0.md).
+These guides describe version **1.2.1**, classification revision **8b1.13** and
+built-in vocabulary **0.2.7**. See the [pending changes](../CHANGELOG.md#unreleased).
 
 ## Suggested reading routes
 

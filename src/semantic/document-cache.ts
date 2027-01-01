@@ -1,3 +1,4 @@
+import { workSlices } from "../cooperative.ts";
 import {
   DEFAULT_DOCUMENT_CACHE_LIMIT_MIB,
   MIB,
@@ -6,7 +7,7 @@ import {
 } from "./cache-management.ts";
 import {
   EmbeddingClient,
-  normalizeVector,
+  validateUnitVector,
   type EmbeddingCompatibility,
 } from "./client.ts";
 import { Cancellation } from "../llm/client.ts";
@@ -60,9 +61,14 @@ export async function documentVectors(
   inputs: string[],
   cancel: Cancellation,
   maxBytes = cache.limitBytes?.() ?? DEFAULT_DOCUMENT_CACHE_LIMIT_MIB * MIB,
-  options: { allowOffline?: (metadata: DocumentCompatibility) => boolean } = {},
+  options: {
+    allowOffline?: (
+      metadata: DocumentCompatibility,
+    ) => boolean | Promise<boolean>;
+  } = {},
 ) {
   const start = Date.now();
+  const checkpoint = workSlices(cancel);
   const key = JSON.stringify({
     version: 1,
     preprocessing: "exact-passage-text-v1",
@@ -102,20 +108,19 @@ export async function documentVectors(
       for (const e of raw.entries) {
         if (typeof e.input !== "string" || !e.input.trim())
           throw new Error("Invalid cached input.");
-        normalizeVector(e.vector, raw.dimensions);
-        if (Math.abs(Math.hypot(...e.vector) - 1) > 0.0001)
-          throw new Error("Invalid cached vector.");
+        const pause = checkpoint();
+        if (pause) await pause;
+        validateUnitVector(e.vector, raw.dimensions);
       }
       if (raw.compatibility) {
         if (raw.compatibility.input !== DOCUMENT_COMPATIBILITY_INPUT)
           throw new Error("Cache compatibility input changed.");
-        normalizeVector(raw.compatibility.vector, raw.dimensions);
-        if (Math.abs(Math.hypot(...raw.compatibility.vector) - 1) > 0.0001)
-          throw new Error("Invalid compatibility vector.");
+        validateUnitVector(raw.compatibility.vector, raw.dimensions);
       }
       saved = raw;
     }
   } catch {
+    cancel.check();
     metrics.reason =
       "Document cache unreadable, corrupt, outdated or configuration changed.";
   }
@@ -125,11 +130,11 @@ export async function documentVectors(
     saved?.compatibility &&
     inputs.every((input) => local.has(input)) &&
     (!options.allowOffline ||
-      options.allowOffline({
+      (await options.allowOffline({
         dimensions: saved.dimensions,
         responseModel: saved.responseModel,
         compatibility: saved.compatibility,
-      }))
+      })))
   ) {
     cancel.check();
     client.dimensions = saved.dimensions;
@@ -244,6 +249,8 @@ export async function documentVectors(
   const bounded: Entry[] = [];
   let bytes = utf8Bytes(JSON.stringify(header));
   for (const entry of candidates) {
+    const pause = checkpoint();
+    if (pause) await pause;
     const size = utf8Bytes(JSON.stringify(entry)) + (bounded.length ? 1 : 0);
     const overhead = cache.retentionOverhead?.(bounded.length + 1) ?? 0;
     if (bytes + size + overhead > maxBytes) continue;

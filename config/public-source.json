@@ -134,6 +134,7 @@
     "src/comparison/model.ts": "src/comparison/model.ts",
     "src/comparison/selection.ts": "src/comparison/selection.ts",
     "src/comparison/service.ts": "src/comparison/service.ts",
+    "src/cooperative.ts": "src/cooperative.ts",
     "src/document/epub.ts": "src/document/epub.ts",
     "src/document/extraction.ts": "src/document/extraction.ts",
     "src/document/policy.ts": "src/document/policy.ts",

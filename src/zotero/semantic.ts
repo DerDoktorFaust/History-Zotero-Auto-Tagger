@@ -39,6 +39,11 @@ export interface SemanticFiles {
   stat?(path: string): Promise<{ size: number; lastModified?: number }>;
   remove?(path: string, options: { ignoreAbsent: boolean }): Promise<unknown>;
   readJSON(path: string): Promise<unknown>;
+  writeUTF8?(
+    path: string,
+    value: string,
+    options: { tmpPath: string },
+  ): Promise<unknown>;
   writeJSON(
     path: string,
     value: unknown,
@@ -55,13 +60,56 @@ export function nativeEmbeddingCache(
   const path =
     profile +
     `/history-auto-tagger-vocabulary-embeddings${partition ? "-" + partition : ""}-v1.json`;
+  let parsed:
+    | { size: number; lastModified: number; value: unknown }
+    | undefined;
+  let revision = 0;
+  const stamp = async () => {
+    try {
+      return await files.stat?.(path);
+    } catch {
+      return undefined;
+    }
+  };
   return {
-    read: async () =>
-      (await files.exists(path)) ? files.readJSON(path) : undefined,
-    write: async (value) => {
+    async read() {
+      const operation = revision;
+      const before = await stamp();
+      if (
+        parsed &&
+        before &&
+        before.lastModified !== undefined &&
+        before.size === parsed.size &&
+        before.lastModified === parsed.lastModified
+      )
+        return parsed.value;
+      parsed = undefined;
+      if (!(await files.exists(path))) return undefined;
+      const value = await files.readJSON(path);
+      const after = await stamp();
+      if (
+        operation === revision &&
+        before?.lastModified !== undefined &&
+        before.size === after?.size &&
+        before.lastModified === after.lastModified
+      )
+        parsed = {
+          size: before.size,
+          lastModified: before.lastModified,
+          value,
+        };
+      return value;
+    },
+    async write(value) {
+      revision++;
+      parsed = undefined;
       await files.writeJSON(path, value, { tmpPath: path + ".tmp" });
     },
-    clear: () => clearLocalCache(files, path),
+    clear() {
+      revision++;
+      parsed = undefined;
+      return clearLocalCache(files, path);
+    },
     statistics: () => localCacheStatistics(files, path, "vocabulary"),
   };
 }
@@ -102,8 +150,14 @@ export function nativeSemanticRetrieval(
   } catch {
     /* Missing/locked credentials matter only if transport is needed. */
   }
+  const caches = new WeakMap<VocabularyEngine, EmbeddingCache>();
   return {
     prepare: (engine, passages, cancel, progress) => {
+      let cache = caches.get(engine);
+      if (!cache) {
+        cache = native.cacheFor?.(engine) ?? defaultCache;
+        caches.set(engine, cache);
+      }
       let transport: Transport | undefined;
       const client = new EmbeddingClient(configured, (...args) => {
         if (configured.auth === "bearer" && !token)
@@ -118,11 +172,12 @@ export function nativeSemanticRetrieval(
         );
         return transport(...args);
       });
-      return new SemanticService(
-        client,
-        native.cacheFor?.(engine) ?? defaultCache,
-        documents,
-      ).prepare(engine, passages, cancel, progress);
+      return new SemanticService(client, cache, documents).prepare(
+        engine,
+        passages,
+        cancel,
+        progress,
+      );
     },
   };
 }

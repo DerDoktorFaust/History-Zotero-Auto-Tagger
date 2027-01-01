@@ -4,7 +4,7 @@ import {
   temporalEvidenceEligible,
 } from "./temporal-scope.ts";
 import { record } from "../llm/client.ts";
-import { corroboratePerson, personIdentityRefs } from "./identity.ts";
+import { corroboratePerson, personIdentitySearch } from "./identity.ts";
 import type { VocabularyEngine } from "../vocabulary/engine.ts";
 import { createInventory, type CandidateRecord } from "./adjudication.ts";
 import { principalPassage, type Passage } from "./evidence.ts";
@@ -171,8 +171,12 @@ export function protectEssentialCandidates(
   }
   // A title may use a surname that is not an approved standalone alias.
   // Resolve it only against an independently verified full publication identity.
-  for (const term of engine.facet("person")) {
-    const identity = personIdentityRefs(engine, term.id, primary);
+  const people = engine.facet("person");
+  const personRefs = people.length
+    ? personIdentitySearch(engine, primary)
+    : undefined;
+  for (const term of people) {
+    const identity = personRefs!(term.id);
     if (!identity.length) continue;
     for (const p of primary.filter(
       (p) => p.kind === "title" || p.kind === "abstract",

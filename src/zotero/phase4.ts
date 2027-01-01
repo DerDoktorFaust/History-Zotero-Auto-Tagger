@@ -1,3 +1,4 @@
+import { yieldToHost } from "../cooperative.ts";
 import { shareSafeDiagnosticReport } from "../share-safe-report.ts";
 import { attentionReason } from "../manager/model.ts";
 import {
@@ -1852,6 +1853,8 @@ export class Phase4Commands {
           this.liveProgress.requests = 0;
           this.liveProgress.embeddings = undefined;
         }
+        surface?.refresh();
+        await yieldToHost(signal);
         const metadata = await publicationMetadata(item, this.host);
         if (
           entry.history?.metadataFingerprint &&
@@ -1872,6 +1875,7 @@ export class Phase4Commands {
         recordEntryContext(entry, this.host, engine, item);
         if (this.liveProgress)
           this.liveProgress.stage = "Extracting local document text";
+        surface?.refresh();
         const document = await this.extraction.extract(
           entry.metadata.publication,
           this.options(

@@ -1,3 +1,4 @@
+import { yieldToHost } from "../cooperative.ts";
 import { canInspectComparison } from "../comparison/model.ts";
 import { readCompactDiagnostics } from "../classification/compact-diagnostics.ts";
 import {
@@ -10,6 +11,7 @@ import {
   compactBatch,
   historySummary,
   historyFingerprint,
+  historyTextFingerprint,
   type HistorySummary,
 } from "../history/records.ts";
 import { queueSnapshot } from "../persistent-queue.ts";
@@ -42,6 +44,12 @@ export function nativeBatchStorage(
     return `${profile}/history-auto-tagger-batch-${id}${diagnostic ? "-diagnostics" : ""}.json`;
   };
   const copy = <T>(v: T): T => JSON.parse(safeJSON(v)) as T;
+  const writeSerialized = (path: string, json: string) => {
+    const options = { tmpPath: path + ".tmp" };
+    return files.writeUTF8
+      ? files.writeUTF8(path, json, options)
+      : files.writeJSON(path, JSON.parse(json), options);
+  };
   const remove = async (p: string) => {
     if (files.remove) await files.remove(p, { ignoreAbsent: true });
     else if (await files.exists(p))
@@ -238,13 +246,13 @@ export function nativeBatchStorage(
     const identity = `${batch.id}:${i}`;
     let savedRecord = savedTargets.get(identity);
     if (!savedRecord) {
-      const saved = copy(d),
-        fingerprint = historyFingerprint(saved),
+      const json = safeJSON(d),
+        fingerprint = historyTextFingerprint(json),
         slot = e.compactDiagnosticRecord?.slot === 0 ? 1 : 0,
         target = compactPath(batch.id, i, slot);
       // Alternate two bounded slots. A crash before the ordinary result commit
       // leaves its previous diagnostic record readable through the old marker.
-      await files.writeJSON(target, saved, { tmpPath: target + ".tmp" });
+      await writeSerialized(target, json);
       savedRecord = { fingerprint, slot };
       savedTargets.set(identity, savedRecord);
     }
@@ -373,16 +381,16 @@ export function nativeBatchStorage(
       await saveCompact(batch, e, i);
       const compact = compactBatch({ ...batch, entries: [e] }).entries[0]!;
       const json = safeJSON(compact);
-      if (fingerprints!.get(i) === historyFingerprint(json)) return;
+      const fingerprint = historyFingerprint(json);
+      if (fingerprints!.get(i) === fingerprint) return;
       const p = entryPath(batch.id, i);
       if (e.proposal?.diagnostics) {
         const d = p.replace(/\.json$/u, "-diagnostics.json");
-        await files.writeJSON(d, copy(e.proposal.diagnostics), {
-          tmpPath: d + ".tmp",
-        });
+        await yieldToHost();
+        await writeSerialized(d, safeJSON(e.proposal.diagnostics));
       }
-      await files.writeJSON(p, JSON.parse(json), { tmpPath: p + ".tmp" });
-      fingerprints!.set(i, historyFingerprint(json));
+      await writeSerialized(p, json);
+      fingerprints!.set(i, fingerprint);
       // Release extracted text, raw exchanges and full diagnostics after the
       // durable compact projection is committed. Explicit diagnostics stay separate.
       if (e.status !== "Processing") Object.assign(e, compact);

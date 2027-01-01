@@ -1,10 +1,11 @@
+import { finishWork, runWork, yieldToHost } from "../cooperative.ts";
 import {
   inferChronology,
   type ChronologyInference,
   type ChronologyRequest,
 } from "./chronology-inference.ts";
 import {
-  captureCompactDiagnostics,
+  captureCompactDiagnosticsWork,
   type CompactDiagnostics,
 } from "./compact-diagnostics.ts";
 import {
@@ -16,7 +17,7 @@ import { mapTitleGeography } from "./title-geography.ts";
 import { mapTitlePeriods, periodCandidates } from "./periodization.ts";
 import { MULTI_SOURCE_INSTRUCTION } from "../document/roles.ts";
 import { protectEssentialCandidates } from "./essential.ts";
-import { adaptiveAdmission } from "./adaptive.ts";
+import { adaptiveAdmissionWork } from "./adaptive.ts";
 import { addGenreHypotheses } from "./genre.ts";
 import {
   admissionSummary,
@@ -26,7 +27,7 @@ import {
   disabledSemantic,
   type SemanticDiagnostics,
 } from "../semantic/service.ts";
-import { fuseRankings } from "../semantic/retrieval.ts";
+import { fuseRankingsWork } from "../semantic/retrieval.ts";
 import {
   type DocumentEvidence,
   type AttachmentDiagnostics,
@@ -50,7 +51,7 @@ import type {
 } from "../vocabulary/classification.ts";
 import type { VocabularyEngine } from "../vocabulary/engine.ts";
 import {
-  makePassages,
+  makePassagesWork,
   attachmentDiagnostics,
   subjectDateText,
   selectPassages,
@@ -76,7 +77,7 @@ import { ANALYSIS_SCHEMA, parseAnalysis, type Analysis } from "./responses.ts";
 import { sourceWordForms } from "./wordforms.ts";
 import {
   adjudicate,
-  createInventory,
+  createInventoryWork,
   candidateCoverage,
   type AdjudicationRecord,
 } from "./adjudication.ts";
@@ -317,6 +318,26 @@ export function retrieveCandidates(
   onFacet?: (ranking: CandidateRanking) => void,
   includeCalendar = true,
 ): string[] {
+  return finishWork(
+    retrieveCandidatesWork(
+      engine,
+      metadata,
+      passages,
+      analysis,
+      onFacet,
+      includeCalendar,
+    ),
+  );
+}
+
+function* retrieveCandidatesWork(
+  engine: VocabularyEngine,
+  metadata: PublicationMetadata,
+  passages: readonly Passage[],
+  analysis: Analysis,
+  onFacet?: (ranking: CandidateRanking) => void,
+  includeCalendar = true,
+): Generator<void, string[]> {
   const query = passages
     .filter((p) => p.section && !p.publicationForm)
     .map((p) => p.text)
@@ -348,6 +369,7 @@ export function retrieveCandidates(
           p.source?.retrievalEligible === false
         )
           continue;
+        yield;
         for (const hit of engine.retrieval.matchText(p.text))
           if (hit.candidateTermIds.length === 1)
             unconfirmed.delete(hit.candidateTermIds[0]!);
@@ -383,29 +405,75 @@ export function retrieveCandidates(
   const priority = priorityCandidates(engine, metadata, analysis).filter(
     (id) => engine.get(id)?.facet !== "chronology" || calendarAllowed.has(id),
   );
-  const recurring = engine.retrieval
-    .matchText(query)
-    .filter((signal) => signal.occurrences >= 2);
+  // Score each query once across the vocabulary. Facet filtering never affects
+  // scores or tie order, so the previous per-facet limits apply to the same rows.
+  const searched = new Map<
+    string,
+    Map<string, { id: string; score: number }[]>
+  >();
+  const bodySignals = yield* engine.retrieval.matchTextWork(query);
+  function* search(text: string) {
+    const cached = searched.get(text);
+    if (cached) return cached;
+    const byFacet = new Map<string, { id: string; score: number }[]>();
+    const result = yield* engine.retrieval.searchWork(
+      text,
+      {
+        limit: Math.max(1, engine.vocabulary.terms.length),
+        expand: true,
+      },
+      text === query ? bodySignals : undefined,
+    );
+    for (const { id, score, facet } of result.candidates) {
+      let rows = byFacet.get(facet);
+      if (!rows) byFacet.set(facet, (rows = []));
+      if (rows.length < 14) rows.push({ id, score });
+    }
+    searched.set(text, byFacet);
+    return byFacet;
+  }
+  const body = query.trim() ? yield* search(query) : undefined;
+  const recurring = bodySignals.filter((signal) => signal.occurrences >= 2);
+  const strategic = passages
+    .filter((p) => p.strategic && !p.publicationForm)
+    .map((p) => p.text)
+    .join("\n");
   const wordForms = sourceWordForms(query);
+  const passageIds = new Set(passages.map((p) => p.id));
+  const corpus = query.normalize("NFKC").toLowerCase();
   const byFacet: string[][] = [];
   for (const facet of engine.vocabulary.facets) {
     if (!includeCalendar && facet.id === "chronology") continue;
+    yield;
     const scores = new Map<string, number>();
+    const bestConcepts = new Map<
+      string,
+      { id: string; score: number } | undefined
+    >();
+    const bestConcept = (text: string) => {
+      if (!bestConcepts.has(text))
+        bestConcepts.set(
+          text,
+          engine.retrieval.search(text, {
+            limit: 1,
+            facets: [facet.id],
+            expand: false,
+          }).candidates[0],
+        );
+      return bestConcepts.get(text);
+    };
     const signals = onFacet
       ? new Map<string, { source: string; score: number; boost: number }[]>()
       : undefined;
-    const merge = (
+    function* merge(
       text: string,
       limit: number,
       boost: number,
       source = "query",
-    ) => {
+    ) {
       if (!text.trim()) return;
-      for (const candidate of engine.retrieval.search(text, {
-        limit,
-        facets: [facet.id],
-        expand: true,
-      }).candidates) {
+      const byFacet = text === query ? body : yield* search(text);
+      for (const candidate of byFacet?.get(facet.id)?.slice(0, limit) ?? []) {
         if (signals)
           signals.set(candidate.id, [
             ...(signals.get(candidate.id) ?? []),
@@ -416,31 +484,28 @@ export function retrieveCandidates(
           Math.max(scores.get(candidate.id) ?? 0, candidate.score + boost),
         );
       }
-    };
-    merge(query, ["subject", "concept"].includes(facet.id) ? 14 : 7, 0, "body");
-    merge(
-      passages
-        .filter((p) => p.strategic && !p.publicationForm)
-        .map((p) => p.text)
-        .join("\n"),
-      5,
-      15,
-      "strategic body",
+    }
+    yield* merge(
+      query,
+      ["subject", "concept"].includes(facet.id) ? 14 : 7,
+      0,
+      "body",
     );
-    merge(metadata.title, 4, 35, "title");
-    merge(metadata.abstract, 4, 20, "abstract");
+    yield* merge(strategic, 5, 15, "strategic body");
+    yield* merge(metadata.title, 4, 35, "title");
+    yield* merge(metadata.abstract, 4, 20, "abstract");
     for (const concept of analysis.concepts.filter(
       (c) =>
         c.facet === facet.id ||
         (["subject", "concept"].includes(facet.id) &&
           ["subject", "concept"].includes(c.facet)),
     )) {
-      merge(concept.concept, 4, 45, "concept: " + concept.concept);
+      yield* merge(concept.concept, 4, 45, "concept: " + concept.concept);
       if (facet.id === "chronology")
         for (const id of chronologicalCandidates(engine, concept.concept))
           scores.set(id, 180);
     }
-    for (const query of analysis.queries) merge(query, 3, 12);
+    for (const text of analysis.queries) yield* merge(text, 3, 12);
     const repeated = recurring.flatMap((signal) =>
       signal.candidateTermIds
         .filter((id) => engine.get(id)!.facet === facet.id)
@@ -485,7 +550,6 @@ export function retrieveCandidates(
           },
         ]);
       }
-      const corpus = query.normalize("NFKC").toLowerCase();
       for (const hypothesis of analysis.concepts.filter(
         (c) => ["subject", "concept"].includes(c.facet) && !c.uncertain,
       )) {
@@ -500,11 +564,7 @@ export function retrieveCandidates(
           !words.every((word) => corpus.includes(word))
         )
           continue;
-        const hit = engine.retrieval.search(hypothesis.concept, {
-          limit: 1,
-          facets: [facet.id],
-          expand: false,
-        }).candidates[0];
+        const hit = bestConcept(hypothesis.concept);
         if (!hit) continue;
         scores.set(hit.id, Math.max(scores.get(hit.id) ?? 0, 160 + hit.score));
         signals?.set(hit.id, [
@@ -567,14 +627,10 @@ export function retrieveCandidates(
               (c) =>
                 c.facet === facet.id &&
                 (engine.lookup(c.concept)?.id === id ||
-                  engine.retrieval.search(c.concept, {
-                    limit: 1,
-                    facets: [facet.id],
-                    expand: false,
-                  }).candidates[0]?.id === id),
+                  bestConcept(c.concept)?.id === id),
             )
             .flatMap((c) => c.evidence ?? [])
-            .filter((ref) => passages.some((p) => p.id === ref)),
+            .filter((ref) => passageIds.has(ref)),
         })),
       });
     }
@@ -616,8 +672,13 @@ export async function classifyPublication(
     validationMs = 0,
     validationAttempts = 0,
     repairAttempts = 0;
+  onProgress("Preparing publication evidence");
+  await yieldToHost(cancel);
   const evidenceStart = Date.now();
-  const sourcePassages = makePassages(metadata, document);
+  const sourcePassages = await runWork(
+    makePassagesWork(metadata, document),
+    cancel,
+  );
   const passages = sourcePassages.filter(
     (p) => p.source?.retrievalEligible !== false,
   );
@@ -797,6 +858,7 @@ export async function classifyPublication(
     " Return {concepts:[{facet,concept,uncertain,evidence}],queries:[]} for the offered topical facets.";
   const analysisFacets = facets.filter((id) => id !== "chronology");
   onProgress("Evaluating historical chronology");
+  await yieldToHost(cancel);
   const chronology = await inferChronology(
     engine,
     metadata.title,
@@ -807,7 +869,7 @@ export async function classifyPublication(
       infer(messages, schema, evidence, undefined, inferenceOptions),
     titleChronology.scopes,
   );
-  cancel.check();
+  await yieldToHost(cancel);
   const corroboratedDecades = mapCorroboratedDecades(
     engine,
     passages,
@@ -836,6 +898,7 @@ export async function classifyPublication(
   )
     sample.pop();
   onProgress("Analyzing representative evidence");
+  await yieldToHost(cancel);
   try {
     if (!serviceFailed)
       analysis = parseAnalysis(
@@ -941,26 +1004,40 @@ export async function classifyPublication(
     });
   let rankings: CandidateRanking[] = [];
   const retrievalStart = Date.now();
-  retrieveCandidates(
-    engine,
-    metadata,
-    passages,
-    analysis,
-    (r) => rankings.push(r),
-    false,
+  onProgress("Ranking lexical candidates");
+  await yieldToHost(cancel);
+  await runWork(
+    retrieveCandidatesWork(
+      engine,
+      metadata,
+      passages,
+      analysis,
+      (r) => rankings.push(r),
+      false,
+    ),
+    cancel,
   );
-  if (semanticMatches)
-    rankings = fuseRankings(engine, rankings, semanticMatches, passages, {
-      thorough: settings.thorough,
-      deterministicIds: deterministic.map((d) => d.termId),
-      expansion: semanticExpansion,
-    });
-  const inventory = createInventory(
-    engine,
-    rankings,
-    passages,
-    settings.thorough,
-    deterministic,
+  if (semanticMatches) {
+    onProgress("Combining lexical and semantic rankings");
+    rankings = await runWork(
+      fuseRankingsWork(engine, rankings, semanticMatches, passages, {
+        thorough: settings.thorough,
+        deterministicIds: deterministic.map((d) => d.termId),
+        expansion: semanticExpansion,
+      }),
+      cancel,
+    );
+  }
+  onProgress("Ranking evidence for candidate terms");
+  const inventory = await runWork(
+    createInventoryWork(
+      engine,
+      rankings,
+      passages,
+      settings.thorough,
+      deterministic,
+    ),
+    cancel,
   );
   const verified = new Set(temporalDecisions.map((a) => a.termId));
   for (let i = inventory.length - 1; i >= 0; i--)
@@ -979,13 +1056,16 @@ export async function classifyPublication(
     periodHints,
   );
   recognizePublicationTypes(engine, inventory, metadata, passages);
-  const adaptive = adaptiveAdmission(
-    engine,
-    inventory,
-    metadata,
-    passages,
-    analysis,
-    options.admissionLimits,
+  const adaptive = await runWork(
+    adaptiveAdmissionWork(
+      engine,
+      inventory,
+      metadata,
+      passages,
+      analysis,
+      options.admissionLimits,
+    ),
+    cancel,
   );
   if (diagnostics) diagnostics.adaptiveAdmission = snapshot(adaptive);
   retrievalMs += Date.now() - retrievalStart;
@@ -1197,6 +1277,8 @@ export async function classifyPublication(
     warnings.push(
       "Model returned unknown or unsupplied canonical IDs; these were excluded.",
     );
+  onProgress("Preparing classification diagnostics");
+  await yieldToHost(cancel);
   if (diagnostics)
     diagnostics.final = snapshot({
       result,
@@ -1256,11 +1338,9 @@ export async function classifyPublication(
     followUpRequests: repairAttempts,
     audit: [...audit.values()],
   };
-  proposal.compactDiagnostics = captureCompactDiagnostics(
-    proposal,
-    metadata,
-    sourcePassages,
-    engine,
+  proposal.compactDiagnostics = await runWork(
+    captureCompactDiagnosticsWork(proposal, metadata, sourcePassages, engine),
+    cancel,
   );
   return proposal;
 }

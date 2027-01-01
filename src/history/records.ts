@@ -81,11 +81,14 @@ export interface HistorySummary {
 }
 // A local change detector, not a security or embedding compatibility boundary.
 export function historyFingerprint(value: unknown): string {
-  const text = JSON.stringify(value);
+  return historyTextFingerprint(JSON.stringify(value));
+}
+export function historyTextFingerprint(text: string): string {
   let a = 2166136261,
     b = 5381;
-  for (const c of text) {
-    const n = c.codePointAt(0)!;
+  for (let i = 0; i < text.length; i++) {
+    const n = text.codePointAt(i)!;
+    if (n > 0xffff) i++;
     a = Math.imul(a ^ n, 16777619);
     b = Math.imul(b, 33) ^ n;
   }

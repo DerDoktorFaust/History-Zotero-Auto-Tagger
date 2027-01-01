@@ -87,7 +87,12 @@ export function managedDocumentCache(
   const usagePath =
     profile + "/history-auto-tagger-document-embeddings-lru-v1.json";
   let current:
-    | { raw: CacheData; stamp?: Stamp; index?: UsageIndex }
+    | {
+        raw: CacheData;
+        stamp?: Stamp;
+        index?: UsageIndex;
+        entries?: CacheData["entries"];
+      }
     | undefined;
   let sequence = 0,
     lifecycle = 0;
@@ -154,11 +159,17 @@ export function managedDocumentCache(
   };
   return {
     async read() {
+      const previous = current;
+      const operation = lifecycle;
       current = undefined;
       if (!(await files.exists(path))) return undefined;
-      const raw = (await files.readJSON(path)) as CacheData | null;
+      const before = await stat(path);
+      const reuse = previous && sameStamp(previous.stamp, before);
+      const raw = reuse
+        ? previous.raw
+        : ((await files.readJSON(path)) as CacheData | null);
       if (!raw || !Array.isArray(raw.entries)) return raw;
-      const stamp = await stat(path),
+      const stamp = reuse ? before : await stat(path),
         candidate = await readIndex();
       const index =
         candidate &&
@@ -177,9 +188,14 @@ export function managedDocumentCache(
             }
           : entry,
       );
-      const merged = { ...raw, entries };
-      current = { raw: merged, stamp, index };
-      return merged;
+      if (operation === lifecycle)
+        current = {
+          raw,
+          entries,
+          stamp: sameStamp(before, stamp) ? stamp : undefined,
+          index,
+        };
+      return { ...raw, entries };
     },
     async write(value) {
       invalidateEmbeddingStatus(prefs);
@@ -227,7 +243,7 @@ export function managedDocumentCache(
           use(value)
         )
           uses[index] = value;
-      const maximum = snapshot.raw.entries.reduce(
+      const maximum = (snapshot.entries ?? snapshot.raw.entries).reduce(
         (value, entry) => Math.max(value, use(entry?.lastUsed)),
         Math.max(Date.now(), use(snapshot.index?.tick)),
       );

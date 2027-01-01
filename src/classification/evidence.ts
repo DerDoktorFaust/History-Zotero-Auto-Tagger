@@ -1,3 +1,4 @@
+import { finishWork } from "../cooperative.ts";
 import type { Publication } from "../pdf/extraction.ts";
 import type {
   DocumentEvidence,
@@ -129,54 +130,59 @@ export function makePassages(
   metadata: PublicationMetadata,
   document: DocumentEvidence,
 ): Passage[] {
-  if (!document.attachments) return makeSinglePassages(metadata, document);
+  return finishWork(makePassagesWork(metadata, document));
+}
+
+export function* makePassagesWork(
+  metadata: PublicationMetadata,
+  document: DocumentEvidence,
+): Generator<void, Passage[]> {
+  if (!document.attachments)
+    return yield* makeSinglePassages(metadata, document);
   const files = document.attachments.filter(
     (f) => f.status === "processed" && f.attachment.format !== "unsupported",
   );
   const multi = files.length > 1;
-  const metadataPassages = makeSinglePassages(metadata, {
+  const passages = yield* makeSinglePassages(metadata, {
     ...document,
     sections: [],
   });
-  return [
-    ...metadataPassages,
-    ...files.flatMap((file) => {
-      const native = makeSinglePassages(metadata, {
-        source: file.attachment.format === "epub" ? "epub" : "pdf",
-        sections: file.sections,
-        extractionMs: file.extractionMs,
-        warnings: file.warnings,
-        incomplete: file.incomplete,
+  for (const file of files) {
+    const native = yield* makeSinglePassages(metadata, {
+      source: file.attachment.format === "epub" ? "epub" : "pdf",
+      sections: file.sections,
+      extractionMs: file.extractionMs,
+      warnings: file.warnings,
+      incomplete: file.incomplete,
+    });
+    const principal =
+      file.role.role === "primary" || file.role.role === "primary_portion";
+    const prefix = multi
+      ? `A${file.attachment.libraryID}-${file.attachment.key}-`
+      : "";
+    for (const [index, p] of native.entries()) {
+      if (index % 32 === 0) yield;
+      if (!p.section) continue;
+      const source = passageSource(
+        metadata.publication,
+        file,
+        p.text,
+        multi || !principal,
+        metadata.creators,
+      );
+      passages.push({
+        ...p,
+        id: prefix + p.id,
+        section: prefix + p.section,
+        location: multi
+          ? `${file.attachment.filename ?? file.attachment.title} [${file.attachment.libraryID}:${file.attachment.key}] — ${p.location}`
+          : p.location,
+        ...(principal ? {} : { researchScope: false }),
+        source,
       });
-      return native
-        .filter((p) => p.section)
-        .map((p) => {
-          const principal =
-            file.role.role === "primary" ||
-            file.role.role === "primary_portion";
-          const prefix = multi
-            ? `A${file.attachment.libraryID}-${file.attachment.key}-`
-            : "";
-          const source = passageSource(
-            metadata.publication,
-            file,
-            p.text,
-            multi || !principal,
-            metadata.creators,
-          );
-          return {
-            ...p,
-            id: prefix + p.id,
-            section: prefix + p.section,
-            location: multi
-              ? `${file.attachment.filename ?? file.attachment.title} [${file.attachment.libraryID}:${file.attachment.key}] — ${p.location}`
-              : p.location,
-            ...(principal ? {} : { researchScope: false }),
-            source,
-          };
-        });
-    }),
-  ];
+    }
+  }
+  return passages;
 }
 
 export function attachmentDiagnostics(
@@ -210,10 +216,10 @@ export function attachmentDiagnostics(
   });
 }
 
-function makeSinglePassages(
+function* makeSinglePassages(
   metadata: PublicationMetadata,
   document: DocumentEvidence,
-): Passage[] {
+): Generator<void, Passage[]> {
   const passages: Passage[] = [];
   const scope = documentScope(metadata, document);
   for (const [field, value] of [
@@ -241,6 +247,7 @@ function makeSinglePassages(
       .filter(Boolean);
   if (document.source === "pdf") {
     for (const section of document.sections) {
+      yield;
       const lines = linesFor(section.text);
       for (const line of new Set([...lines.slice(0, 2), ...lines.slice(-2)])) {
         if (line.length <= 130)
@@ -274,6 +281,7 @@ function makeSinglePassages(
   let concluding = false;
   let terminalBackmatter = false;
   for (const [sectionIndex, section] of document.sections.entries()) {
+    yield;
     if (sectionIndex < scope.startIndex) continue;
     let lines = linesFor(section.text);
     const heading = section.heading ?? lines[0] ?? "";
@@ -377,7 +385,8 @@ function makeSinglePassages(
     const wasConcluding = concluding;
     if (conclusionOffset >= 0) concluding = true;
     let offset = 0;
-    chunks(normalizedClean).forEach((text, index) => {
+    for (const [index, text] of chunks(normalizedClean).entries()) {
+      if (index % 32 === 0) yield;
       const position = normalizedClean.indexOf(text, offset);
       offset = position + text.length;
       // High density of citation markers/DOIs indicates reference fragments,
@@ -386,7 +395,7 @@ function makeSinglePassages(
         text.match(
           /(?:https?:\/\/|doi:|\b(?:pp?\.|vol\.|ibid\.|op\. cit\.)\s*\d|\b10\.\d{4,}\/)/giu,
         )?.length ?? 0;
-      if (citationMarkers >= 3) return;
+      if (citationMarkers >= 3) continue;
       const folded = text.normalize("NFKC").toLowerCase();
       const researchScope =
         scope.matchedChapter &&
@@ -411,7 +420,7 @@ function makeSinglePassages(
             )),
         ...(researchScope ? { researchScope: true } : {}),
       });
-    });
+    }
   }
   return passages;
 }
@@ -424,64 +433,109 @@ export function explicitResearchArgument(text: string): boolean {
   );
 }
 
-/** Rank one candidate independently. No packet budget or representative sample
- * can erase its best match. Definitions permit conceptual evidence without an
- * exact approved label; source-grounded model refs survive lexical mismatch. */
+const evidenceStopWords = new Set(
+  "the and with from that this history historical study studies approach analysis scholarly research der die das und von des".split(
+    " ",
+  ),
+);
+const foldEvidence = (s: string) => s.normalize("NFKC").toLowerCase();
+const evidenceWords = (text: string) =>
+  (text.match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter(
+    (w) => !evidenceStopWords.has(w),
+  );
+
+/** Index invariant passage features once for a publication's candidate ranking. */
+export function* candidatePassageIndex(
+  passages: readonly Passage[],
+): Generator<void, ReturnType<typeof passageRanker>> {
+  const indexed: Parameters<typeof passageRanker>[0][number][] = [];
+  for (const p of passages) {
+    if (
+      p.source?.retrievalEligible === false ||
+      p.kind === "item-type" ||
+      p.kind === "contents"
+    )
+      continue;
+    if (indexed.length % 64 === 0) yield;
+    const text = foldEvidence(p.text);
+    indexed.push({
+      p,
+      text,
+      words: new Set(evidenceWords(text)),
+      scope: explicitResearchArgument(p.text) || p.researchScope,
+      principal: Number(principalPassage(p)),
+    });
+  }
+  return passageRanker(indexed);
+}
+
+function passageRanker(
+  indexed: readonly {
+    p: Passage;
+    text: string;
+    words: ReadonlySet<string>;
+    scope?: boolean;
+    principal: number;
+  }[],
+) {
+  // Rank each candidate independently of the packet budget. Keep concept
+  // matches and cited passages even when no approved label matches.
+  return function* rank(
+    queries: readonly string[],
+    definition = "",
+    refs: readonly string[] = [],
+  ): Generator<void, Passage[]> {
+    const context = new Set(evidenceWords(foldEvidence(definition)));
+    const cited = new Set(refs);
+    const prepared = queries.map((q) => {
+      const text = foldEvidence(q);
+      return { phrase: q.length >= 3 ? text : "", words: evidenceWords(text) };
+    });
+    const ranked: { p: Passage; principal: number; score: number }[] = [];
+    for (const [i, { p, text, words, scope, principal }] of indexed.entries()) {
+      if (i % 128 === 0) yield;
+      let relevance = 0;
+      for (const query of prepared) {
+        let hits = 0;
+        for (const word of query.words) if (words.has(word)) hits++;
+        const score =
+          (query.phrase && text.includes(query.phrase) ? 12 : 0) +
+          (query.words.length && hits / query.words.length >= 0.5
+            ? hits * 2
+            : 0);
+        relevance = Math.max(relevance, score);
+      }
+      let conceptual = 0;
+      for (const word of context) if (words.has(word)) conceptual++;
+      const citation = cited.has(p.id);
+      if (relevance > 0 || conceptual >= 3 || citation)
+        ranked.push({
+          p,
+          principal,
+          score:
+            relevance +
+            (conceptual >= 3 ? Math.min(5, conceptual) : 0) +
+            (citation ? 12 : 0) +
+            (scope ? 8 : 0) +
+            (p.strategic ? 1 : 0),
+        });
+    }
+    // Stable sort preserves source order for equal scores.
+    return ranked
+      .sort((a, b) => b.principal - a.principal || b.score - a.score)
+      .map(({ p }) => p);
+  };
+}
+
 export function candidatePassages(
   passages: readonly Passage[],
   queries: readonly string[],
   definition = "",
   refs: readonly string[] = [],
 ): Passage[] {
-  const fold = (s: string) => s.normalize("NFKC").toLowerCase();
-  const stop = new Set(
-    "the and with from that this history historical study studies approach analysis scholarly research der die das und von des".split(
-      " ",
-    ),
+  return finishWork(
+    finishWork(candidatePassageIndex(passages))(queries, definition, refs),
   );
-  const tokens = (s: string) =>
-    (fold(s).match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter((w) => !stop.has(w));
-  const context = new Set(tokens(definition));
-  return passages
-    .filter((p) => p.source?.retrievalEligible !== false)
-    .map((p, order) => {
-      const text = fold(p.text),
-        words = new Set(tokens(p.text));
-      const relevance = Math.max(
-        0,
-        ...queries.map((q) => {
-          const ws = tokens(q),
-            hits = ws.filter((w) => words.has(w)).length;
-          return (
-            (q.length >= 3 && text.includes(fold(q)) ? 12 : 0) +
-            (ws.length && hits / ws.length >= 0.5 ? hits * 2 : 0)
-          );
-        }),
-      );
-      const conceptual = [...context].filter((w) => words.has(w)).length;
-      const meaningful =
-        relevance > 0 || conceptual >= 3 || refs.includes(p.id);
-      return {
-        p,
-        order,
-        score:
-          meaningful && p.kind !== "item-type" && p.kind !== "contents"
-            ? relevance +
-              (conceptual >= 3 ? Math.min(5, conceptual) : 0) +
-              (refs.includes(p.id) ? 12 : 0) +
-              (explicitResearchArgument(p.text) || p.researchScope ? 8 : 0) +
-              (p.strategic ? 1 : 0)
-            : 0,
-      };
-    })
-    .filter((r) => r.score > 0)
-    .sort(
-      (a, b) =>
-        Number(principalPassage(b.p)) - Number(principalPassage(a.p)) ||
-        b.score - a.score ||
-        a.order - b.order,
-    )
-    .map((r) => r.p);
 }
 
 export function passageCost(passage: Passage): number {
@@ -537,7 +591,9 @@ export function selectPassages(
     const bySource = new Map<string, Passage[]>();
     for (const p of pool.filter((p) => p.section)) {
       const key = p.source ? `${p.source.libraryID}:${p.source.key}` : "legacy";
-      bySource.set(key, [...(bySource.get(key) ?? []), p]);
+      let rows = bySource.get(key);
+      if (!rows) bySource.set(key, (rows = []));
+      rows.push(p);
     }
     const ranked = [...bySource.values()].map((ps) =>
       selectSinglePassages(ps, budget, ids, queries),
