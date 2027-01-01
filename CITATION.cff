@@ -5,6 +5,7 @@ message: >-
 type: software
 title: History Zotero Auto-Tagger
 version: 1.2.1
+date-released: "2027-01-01"
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25764297

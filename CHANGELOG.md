@@ -4,7 +4,7 @@ User-visible functionality and upgrade considerations. Version **1.0.0** was
 published on **2026-12-29**; historical development artifacts are not promised as
 public downloads.
 
-## Unreleased
+## 1.2.1 — 2027-01-01
 
 - Keep Zotero responsive during long classification jobs by yielding during
   PDF text processing, evidence preparation, candidate ranking, and diagnostics.

@@ -39,7 +39,7 @@ You need:
 
 - Zotero desktop in the declared **11.0–11.x** range.
 - A trusted production `.xpi` installation file. Download
-  `history-zotero-auto-tagger-1.2.0.xpi` from the repository's
+  `history-zotero-auto-tagger-1.2.1.xpi` from the repository's
   [Releases page](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases)
   and compare its SHA-256 checksum with the release notes before installation.
 - A running model server with an OpenAI-compatible chat-completions interface,
