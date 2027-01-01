@@ -1428,8 +1428,8 @@
     },
     {
       "path": "updates.json",
-      "bytes": 2445,
-      "sha256": "5fd967d6fd0d209e938a6c12af8affe7b9bead00292fd3542925a2a32b534caa"
+      "bytes": 2912,
+      "sha256": "a1b9c5dd1dcf6a851ef6646a693e6acf481811ded32c52d78af7bc37ab18da55"
     },
     {
       "path": "vocabulary/scholarly-vocabulary.json",
