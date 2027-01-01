@@ -358,6 +358,34 @@ test("release validates citation with the checkout's local cffconvert", async (t
   assert.equal(f.remote("rev-parse", "main"), f.base);
 });
 
+test("release updates an older citation for an already-versioned package", async (t) => {
+  const f = fixture(t);
+  for (const path of [
+    "package.json",
+    "package-lock.json",
+    "plugin/manifest.json",
+  ]) {
+    const value = JSON.parse(f.read(path));
+    value.version = version;
+    if (path === "package-lock.json") value.packages[""].version = version;
+    f.write(path, json(value));
+  }
+  const oldCitation = f.read("CITATION.cff");
+  f.local("commit", "-am", "Version the release candidate");
+  f.local("push", "origin", "main");
+
+  await f.invoke([version, "--dry-run"]);
+  assert.equal(f.read("CITATION.cff"), oldCitation);
+  await f.invoke([version]);
+  const publishedCitation = f.remote("show", `${tag}:CITATION.cff`);
+  assert.match(
+    publishedCitation,
+    /^version: 1\.1\.4\ndate-released: "2030-01-03"$/mu,
+  );
+  assert.doesNotMatch(publishedCitation, /^doi:|^repository-artifact:/mu);
+  assert.equal(f.state.publishes, 1);
+});
+
 test("release tolerates stale GitHub observations without repeating publication writes", async (t) => {
   const f = fixture(t);
   f.state.simulateVisibilityLag = true;

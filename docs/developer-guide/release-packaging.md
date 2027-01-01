@@ -113,9 +113,10 @@ before publishing. The release script only uses the portable automated checks.
    npm run release -- 1.1.4
    ```
 
-   If the package already carries the candidate version, the command can
-   publish that same version when the matching citation has no
-   `date-released` field and the version is still ahead of the update feed.
+   If the package already carries the candidate version and the update feed
+   is behind it, the command can advance `CITATION.cff` from the previous
+   version and set the release date. It also accepts a citation already set
+   to the candidate version with its release date pending.
 
    The preview reads the local and remote state without writing files or Git
    refs. The interactive run prepares version metadata and notes in a temporary

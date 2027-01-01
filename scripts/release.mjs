@@ -225,7 +225,7 @@ function newRelease(ctx, version, head) {
     entries.some((entry) => compareVersions(version, entry.version) <= 0)
   )
     throw new Error(
-      "The version must be newer than the current package and advertised releases.",
+      "The version must be ahead of the update feed and either newer than the current package or prepared as an unpublished candidate.",
     );
   const pending = recovery(
     ctx,

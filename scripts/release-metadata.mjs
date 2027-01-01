@@ -123,11 +123,13 @@ function citation(text, version, date, archive) {
 }
 
 export function hasPreparedVersion(read, version) {
+  if (currentVersion(read) !== version) return false;
   const citation = read("CITATION.cff");
+  const citedVersion = /^version: (\d+\.\d+\.\d+)$/mu.exec(citation)?.[1];
+  if (!citedVersion) return false;
   return (
-    currentVersion(read) === version &&
-    citation.split("\n").includes(`version: ${version}`) &&
-    !/^date-released:/mu.test(citation)
+    compareVersions(citedVersion, version) < 0 ||
+    (citedVersion === version && !/^date-released:/mu.test(citation))
   );
 }
 
