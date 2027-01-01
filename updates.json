@@ -45,6 +45,17 @@
               "strict_max_version": "11.*"
             }
           }
+        },
+        {
+          "version": "1.2.0",
+          "update_link": "https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases/download/v1.2.0/history-zotero-auto-tagger-1.2.0.xpi",
+          "update_hash": "sha256:bc303c16a27dd32cc86a83cda7b71d1065ef988974a2fa01251ef594629b0a08",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "11.0",
+              "strict_max_version": "11.*"
+            }
+          }
         }
       ]
     }
