@@ -31,6 +31,11 @@ export const numericRanges = {
   adjudicationBatchSize: [4, 24],
 } as const;
 
+export function isValidBearerToken(token: string): boolean {
+  // RFC 6750 b64token, with a colon allowed for LM Studio API tokens.
+  return token.length <= 4096 && /^[A-Za-z0-9._~+/:-]+=*$/u.test(token);
+}
+
 export function endpoint(input: string): {
   base: string;
   lan: boolean;

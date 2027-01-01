@@ -23,7 +23,7 @@ import {
   type SemanticExpansion,
 } from "../classification/admission.ts";
 import { Cancellation } from "../llm/client.ts";
-import { endpoint } from "../llm/settings.ts";
+import { endpoint, isValidBearerToken } from "../llm/settings.ts";
 import {
   embeddingProfile,
   readSemanticSettings,
@@ -303,7 +303,7 @@ export function bindSemanticPreferences(
       expansion: { ...defaultSemanticExpansion, ...baseline.expansion },
     };
     if (name === "token") {
-      const token = input("token").value.trim();
+      const token = input("token").value;
       if (!token) return;
       const target = validateSemanticSettings(
         {
@@ -325,11 +325,7 @@ export function bindSemanticPreferences(
           "Enter a valid Bearer endpoint before entering its embedding token.",
         );
       const credentials = host.HistoryAutoTaggerCredentials;
-      if (
-        !credentials ||
-        !/^[A-Za-z0-9._~+/-]+=*$/u.test(token) ||
-        token.length > 4096
-      )
+      if (!credentials || !isValidBearerToken(token))
         throw new Error(
           "Enter a valid embedding token without spaces or line breaks.",
         );

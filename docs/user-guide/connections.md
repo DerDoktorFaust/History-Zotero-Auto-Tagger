@@ -147,6 +147,11 @@ when it requires an API token, then enter that server-issued secret in
 is a write input: it clears after saving and never displays the retained secret.
 A blank field preserves the saved token; **Forget Saved Token** removes it.
 
+Classification and embedding connections accept RFC 6750 Bearer token syntax,
+with `:` also allowed for LM Studio API tokens. Tokens can contain up to 4,096
+characters. Whitespace, including spaces and line breaks, and control characters
+are rejected.
+
 Tokens are encrypted in the Zotero profile and bound to the connection identity,
 normalized endpoint, provider and authentication mode. Changing the saved address,
 server type or authentication mode invalidates/forgets the old credential; reenter

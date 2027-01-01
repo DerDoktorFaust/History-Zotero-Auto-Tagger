@@ -1,5 +1,9 @@
 import { InferenceTransportError, type Transport } from "../llm/client.ts";
-import { trustedBase, type ModelSettings } from "../llm/settings.ts";
+import {
+  isValidBearerToken,
+  trustedBase,
+  type ModelSettings,
+} from "../llm/settings.ts";
 
 interface Channel {
   URI: { spec: string };
@@ -116,10 +120,7 @@ export function zoteroTransport(
   operation: "chat" | "embeddings" = "chat",
 ): Transport {
   const base = trustedBase(settings.apiBaseURL, settings.trustedEndpoint);
-  if (
-    token !== undefined &&
-    (!/^[A-Za-z0-9._~+/-]+=*$/u.test(token) || token.length > 4096)
-  )
+  if (token !== undefined && !isValidBearerToken(token))
     throw new Error("Invalid Bearer token.");
   return async (method, url, body, timeout, cancel) => {
     cancel.check();

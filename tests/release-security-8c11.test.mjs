@@ -166,6 +166,10 @@ for (const [category, payload] of [
     'const headers={Authorization:"Bearer synthetic-header-secret"};',
   ],
   [
+    "bearer-secret",
+    'const headers={Authorization:"Bearer synthetic:header-secret"};',
+  ],
+  [
     "provider-secret",
     'const value="sk-synthetic123456789012345678901234567890";',
   ],

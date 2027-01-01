@@ -35,6 +35,7 @@ import {
 } from "../llm/profiles.ts";
 import {
   endpoint,
+  isValidBearerToken,
   PREF_PREFIX,
   numericRanges,
   type Provider,
@@ -281,7 +282,7 @@ export function bindPane(
     const baseline = state.profiles.find((p) => p.id === draftId) ?? chosen;
     const next = { ...baseline };
     if (name === "token") {
-      const token = input("token").value.trim();
+      const token = input("token").value;
       if (!token) return; // A blank field leaves the current credential alone.
       const target = validateProfile({
         ...baseline,
@@ -299,11 +300,7 @@ export function bindPane(
         throw new Error(
           "Enter a valid Bearer endpoint before entering its token.",
         );
-      if (
-        !host.HistoryAutoTaggerCredentials ||
-        !/^[A-Za-z0-9._~+/-]+=*$/u.test(token) ||
-        token.length > 4096
-      )
+      if (!host.HistoryAutoTaggerCredentials || !isValidBearerToken(token))
         throw new Error(
           "Enter a valid Bearer token without spaces or line breaks.",
         );

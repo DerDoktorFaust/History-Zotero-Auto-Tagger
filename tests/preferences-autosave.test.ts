@@ -307,6 +307,16 @@ test("blank token fields preserve secrets; auth changes invalidate both persiste
   );
   await f.close();
 });
+test("both token fields reject whitespace without replacing saved credentials", async () => {
+  const f = ui();
+  const original = f.saved.protectedStorage.read();
+  for (const field of ["history-token", "history-semantic-token"]) {
+    await f.edit(field, " fixture:token ");
+    assert.equal(f.get(field).getAttribute("aria-invalid"), "true");
+    assert.equal(f.saved.protectedStorage.read(), original);
+  }
+  await f.close();
+});
 test("tokens persist exclusively through protected storage and endpoint changes do not reuse old endpoint credentials", async () => {
   const f = ui();
   await f.edit("history-token", "fixture-new-token");
@@ -424,13 +434,16 @@ test("private endpoint trust is explicit and an incomplete URL cannot inherit ol
   await f.close();
 });
 test("a running multi-item job retains its captured model, budgets, token and admission settings", async () => {
-  const f = ui();
+  const before = ui();
+  await before.edit("history-token", "fixture:chat-token");
+  await before.close();
+  const f = ui(before.saved, true);
   const snapshot = activeConnection(f.host),
     limits = readAdmissionLimits(f.saved.prefs);
   const native = nativeInferenceFixture(
     (request: { body: { model: string }; headers: Record<string, string> }) => {
       assert.equal(request.body.model, "initial-chat");
-      assert.equal(request.headers.authorization, "Bearer fixture-chat-token");
+      assert.equal(request.headers.authorization, "Bearer fixture:chat-token");
       return {
         status: 200,
         body: {
@@ -493,7 +506,10 @@ test("a running multi-item job retains its captured model, budgets, token and ad
   await f.close();
 });
 test("embedding credentials and settings are captured for the job and change only for later jobs", async (t) => {
-  const f = ui();
+  const before = ui();
+  await before.edit("history-semantic-token", "fixture:embedding-token");
+  await before.close();
+  const f = ui(before.saved, true);
   const cache = memoryCache();
   f.host.HistoryAutoTaggerSemantic!.cache = cache;
   const original = readSemanticSettings(f.saved.prefs);
@@ -514,7 +530,7 @@ test("embedding credentials and settings are captured for the job and change onl
       assert.equal(request.body.model, original.modelIdentifier);
       assert.equal(
         request.headers.authorization,
-        "Bearer fixture-embedding-token",
+        "Bearer fixture:embedding-token",
       );
       return {
         status: 200,

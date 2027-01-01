@@ -38,7 +38,7 @@ const rules = [
     "literal-credential",
     /["']?(?:api[_-]?key|token|password|authorization)["']?\s*[:=]\s*["'][^"'\s]{8,}["']/iu,
   ],
-  ["bearer-secret", /["'`]Bearer\s+[A-Za-z0-9._~+/-]{8,}=*["'`]/u],
+  ["bearer-secret", /["'`]Bearer\s+[A-Za-z0-9._~+/:-]{8,}=*["'`]/u],
   [
     "private-configuration",
     /https?:\/\/(?:10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|\[f[cd][0-9a-f]{2}:)[^\s"'<>]*/iu,

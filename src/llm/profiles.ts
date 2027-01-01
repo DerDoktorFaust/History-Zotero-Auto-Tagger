@@ -1,5 +1,6 @@
 import {
   endpoint,
+  isValidBearerToken,
   numericRanges,
   PREF_PREFIX,
   trustedBase,
@@ -305,7 +306,12 @@ export function sessionCredentials(
   return {
     get(profile) {
       const entry = tokens.get(profile.id);
-      if (!entry || profile.auth !== "bearer") return undefined;
+      if (
+        !entry ||
+        profile.auth !== "bearer" ||
+        !isValidBearerToken(entry.token)
+      )
+        return undefined;
       const base = trustedBase(profile.apiBaseURL, profile.trustedEndpoint);
       return entry.base === base &&
         (entry.provider === undefined || entry.provider === profile.provider)
@@ -315,7 +321,7 @@ export function sessionCredentials(
     set(profile, token) {
       if (profile.auth !== "bearer")
         throw new Error("Select Bearer authentication first.");
-      if (!/^[A-Za-z0-9._~+/-]+=*$/u.test(token) || token.length > 4096)
+      if (!isValidBearerToken(token))
         throw new Error(
           "Enter a valid Bearer token with no spaces or line breaks.",
         );

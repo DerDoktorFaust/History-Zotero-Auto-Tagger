@@ -201,6 +201,48 @@ test("credentials are session-only, endpoint-bound, and excluded from preference
   assert.equal(credentials.get(p), undefined);
 });
 
+test("credential storage and both transport modes enforce the Bearer character set and length limit", () => {
+  const profile = { ...model, auth: "bearer" as const };
+  const credentials = sessionCredentials();
+  for (const token of ["Fixture-09._~+/==", `fixture:${"a".repeat(4088)}`]) {
+    credentials.set(profile, token);
+    assert.equal(credentials.get(profile), token);
+    for (const operation of ["chat", "embeddings"] as const)
+      assert.doesNotThrow(() =>
+        zoteroTransport(profile, token, undefined, operation),
+      );
+  }
+  for (const token of [
+    "",
+    "=",
+    "fixture=:token",
+    " fixture:token",
+    "fixture:token ",
+    "fixture:\ttoken",
+    "fixture:token\n",
+    "fixture:token\r",
+    "fixture:token\r\nX-Fixture: injected",
+    "fixture:\u00a0token",
+    "fixture:\0token",
+    "fixture:\x7ftoken",
+    "fixture:token,other",
+    `fixture:${"a".repeat(4089)}`,
+  ]) {
+    assert.throws(() => credentials.set(profile, token), /valid Bearer/u);
+    const reloaded = sessionCredentials({
+      read: () =>
+        JSON.stringify([[profile.id, { base: profile.apiBaseURL, token }]]),
+      write: () => assert.fail("Reading must not change credential storage"),
+    });
+    assert.equal(reloaded.get(profile), undefined);
+    for (const operation of ["chat", "embeddings"] as const)
+      assert.throws(
+        () => zoteroTransport(profile, token, undefined, operation),
+        /Invalid Bearer token/u,
+      );
+  }
+});
+
 test("transport sends Bearer only to the two exact saved API routes and vetoes redirects", async () => {
   const settings = {
     ...model,
