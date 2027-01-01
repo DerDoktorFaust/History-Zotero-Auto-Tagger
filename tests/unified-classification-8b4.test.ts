@@ -8,6 +8,8 @@ import { TagManager } from "../src/application/operations.ts";
 import { newProfile, writeProfiles } from "../src/llm/profiles.ts";
 import { publicationMetadata } from "../src/zotero/metadata.ts";
 import { metadataFingerprint } from "../src/history/records.ts";
+import { memoryCache } from "../src/semantic/cache.ts";
+import { SEMANTIC_KEY, semanticDefaults } from "../src/semantic/settings.ts";
 import { engine } from "./fixtures/batch.ts";
 import {
   candidateReply,
@@ -26,8 +28,13 @@ async function until(check: () => boolean) {
   assert.fail("Timed out waiting for workflow");
 }
 
-for (const count of [1, 2, 5])
-  test(`8B.4 ${count} selected publications use shared preflight, durable queue and Classification Manager`, async (t) => {
+for (const [count, embeddingUnavailable] of [
+  [1, false],
+  [2, false],
+  [5, false],
+  [5, true],
+] as const)
+  test(`8B.4 ${count} selected publications use the durable queue${embeddingUnavailable ? " during an embedding outage" : " and Classification Manager"}`, async (t) => {
     const data = new Map<string, unknown>();
     const prefs = {
       get: (key: string) => data.get(key),
@@ -47,6 +54,11 @@ for (const count of [1, 2, 5])
       activeId: profile.id,
       profiles: [profile],
     });
+    if (embeddingUnavailable)
+      prefs.set(
+        SEMANTIC_KEY,
+        JSON.stringify({ ...semanticDefaults, enabled: true }),
+      );
     const files = new Map<string, unknown>();
     const io = {
       exists: async (p: string) => files.has(p),
@@ -62,14 +74,17 @@ for (const count of [1, 2, 5])
         [{ tag: "manual note", type: 0 }],
       ]),
     );
+    const title = embeddingUnavailable
+      ? "Forced Labor in Bavaria during the Nazi Period, 1939–1945"
+      : "History of Bavaria";
     const items = Array.from({ length: count }, (_, i) => ({
       id: i + 1,
       libraryID: 1,
       key: `PUB${i + 1}`,
       itemTypeID: 1,
       isRegularItem: () => true,
-      getDisplayTitle: () => "History of Bavaria",
-      getField: (key: string) => (key === "title" ? "History of Bavaria" : ""),
+      getDisplayTitle: () => title,
+      getField: (key: string) => (key === "title" ? title : ""),
       getCreatorsJSON: () => [],
       getTags: () => tags.get(i + 1)!,
     }));
@@ -82,6 +97,14 @@ for (const count of [1, 2, 5])
           items.find((item) => item.key === key),
       },
       HistoryAutoTaggerBatches: { ...storage, export: async () => {} },
+      ...(embeddingUnavailable
+        ? {
+            HistoryAutoTaggerSemantic: {
+              cache: memoryCache(),
+              vocabulary: async () => engine,
+            },
+          }
+        : {}),
     };
     host.HistoryAutoTaggerTags = new TagManager(
       {
@@ -142,13 +165,23 @@ for (const count of [1, 2, 5])
         return child;
       },
     } as unknown as Window;
+    let failedEmbeddings = 0;
     const native = nativeInferenceFixture(
-      (request: { body: { messages: { content: string }[] } }) => {
+      (request: { url: string; body: { messages: { content: string }[] } }) => {
+        if (request.url.endsWith("/embeddings")) {
+          failedEmbeddings++;
+          return { status: 503, body: { error: "Fixture embedding outage" } };
+        }
         const payload = JSON.parse(
           request.body.messages[1]!.content,
         ) as AdjudicationPayload;
         const reply = payload.expectedIds
-          ? candidateReply(engine, payload, ["geo.bavaria"], "M-title-1")
+          ? candidateReply(
+              engine,
+              payload,
+              embeddingUnavailable ? ["subject.forced-labor"] : ["geo.bavaria"],
+              "M-title-1",
+            )
           : payload.temporalEvidenceRefs
             ? { scopes: [] }
             : { concepts: [], queries: [] };
@@ -230,6 +263,25 @@ for (const count of [1, 2, 5])
     assert.equal(batch.queue!.state, "completed");
     assert.ok(batch.entries.every((entry) => entry.proposal && entry.metadata));
     assert.ok(tags.get(1)!.every((tag) => tag.tag === "manual note"));
+    if (embeddingUnavailable) {
+      assert.ok(failedEmbeddings >= count);
+      for (const entry of batch.entries) {
+        assert.equal(entry.infrastructureFailure, false);
+        assert.equal(entry.status, "Completed with notices");
+        assert.equal(entry.proposal?.semantic?.status, "fallback");
+        for (const id of [
+          "geo.bavaria",
+          "geo.germany",
+          "geo.europe",
+          "chrono.1940s",
+          "chrono.20th-century",
+          "period.nazi-period",
+          "subject.forced-labor",
+          "subject.labor-history",
+        ])
+          assert.ok(entry.proposal?.result.assignedTermIds.includes(id), id);
+      }
+    }
     await until(
       () => button(root, "Accept All & Apply Tags")?.disabled === false,
     );

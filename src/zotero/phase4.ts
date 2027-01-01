@@ -1883,6 +1883,8 @@ export class Phase4Commands {
         );
         signal.check();
         const transport = zoteroTransport(settings, token);
+        // Inference transport drives the outage breaker. Optional embedding
+        // failures are recorded on the proposal and can fall back to lexical retrieval.
         entry.proposal = await classifyPublication(
           engine,
           entry.metadata,
@@ -1934,14 +1936,6 @@ export class Phase4Commands {
             diagnostics: batch.queue!.snapshot.diagnostics,
           },
         );
-        if (
-          entry.proposal.semantic?.status === "fallback" &&
-          entry.proposal.semantic.failureStage !== "semantic ranking" &&
-          !/No substantive source passages/u.test(
-            entry.proposal.semantic.error ?? "",
-          )
-        )
-          entry.infrastructureFailure = true;
         const available =
           document.attachments &&
           sourceSnapshot(document.attachments.map((a) => a.attachment))

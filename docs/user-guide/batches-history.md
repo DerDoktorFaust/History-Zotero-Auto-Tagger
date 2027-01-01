@@ -91,10 +91,11 @@ of the current request and remaining work; completed durable results remain save
 For inactive saved jobs, **Cancel remaining work…** preserves completed results.
 Closing the Manager does not pause or cancel processing.
 
-Three consecutive infrastructure-related failures automatically pause the queue to
-avoid repeatedly processing against an unavailable service. Read the reported
-cause and restore the connection, authentication or server before resuming. Not
-every unsuccessful scholarly judgment is an infrastructure failure.
+Three consecutive inference infrastructure failures automatically pause the
+queue. Read the reported cause and restore the connection, authentication or
+server before resuming. When optional embedding retrieval fails, classification
+can continue with lexical retrieval and records the fallback in each affected
+result.
 
 After an interruption or Zotero restart:
 
