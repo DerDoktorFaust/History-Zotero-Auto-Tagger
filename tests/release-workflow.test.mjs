@@ -54,6 +54,7 @@ const seed = [
   "updates.json",
 ];
 const fmt = (value) => Buffer.from(json(value));
+const localValidatorPath = "local-data/release-tools/venv/bin/cffconvert";
 
 function fixture(t) {
   const parent = mkdtempSync(join(tmpdir(), "release-workflow-"));
@@ -259,7 +260,7 @@ function fixture(t) {
           ),
         ),
       );
-    } else if (bin === "cffconvert") {
+    } else if (bin === "cffconvert" || bin === join(root, localValidatorPath)) {
       const cff = readFileSync(args.at(-1), "utf8");
       assert.match(cff, /version: 1\.1\.4/u);
       assert.ok(cff.includes(conceptDoi));
@@ -344,6 +345,17 @@ test("release fails closed on required checks, preexisting tag and a dirty check
   await assert.rejects(f.invoke([version]), /already exists/u);
   f.write("README.md", f.read("README.md") + "Local edit\n");
   await assert.rejects(f.invoke([version, "--dry-run"]), /local changes/u);
+});
+
+test("release validates citation with the checkout's local cffconvert", async (t) => {
+  const f = fixture(t);
+  const validator = join(f.root, localValidatorPath);
+  mkdirSync(join(validator, ".."), { recursive: true });
+  writeFileSync(validator, "", { mode: 0o755 });
+  await f.invoke([version], "no");
+  assert.ok(f.state.calls.some(([bin]) => bin === validator));
+  assert.ok(!f.state.calls.some(([bin]) => bin === "cffconvert"));
+  assert.equal(f.remote("rev-parse", "main"), f.base);
 });
 
 test("release tolerates stale GitHub observations without repeating publication writes", async (t) => {

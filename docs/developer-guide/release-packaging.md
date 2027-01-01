@@ -91,7 +91,9 @@ The manifest and source verifier complement, rather than replace, manual review.
 
 Use Node.js 24 or later, npm, Python 3, Git, the authenticated [GitHub CLI](https://cli.github.com/),
 and [cffconvert](https://github.com/citation-file-format/cffconvert) for CFF 1.2.0
-schema validation. Set up `cffconvert` once, for example with
+schema validation. The release script uses the checkout's
+`local-data/release-tools/venv/bin/cffconvert` if present. Otherwise, it looks
+for `cffconvert` on `PATH`. Set it up once, for example with
 `pipx install cffconvert==2.0.0`. Run `gh auth login --hostname github.com`
 and ensure Git can push to `origin` over your chosen protocol. For HTTPS,
 `gh auth setup-git` can configure the credential helper. The account needs

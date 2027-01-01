@@ -299,8 +299,16 @@ async function reviewedSource(ctx, dir, files) {
 }
 
 function validateCitation(ctx, review) {
-  ctx.call(
+  const localValidator = join(
+    ctx.root,
+    "local-data",
+    "release-tools",
+    "venv",
+    "bin",
     "cffconvert",
+  );
+  ctx.call(
+    existsSync(localValidator) ? localValidator : "cffconvert",
     ["--validate", "--infile", join(review, "CITATION.cff")],
     { visible: true },
   );
