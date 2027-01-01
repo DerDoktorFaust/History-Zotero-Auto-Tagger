@@ -4,7 +4,7 @@
 
 [Project home](../../README.md) · [Model connections](connections.md) · [Privacy and security](privacy-security.md)
 
-This guide describes version **1.2.1**, with classification revision **8b1.13** and
+This guide describes version **1.2.2**, with classification revision **8b1.13** and
 built-in vocabulary **0.2.7**. The public
 [source repository](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger)
 contains the source and documentation. Install the 1.1.1 XPI manually to enable Zotero’s native plugin updates.
@@ -39,7 +39,7 @@ You need:
 
 - Zotero desktop in the declared **11.0–11.x** range.
 - A trusted production `.xpi` installation file. Download
-  `history-zotero-auto-tagger-1.2.1.xpi` from the repository's
+  `history-zotero-auto-tagger-1.2.2.xpi` from the repository's
   [Releases page](https://github.com/DerDoktorFaust/History-Zotero-Auto-Tagger/releases)
   and compare its SHA-256 checksum with the release notes before installation.
 - A running model server with an OpenAI-compatible chat-completions interface,

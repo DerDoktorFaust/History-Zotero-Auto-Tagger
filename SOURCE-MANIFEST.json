@@ -13,13 +13,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 7563,
-      "sha256": "67416c6483df5a76d0ee8ba90e98bb494ab625cfcae2bb4f414ad713240bdc3a"
+      "bytes": 7685,
+      "sha256": "05bc606f6ff9a8e91f09b7243d14aadffa9b0220af2c6ce1776b10de6e6fd3a2"
     },
     {
       "path": "CITATION.cff",
       "bytes": 1263,
-      "sha256": "ae243b673c011b58f09c496466a7627efc46c77db35592a1d439241e01c19cad"
+      "sha256": "09e7feb02f54f6f8322b4081a49c94bd92d1e19cb19b2530615523012bba8e73"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -44,7 +44,7 @@
     {
       "path": "README.md",
       "bytes": 13703,
-      "sha256": "779a6f7f7a3af17c4097249e7cc394022b80956f9ec2d869601db09d601a20d3"
+      "sha256": "3cce1f79cc0160e9630151606fa7d7d91e3b44e5fc2541b19c3905592e76dadd"
     },
     {
       "path": "SECURITY.md",
@@ -68,8 +68,8 @@
     },
     {
       "path": "config/public-source.json",
-      "bytes": 19821,
-      "sha256": "ea06bb5f95b35f8230eafea6bc25d6cc3b4c647cc1c8a2a21e1368a9f65dccc0"
+      "bytes": 19877,
+      "sha256": "43ca27aeaafe3ce6e709a9f5b60c7c58e64bf853f55f5056f5633bad0ba32c72"
     },
     {
       "path": "config/zotero-test.example.json",
@@ -198,8 +198,8 @@
     },
     {
       "path": "docs/developer-guide/release-packaging.md",
-      "bytes": 11940,
-      "sha256": "18d72e9b9562925b9e40d8f6d258a23dbdc6deee19b681b4ac605291ea4270ad"
+      "bytes": 12013,
+      "sha256": "8168b3de564bc07562499ec3f91a85164fe4c75009674792d4e8ed1e7bca21f5"
     },
     {
       "path": "docs/developer-guide/zenodo-archiving.md",
@@ -209,7 +209,7 @@
     {
       "path": "docs/index.md",
       "bytes": 7464,
-      "sha256": "c6ebb0187b6ea779ba828f517428963e6bd549c2744c0922738b931b316fc941"
+      "sha256": "4676d3ddd9ba39ac39b1530c9537c0bb1fc54f5062a15fe139bd804af4105d0e"
     },
     {
       "path": "docs/planning/8c2-architecture-inventory.md",
@@ -302,6 +302,11 @@
       "sha256": "d2b00d890525e825a39bdb62c861b9e5046b7d05f92f24169b145f1ef07f63bc"
     },
     {
+      "path": "docs/releases/1.2.2.md",
+      "bytes": 720,
+      "sha256": "243c609cadce3e5db459f2b3a3d565302182db0570dafe819ff6287ff45fd608"
+    },
+    {
       "path": "docs/releasing.md",
       "bytes": 508,
       "sha256": "511ec65cc4a0aa706fd6789022f362c32e9a8e07f4f067986b5429b541d7942b"
@@ -333,8 +338,8 @@
     },
     {
       "path": "docs/user-guide/connections.md",
-      "bytes": 16418,
-      "sha256": "57b49b05ca420800bd89bd16d67f11aca12a4b630aa3de1a76094bb8a3abafc1"
+      "bytes": 16671,
+      "sha256": "6940b4cf9f7276a7a03f0efbe24859a0f5958bfb9feebe996f4f81976068794c"
     },
     {
       "path": "docs/user-guide/embeddings.md",
@@ -344,7 +349,7 @@
     {
       "path": "docs/user-guide/getting-started.md",
       "bytes": 12582,
-      "sha256": "b6f66ab6948f93954e1b4dceceff08fa12c0c77a2bf18b44d2f4a0a67a09c866"
+      "sha256": "1b5375a96b081b280e9e03f06e1d347f6ec8251dc8511871a7e6e57455667500"
     },
     {
       "path": "docs/user-guide/limitations.md",
@@ -404,12 +409,12 @@
     {
       "path": "package-lock.json",
       "bytes": 62486,
-      "sha256": "8ded33d2069fe1988afed0cea52c892291f9bb21f48af88cd28e120387059c34"
+      "sha256": "57a05ac2a867cd8227facebe455e561e53c117bb08ecee89c22ece61c33130d2"
     },
     {
       "path": "package.json",
       "bytes": 1890,
-      "sha256": "a6a0952656b2eb55e0479aa069ccaf56412ae2ae9d7693dafd8f976c41f346d2"
+      "sha256": "457cee4adaa811ccfbb8d2582ecf2789216008561f214d39eb5f573a9b13a43a"
     },
     {
       "path": "plugin/content/preferences.xhtml",
@@ -429,7 +434,7 @@
     {
       "path": "plugin/manifest.json",
       "bytes": 510,
-      "sha256": "081f9c444970af8b20343ff39d59c9244c06fcff9e71ae849b1724dcda170d9d"
+      "sha256": "2ee2d0f002cd579e0962824754361c33a5900ec2f44e69dc92684b84b6ffc97a"
     },
     {
       "path": "plugin/prefs.js",
@@ -453,13 +458,13 @@
     },
     {
       "path": "scripts/release-metadata.mjs",
-      "bytes": 11781,
-      "sha256": "3dc93dd0e56fae4942130b46352d0baf695f4d01ac28fe73a32fc9801ffc94b8"
+      "bytes": 11925,
+      "sha256": "4c7c8feff57ecb3097319b2dffed5242f815e532259b9bc66062ff45771b828c"
     },
     {
       "path": "scripts/release.mjs",
-      "bytes": 33958,
-      "sha256": "a891d574d6e3cec4911b29d7905d2c4178407126edd25e11cfb210b5e016894a"
+      "bytes": 34010,
+      "sha256": "0a508f711e2b125f14e9fa104ec6980c94dfe25a75dd380ba7d97944e2005265"
     },
     {
       "path": "scripts/retain-xpi.mjs",
@@ -483,8 +488,8 @@
     },
     {
       "path": "scripts/verify-xpi.mjs",
-      "bytes": 4898,
-      "sha256": "67f629e74eb1284ee786b454ae39f1c591c681a132891c796d3504b6539f8d37"
+      "bytes": 4899,
+      "sha256": "0b3780c0d2f4980cf686935e5eab595113c0eb8e2d8ced46a1e310f393f09e14"
     },
     {
       "path": "scripts/zotero-test.mjs",
@@ -723,13 +728,13 @@
     },
     {
       "path": "src/llm/profiles.ts",
-      "bytes": 12854,
-      "sha256": "b865affbaacaf5cfa21de1c65dce2ce4d5f5b64f2e058103bad5987bebfcec31"
+      "bytes": 12917,
+      "sha256": "abf642b04ecc1111447b91011cc7d3650b463b7d7f85c59618dad8269f9e2f90"
     },
     {
       "path": "src/llm/settings.ts",
-      "bytes": 4807,
-      "sha256": "b7a63d3d443d8df9487febaece0facfa7595ab17eede4426232bdf7bc67ffc3a"
+      "bytes": 5015,
+      "sha256": "4c303544dd7f75671cbf412a3e4f0098a26255621a8736d2b197c12dc2809fa7"
     },
     {
       "path": "src/manager/model.ts",
@@ -963,8 +968,8 @@
     },
     {
       "path": "src/zotero/local-transport.ts",
-      "bytes": 14106,
-      "sha256": "3676de56f78122caf2552095384ceb802140a529c0be91241bce5791746032aa"
+      "bytes": 14084,
+      "sha256": "bcd19e147e4119e4f7aa6d1f7931f71b65db3c866f004f8772760795e474de0d"
     },
     {
       "path": "src/zotero/managed-tags.ts",
@@ -1003,8 +1008,8 @@
     },
     {
       "path": "src/zotero/preferences.ts",
-      "bytes": 20001,
-      "sha256": "2b9a28bae847154fcba0a7c76352b11a18772424fbfdc4fd2eabbd3212a25542"
+      "bytes": 19949,
+      "sha256": "6f383478c7bbc872aa3bc6608fd6499c5db50b608f87f807b04b1b5403548313"
     },
     {
       "path": "src/zotero/review-source.ts",
@@ -1018,8 +1023,8 @@
     },
     {
       "path": "src/zotero/semantic-preferences.ts",
-      "bytes": 19911,
-      "sha256": "2ef7a834b3e3479fcfba5bb6cca11681eab974224565b83c18c246db87008300"
+      "bytes": 19857,
+      "sha256": "249c05b40c55b929d8e3c33c27184836a225c403b1a9acae3256b4634ba1825c"
     },
     {
       "path": "src/zotero/semantic.ts",
@@ -1148,8 +1153,8 @@
     },
     {
       "path": "tests/connections.test.ts",
-      "bytes": 14915,
-      "sha256": "6d4022ce3c5306fc99569f1592a0fe806829315b0dfb9472b0cc96d235e6006b"
+      "bytes": 16377,
+      "sha256": "a8d7c5e25c12d8a9053d500a435fe0627fa9dd6951a5ef493fd1286034b7d7a4"
     },
     {
       "path": "tests/consistency-5e31.test.ts",
@@ -1288,8 +1293,8 @@
     },
     {
       "path": "tests/preferences-autosave.test.ts",
-      "bytes": 24043,
-      "sha256": "569b67ec9fc6d038aa52d80581ed9dd72fedaf9c38a61354c396139a9038f555"
+      "bytes": 24741,
+      "sha256": "cd808fd5fa672f8d2167ac84ff3bec997dbc319b49b0af68f4c64b283acae935"
     },
     {
       "path": "tests/principal-subjects.test.ts",
@@ -1318,13 +1323,13 @@
     },
     {
       "path": "tests/release-security-8c11.test.mjs",
-      "bytes": 9913,
-      "sha256": "735441110a733dcc335c73f9be6a53c6657aaae0ee3a1aba8c3fc3b01bb13c38"
+      "bytes": 10014,
+      "sha256": "f96d1caf557eff379e9bb39d5db73dab3a2f79d20c25cdc780737b5bf57d8229"
     },
     {
       "path": "tests/release-workflow.test.mjs",
-      "bytes": 17854,
-      "sha256": "99ab81202d4eec4c12c9e16e7c34f9512d2eb599ee85cb886d44b2812685bb33"
+      "bytes": 18813,
+      "sha256": "29c1888bb55d24476351872c9db51b2b3946e4a8ab876bf6fa432faf2b3c013e"
     },
     {
       "path": "tests/relevance-5e3.test.ts",
