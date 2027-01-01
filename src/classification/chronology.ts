@@ -80,7 +80,7 @@ function calendarSubjectText(p: Passage): string {
 function authorialScope(text: string): boolean {
   return (
     explicitResearchArgument(text) ||
-    /\b(?:(?:this|our|the present|the) (?:study|book|work|monograph|article|chapter|essay|paper|survey|account) (?:thus )?(?:examines|explores|investigates|traces|covers|studies|spans|begins|starts|ends|ranges|places|cent(?:ers|res) on|focuses on)|(?:my|our) (?:headline |principal |main )?(?:cast|focus|subject|coverage)|(?:I|we) (?:shall|will) (?:be dealing|deal|trace|examine)|starting (?:this|the) book|(?:the )?(?:main|primary|principal) focus of (?:this|the|our) (?:study|book|work|article|chapter) (?:is|concerns|lies in)|chapter (?:[1-9]\d*|[IVX]+|one|two|three|four|five|six|seven|eight|nine)(?:,\s*["“][^"”]{1,100}["”],?)? (?:is (?:a|the) (?:\p{L}+ ){0,4}(?:chapter|section) that )?(?:examines|focuses on|explores|investigates|follows|covers|begins|starts|traces|analyzes|analyses)|(?:dieses buch|dieses kapitel|diese studie|die vorliegende arbeit) (?:befasst sich mit|untersucht|behandelt|konzentriert sich auf|analysiert))\b/iu.test(
+    /\b(?:(?:this|our|the present|the) (?:study|book|work|monograph|article|chapter|essay|paper|survey|account) (?:thus )?(?:examines|explores|investigates|traces|covers|studies|considers|follows|spans|begins|starts|ends|ranges|places|cent(?:ers|res) on|focuses on)|(?:my|our) (?:headline |principal |main )?(?:cast|focus|subject|coverage)|(?:I|we) (?:shall|will) (?:be dealing|deal|trace|examine)|\b(?:explored|examined|investigated|covered|traced) in (?:this|our) (?:book|study|article|chapter|work)|starting (?:this|the) book|(?:the )?(?:main|primary|principal) focus of (?:this|the|our) (?:study|book|work|article|chapter) (?:is|concerns|lies in)|chapter (?:[1-9]\d*|[IVX]+|one|two|three|four|five|six|seven|eight|nine)(?:,\s*["“][^"”]{1,100}["”],?)? (?:is (?:a|the) (?:\p{L}+ ){0,4}(?:chapter|section) that )?(?:examines|focuses on|explores|investigates|follows|covers|begins|starts|traces|analyzes|analyses)|(?:dieses buch|dieses kapitel|diese studie|die vorliegende arbeit) (?:befasst sich mit|untersucht|behandelt|konzentriert sich auf|analysiert))\b/iu.test(
       text,
     )
   );
@@ -1342,8 +1342,14 @@ export function mapSupportedPrincipalBins(
 } {
   const decisions: Assessment[] = [],
     provenance: CalendarFallbackProof[] = [];
+  if (
+    !Array.isArray(raw) ||
+    !raw.length ||
+    !engine.capabilities.calendarMapping
+  )
+    return { decisions, warnings: [], provenance };
   const stop = new Set(
-    "during within chapter article study historical history research between before after with from into their this that world second first".split(
+    "during within chapter article study historical history research investigated scope between before after with from into their this that world second first biography short volume culture cultures".split(
       " ",
     ),
   );
@@ -1360,200 +1366,277 @@ export function mapSupportedPrincipalBins(
     ),
   ];
   const titleStems = topicStems(title);
-  for (const value of Array.isArray(raw) ? raw : []) {
+  const biographicalName = /\bbiography\b/iu.test(title)
+    ? title.split(":")[0]?.trim().split(/\s+/u).at(-1)?.toLowerCase()
+    : undefined;
+  const eligible = passages.filter(temporalEvidenceEligible);
+  const byId = new Map(eligible.map((p) => [p.id, p]));
+  const contents = (p: Passage) =>
+    p.kind === "contents" ||
+    /^(?:[ivxlc]+\s+)?(?:(?:brief|table of) )?contents\b/iu.test(p.text);
+  const observations = eligible.flatMap((p) => {
+    if (
+      !["abstract", "body"].includes(p.kind) ||
+      contents(p) ||
+      /cataloging.in.publication|cataloguing.in.publication/iu.test(p.text)
+    )
+      return [];
+    const text = calendarSubjectText(p).replace(
+      /^.{0,140}?\b\d{3,5}\s*[-–—]\s*\d{2,4}\s*(?:BCE|CE|BC|AD)?\s*(?=\d{1,3}\s+\d{1,3}\s|\p{Lu}{2})/u,
+      "",
+    );
+    return text
+      .split(/(?<=[.!?;])(?<!\b(?:c|ca|approx)\.)\s+/iu)
+      .flatMap((sentence) => {
+        if (
+          sentence.length < 45 ||
+          /\b(?:background|incidental|brief comparison|later reception|according to|previous scholarship|historiography|footnotes?|works cited|archival reference)\b/iu.test(
+            sentence,
+          )
+        )
+          return [];
+        const explicit = authorialScope(sentence);
+        const expressions = temporalScopeExpressions(sentence);
+        const years = [
+          ...sentence.matchAll(
+            /\b(?:(BCE|BC|CE|AD)\s+)?(\d{1,4})(?![\p{L}\p{N}]|[–—-]\d{1,2}\b)(?:\s*(BCE|BC|CE|AD)\b)?/giu,
+          ),
+        ].flatMap((m): HistoricalYear[] => {
+          const year = Number(m[2]),
+            marker = m[3] ?? m[1];
+          if (
+            !year ||
+            (!marker &&
+              !/\b(?:in|by|from|since|until|after|before|around|about|circa|during|between|and|of|im|seit|bis|um)\s+(?:the\s+)?$|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+\d{1,2},?)?\s*$/iu.test(
+                sentence.slice(0, m.index),
+              ))
+          )
+            return [];
+          const era = /^BC/iu.test(marker ?? "") ? "BCE" : "CE";
+          if (
+            (era === "CE" && year > 2099) ||
+            (!marker && /\b(?:BCE|BC)\b/iu.test(sentence))
+          )
+            return [];
+          return [{ year, era }];
+        });
+        const dates = [
+          ...expressions.flatMap((e) =>
+            e.start && e.end ? [{ start: e.start, end: e.end }] : [],
+          ),
+          ...years.map((year) => ({ start: year, end: year })),
+        ];
+        return dates.length
+          ? [
+              {
+                p,
+                explicit,
+                dates,
+                text: sentence.normalize("NFKC").toLowerCase(),
+                signature: normalizeQuote(sentence).toLowerCase(),
+              },
+            ]
+          : [];
+      });
+  });
+  const bins = engine.facet("chronology").flatMap((term) => {
+    const dates = term.historical_dates;
+    return dates?.kind === "inclusive_calendar_bin"
+      ? [
+          {
+            id: term.id,
+            first: temporalOrdinal(dates.start),
+            last: temporalOrdinal(dates.end),
+            width: temporalSpanYears(dates.start, dates.end),
+          },
+        ]
+      : [];
+  });
+  for (const value of raw) {
     const r = record(value);
     if (
       !r ||
-      !!temporalClaimIssue(r) ||
-      r.scopeCertainty === "uncertain" ||
+      temporalClaimIssue(r) ||
       !substantiveTemporalRole(r.role) ||
-      !(r.certainty === "confident" || r.scopeCertainty === "confident") ||
+      !(
+        r.scopeCertainty === "confident" ||
+        (r.scopeCertainty !== "uncertain" && r.certainty === "confident")
+      ) ||
       typeof r.rationale !== "string" ||
       r.rationale.trim().length < 15 ||
       !Array.isArray(r.evidence)
     )
       continue;
+    const x = parseTemporalClaim(r);
+    if (!x?.start || !x.end) continue;
+    const lo = temporalOrdinal(x.start) + (r.boundary === "exclusive" ? 1 : 0);
+    const hi = temporalOrdinal(x.end) - (r.boundary === "exclusive" ? 1 : 0);
+    if (lo > hi || (x.end.era === "CE" && x.end.year > 2099)) continue;
+    const cited = r.evidence.flatMap((ref) => byId.get(ref) ?? []);
     if (
-      r.continuity === "discontinuous" ||
-      r.continuity === "unknown" ||
-      r.precision === "approximate" ||
-      r.precision === "open" ||
-      r.granularity === "century" ||
-      r.boundary === "exclusive"
+      cited.length !== r.evidence.length ||
+      !investigatedChronology(r.role, cited)
     )
       continue;
+    const citedIds = new Set(cited.map((p) => p.id));
     const subjectStems =
       r.version === 2 && typeof r.subject === "string"
         ? topicStems(r.subject)
         : [];
-    const x = parseTemporalClaim(r);
-    if (
-      x?.precision !== "year" ||
-      !x.start ||
-      !x.end ||
-      x.start.era !== x.end.era
-    )
-      continue;
-    const era = x.start.era;
-    const start = Math.min(x.start.year, x.end.year);
-    const end = Math.max(x.start.year, x.end.year);
-    if (era === "CE" && end > 2099) continue;
-    if (!citations(r.evidence, passages, "chronology").valid) continue;
-    const evidenceRefs: unknown[] = r.evidence;
-    const cited = passages.filter((p) => evidenceRefs.includes(p.id));
-    if (
-      cited.some((p) => !temporalEvidenceEligible(p)) ||
-      !investigatedChronology(r.role, cited)
-    )
-      continue;
-    // Contents can establish a chapter's intended scope but cannot prove a bin
-    // without independently dated substantive prose inside that scope.
     const anchors = cited.filter(
       (p) =>
-        (["title", "abstract", "contents"].includes(p.kind) ||
-          /^(?:[ivxlc]+\s+)?(?:table of )?contents\b/iu.test(p.text)) &&
-        (temporalScopeExpressions(calendarSubjectText(p)).some(
-          (observed) =>
-            observed.start?.year === x.start?.year &&
-            observed.start?.era === x.start?.era &&
-            observed.end?.year === x.end?.year &&
-            observed.end?.era === x.end?.era,
-        ) ||
-          (typeof r.range === "string" &&
-            !!parseTemporalExpression(r.range) &&
-            normalizeQuote(p.text).includes(normalizeQuote(r.range)))),
+        (p.kind === "abstract" || contents(p)) &&
+        temporalScopeExpressions(calendarSubjectText(p)).some(
+          (e) =>
+            e.start &&
+            e.end &&
+            temporalOrdinal(e.start) === temporalOrdinal(x.start!) &&
+            temporalOrdinal(e.end) === temporalOrdinal(x.end!),
+        ),
     );
+    const narrow =
+      r.granularity !== "century" &&
+      x.precision !== "century" &&
+      temporalSpanYears(x.start, x.end) <= CHRONOLOGY_POLICY.maxDecadeSpanYears;
     const buckets = new Map<
       string,
-      { refs: Set<string>; years: Set<number> }
+      {
+        refs: Set<string>;
+        locations: Set<string>;
+        signatures: Set<string>;
+        datesByRef: Map<string, Set<string>>;
+        explicitRef?: string;
+      }
     >();
-    for (const p of passages) {
-      if (
-        !temporalEvidenceEligible(p) ||
-        p.kind !== "body" ||
-        p.text.length < 100 ||
-        /^\d{1,3}\s+(?:for|see|on|cf\.)\b/iu.test(p.text)
-      )
-        continue;
-      const text = calendarSubjectText(p);
-      // A repeated pagination header announces scope. Count dated prose after
-      // it, even when the header and body arrived in one extracted passage.
-      const prose = text.replace(
-        /^.{0,140}?\b\d{3,4}\s*[–—-]\s*\d{3,4}\s+\d{1,3}\s+\d{1,3}\s+/u,
-        "",
-      );
-      const folded = prose.normalize("NFKC").toLowerCase();
+    for (const observation of observations) {
+      const { p, explicit, text: folded, signature, dates } = observation;
       const topic = [titleStems, subjectStems].some(
         (stems) => stems.filter((stem) => folded.includes(stem)).length >= 2,
       );
+      const biography =
+        biographicalName &&
+        folded.match(/\p{L}+/gu)?.includes(biographicalName);
       if (
+        !(citedIds.has(p.id) && (explicit || anchors.length)) &&
         !topic &&
-        !(anchors.length && evidenceRefs.includes(p.id)) &&
-        !(evidenceRefs.includes(p.id) && explicitResearchArgument(p.text))
+        !biography
       )
         continue;
-      for (const y of prose.matchAll(
-        /\b(?:(BCE|BC|CE|AD)\s+)?(\d{1,4})(?:\s*(BCE|BC|CE|AD))?\b/giu,
-      )) {
-        const year = Number(y[2]),
-          marker = y[3] ?? y[1];
-        const localEra = marker ? (/^BC/iu.test(marker) ? "BCE" : "CE") : era;
-        // A short number must be a locally era-qualified date, not a page,
-        // chapter number, or an unrelated quantity inside a broad hypothesis.
-        if (!year || (year < 100 && !marker)) continue;
-        const clause = prose.slice(
-          Math.max(
-            prose.lastIndexOf(".", y.index),
-            prose.lastIndexOf(";", y.index),
-            prose.lastIndexOf("!", y.index),
-          ) + 1,
-          y.index + y[0].length,
+      if (p.kind === "abstract" && !explicit) continue;
+      for (const date of dates) {
+        const first = temporalOrdinal(date.start),
+          last = temporalOrdinal(date.end);
+        if (
+          first > hi ||
+          last < lo ||
+          first > last ||
+          (p.kind === "abstract" &&
+            (first === last || (last - first > 9 && last - first !== 99))) ||
+          (r.role !== "secondary" &&
+            frames.length &&
+            !frames.some(
+              (f) =>
+                f.era === date.start.era &&
+                f.era === date.end.era &&
+                Math.min(date.start.year, date.end.year) >=
+                  Math.min(f.start, f.end) &&
+                Math.max(date.start.year, date.end.year) <=
+                  Math.max(f.start, f.end),
+            ))
+        )
+          continue;
+        const candidates = bins.filter(
+          (bin) => bin.first <= first && bin.last >= last,
         );
-        if (
-          localEra !== era ||
-          (!marker &&
-            !temporalDateObserved({ ...p, text: prose }, { year, era })) ||
-          year < start ||
-          year > end ||
-          /\b(?:background|incidental|brief comparison|later reception|published|publication|copyright|cited|citation|bibliograph\w*|source[- ]material|sources? dated|documents? dated|written in|printed in)\b|©/iu.test(
-            clause,
-          )
-        )
-          continue;
-        if (
-          r.role !== "secondary" &&
-          frames.length &&
-          !frames.some(
-            (f) =>
-              f.era === era &&
-              year >= Math.min(f.start, f.end) &&
-              year <= Math.max(f.start, f.end),
-          )
-        )
-          continue;
-        const candidates = engine
-          .calendarCandidates({ year, era })
-          .filter(
-            (c) => c.term.historical_dates?.kind === "inclusive_calendar_bin",
-          );
-        // Prefer existing decades for short scope; older eras may offer only
-        // centuries. Never synthesize bins or broaden to unobserved centuries.
-        const decades = candidates.filter((c) => {
-          const d = c.term.historical_dates!;
-          return (
-            d.kind === "inclusive_calendar_bin" &&
-            Math.abs(d.end.year - d.start.year) + 1 <= 10
-          );
-        });
+        const decades = candidates.filter((bin) => bin.width <= 10);
         const selected =
-          temporalSpanYears(x.start, x.end) <=
-            CHRONOLOGY_POLICY.maxDecadeSpanYears && decades.length
+          narrow && decades.length
             ? decades
-            : candidates.filter((c) => {
-                const d = c.term.historical_dates!;
-                return (
-                  d.kind === "inclusive_calendar_bin" &&
-                  Math.abs(d.end.year - d.start.year) + 1 >= 90 &&
-                  Math.abs(d.end.year - d.start.year) + 1 <= 110
-                );
-              });
-        for (const c of selected) {
-          const bucket = buckets.get(c.term.id) ?? {
+            : candidates.filter((bin) => bin.width >= 90 && bin.width <= 110);
+        for (const { id } of selected) {
+          const bucket = buckets.get(id) ?? {
             refs: new Set<string>(),
-            years: new Set<number>(),
+            locations: new Set<string>(),
+            signatures: new Set<string>(),
+            datesByRef: new Map<string, Set<string>>(),
           };
-          bucket.refs.add(p.id);
-          bucket.years.add(year);
-          buckets.set(c.term.id, bucket);
+          const location = p.source?.independenceKey ?? p.section ?? p.location;
+          const independent =
+            !bucket.locations.has(location) &&
+            !bucket.signatures.has(signature);
+          if (independent) {
+            bucket.refs.add(p.id);
+            bucket.locations.add(location);
+            bucket.signatures.add(signature);
+          }
+          if (independent || bucket.refs.has(p.id)) {
+            const values = bucket.datesByRef.get(p.id) ?? new Set<string>();
+            values.add(first === last ? String(first) : `${first}–${last}`);
+            bucket.datesByRef.set(p.id, values);
+          }
+          // An explicit, locally bounded authorial scope can prove the bin.
+          if (explicit && citedIds.has(p.id) && first !== last)
+            bucket.explicitRef = p.id;
+          buckets.set(id, bucket);
         }
       }
     }
     for (const [termId, bucket] of buckets) {
+      if (decisions.some((d) => d.termId === termId)) continue;
+      const evidenceRefs = [...bucket.refs];
+      // Put the evidence which establishes the bin first in the trace.
+      const first = bucket.explicitRef ?? evidenceRefs[0];
+      if (!first) continue;
+      const firstDates = bucket.datesByRef.get(first) ?? new Set<string>();
+      const second = evidenceRefs.find(
+        (ref) =>
+          ref !== first &&
+          (!options.requireDistinctYears ||
+            [...(bucket.datesByRef.get(ref) ?? [])].some(
+              (date) => !firstDates.has(date) || date.includes("–"),
+            ) ||
+            [...firstDates].some((date) => date.includes("–"))),
+      );
       if (
-        decisions.some((d) => d.termId === termId) ||
-        (options.requireDistinctYears && bucket.years.size < 2) ||
-        !(bucket.refs.size >= 2 || (anchors.length && bucket.refs.size >= 1))
+        !bucket.explicitRef &&
+        !second &&
+        !(
+          anchors.length &&
+          (!options.requireDistinctYears ||
+            [...firstDates].some((date) => date.includes("–")))
+        )
       )
         continue;
       const refs = [
-        ...new Set([...bucket.refs, ...anchors.map((p) => p.id)]),
+        ...new Set([
+          first,
+          ...(second ? [second] : []),
+          ...anchors.map((p) => p.id),
+          ...evidenceRefs,
+        ]),
       ].slice(0, 4);
       const checked = citations(refs, passages, "chronology");
-      if (!checked.valid || !checked.sufficient) continue;
+      if (!checked.valid || !(checked.sufficient || bucket.explicitRef))
+        continue;
       const uncertainty =
         "Only independently observed calendar coverage is established; exact interval endpoints and additional bins remain unverified.";
+      const source = temporalClaimLabel(r);
       decisions.push({
         termId,
         status: "direct",
-        rationale: `Verified ${r.role} calendar bin from substantive dated evidence within proposed scope ${temporalClaimLabel(r)}. ${uncertainty}`,
+        rationale: `Verified ${r.role} calendar bin from substantive dated evidence within proposed scope ${source}. ${uncertainty}`,
         evidence: checked.evidence,
       });
       provenance.push({
         basis:
           r.role === "secondary" ? "secondary_analysis" : "principal_analysis",
-        source: temporalClaimLabel(r),
+        source,
         refs,
-        observations: [...bucket.years].map(String),
+        observations: [
+          ...new Set(
+            refs.flatMap((ref) => [...(bucket.datesByRef.get(ref) ?? [])]),
+          ),
+        ],
         termIds: [termId],
         uncertainty,
       });

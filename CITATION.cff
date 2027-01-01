@@ -4,8 +4,7 @@ message: >-
   exact software and vocabulary versions used.
 type: software
 title: History Zotero Auto-Tagger
-version: 1.1.5
-date-released: "2026-12-31"
+version: 1.2.0
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25764297

@@ -113,7 +113,7 @@ function citation(text, version, date, archive) {
   text = text.replace(/^(?:doi|repository-artifact):.*\n/gmu, "");
   return replace(
     text,
-    /^version: .+\ndate-released: .+$/mu,
+    /^version: .+(?:\ndate-released: .+)?$/mu,
     () =>
       `version: ${version}\ndate-released: "${date}"` +
       (archive
@@ -122,11 +122,20 @@ function citation(text, version, date, archive) {
   );
 }
 
+export function hasPreparedVersion(read, version) {
+  const citation = read("CITATION.cff");
+  return (
+    currentVersion(read) === version &&
+    citation.split("\n").includes(`version: ${version}`) &&
+    !/^date-released:/mu.test(citation)
+  );
+}
+
 export function prepareMetadata(read, version, date, notes) {
   if (!notes.trim() || Buffer.byteLength(notes) > 24_000)
     throw new Error("Provide a nonempty changelog entry under 24 KB.");
   const old = currentVersion(read);
-  if (compareVersions(version, old) <= 0)
+  if (compareVersions(version, old) <= 0 && !hasPreparedVersion(read, version))
     throw new Error(`The requested version must be newer than ${old}.`);
   const files = {};
   for (const path of [

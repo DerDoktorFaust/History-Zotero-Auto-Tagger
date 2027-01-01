@@ -9,7 +9,7 @@ valid terms and consistent identifiers do not establish a correct interpretation
 
 ## The built-in vocabulary
 
-The built-in **Scholarly History Vocabulary**, version **0.2.6**, contains **1,563
+The built-in **Scholarly History Vocabulary**, version **0.2.7**, contains **1,566
 terms** across eleven classification dimensions: geography and historical political
 entities; universal calendar chronology; historical periodization; historical
 subjects; analytical concepts and intellectual traditions; events and processes;

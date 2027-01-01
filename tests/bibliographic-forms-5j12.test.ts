@@ -47,9 +47,9 @@ function recognize(
   return { m, passages, inventory };
 }
 test("four stable forms have independent definitions, German aliases and no false implications", () => {
-  assert.equal(engine.vocabulary.vocabulary_version, "0.2.6");
-  assert.equal(engine.vocabulary.term_count, 1563);
-  assert.equal(CLASSIFICATION_REVISION, "8b1.12");
+  assert.equal(engine.vocabulary.vocabulary_version, "0.2.7");
+  assert.equal(engine.vocabulary.term_count, 1566);
+  assert.equal(CLASSIFICATION_REVISION, "8b1.13");
   for (const [, id, alias] of forms) {
     const t = engine.get(id)!;
     assert.equal(t.facet, "genre");

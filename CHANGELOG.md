@@ -4,6 +4,17 @@ User-visible functionality and upgrade considerations. Version **1.0.0** was
 published on **2026-12-29**; historical development artifacts are not promised as
 public downloads.
 
+## Unreleased
+
+- Better recognize geographic names in cited research evidence, including
+  the Ruhr. Add historical geography for Tanganyika, the Congo Free State
+  and Belgian Congo.
+- Recover independently supported decades and centuries when exact dates or
+  continuous coverage remain uncertain. Mark works with no substantive
+  historical timeframe as not applicable.
+- New classifications use revision 8b1.13 and built-in vocabulary 0.2.7.
+  Existing classifications can be reviewed and selectively rerun.
+
 ## 1.1.5 — 2026-12-31
 
 - Resolve explicit title ranges such as “1945 to the present” against the

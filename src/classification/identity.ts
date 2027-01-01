@@ -37,6 +37,48 @@ export function normalizeIdentity(text: string): string {
 const contains = (text: string, name: string) =>
   ` ${normalizeIdentity(text)} `.includes(` ${normalizeIdentity(name)} `);
 
+/** Verify the identity in the passages cited for a positive judgment. The
+ * adjudicator still decides whether the place is a substantive subject. */
+export function citedGeographyIdentity(
+  engine: VocabularyEngine,
+  id: string,
+  cited: readonly Passage[],
+): boolean {
+  return cited.some((p) => {
+    if (
+      !principalPassage(p) ||
+      p.publicationForm ||
+      p.source?.retrievalEligible === false ||
+      (p.source && p.source.attribution !== "parent_publication") ||
+      !["title", "abstract", "body"].includes(p.kind) ||
+      /\b(?:bibliography|bibliographies|bibliographie|references|footnotes|endnotes|copyright)\b/iu.test(
+        `${p.location} ${p.section ?? ""}`,
+      )
+    )
+      return false;
+    const prose = p.text
+      .replace(
+        /\b(?:[Ll]ake|[Rr]iver) +\p{Lu}[\p{L}-]+|\b\p{Lu}[\p{L}-]+ +(?:[Rr]iver|[Ll]ake)\b/gu,
+        (name) => " ".repeat(name.length),
+      )
+      .split(/(?<=[.!?;])\s+/u);
+    return prose.some(
+      (sentence) =>
+        !/\b(?:published|publisher|printed|copyright|bibliography|ISBN|doi|affiliation|correspondence)\b|©/iu.test(
+          sentence,
+        ) &&
+        engine.retrieval
+          .matchSpans(sentence)
+          .some(
+            (span) =>
+              span.kind !== "contextual" &&
+              span.candidateTermIds.length === 1 &&
+              span.candidateTermIds[0] === id,
+          ),
+    );
+  });
+}
+
 /** Parenthetical entity kinds are vocabulary disambiguators, not required
  * prose spellings. A city name needs urban context; imperial adjectives alone
  * cannot establish a city identity. This supplements a positive judgment only. */

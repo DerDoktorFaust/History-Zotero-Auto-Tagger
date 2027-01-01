@@ -910,3 +910,154 @@ test("approximate claims cannot bridge incidental dates, a short uncertain trans
     assert.equal(result.scopes[0]?.status, "withheld");
   }
 });
+
+test("approximate and discontinuous scope can corroborate independently observed bins", () => {
+  const passages = [
+    passage(
+      "abstract",
+      "This article investigates settler associations and land tenure in the interwar mandate.",
+      "abstract",
+    ),
+    passage(
+      "a",
+      "In 1926 the settler associations organized a series of negotiations over land tenure with regional authorities.",
+    ),
+    passage(
+      "b",
+      "In 1928 settler associations used disagreements over land tenure to organize a competing association.",
+    ),
+    passage(
+      "c",
+      "In 1932 the settler associations made access to agricultural credit a central issue in land tenure negotiations.",
+    ),
+    passage(
+      "d",
+      "In 1933 new rules on land tenure changed the way the settler associations could obtain access to agricultural land.",
+    ),
+    passage(
+      "background",
+      "As background, in 1916 the settler associations petitioned the administration over land tenure.",
+    ),
+    passage(
+      "citation",
+      "Published in 1917, this survey of settler associations and land tenure is listed in the bibliography.",
+    ),
+  ];
+  const claims = [
+    claim("about 1915–1934", ["abstract"], {
+      certainty: "uncertain",
+      continuity: "discontinuous",
+      precision: "approximate",
+    }),
+  ];
+  const result = mapSupportedPrincipalBins(
+    claims,
+    engine,
+    passages,
+    "Settler Associations and Land Tenure",
+    [],
+    { requireDistinctYears: true },
+  );
+  assert.deepEqual(assigned(result.decisions), [
+    "1920s",
+    "1930s",
+    "20th-century",
+  ]);
+  assert.deepEqual(mapSubjectRanges(claims, engine, passages).decisions, []);
+  assert.deepEqual(
+    assigned(
+      mapSupportedPrincipalBins(
+        claims,
+        engine,
+        passages.map((p) =>
+          ["c", "d"].includes(p.id) ? { ...p, section: "same page" } : p,
+        ),
+        "Settler Associations and Land Tenure",
+        [],
+        { requireDistinctYears: true },
+      ).decisions,
+    ),
+    ["1920s", "20th-century"],
+  );
+});
+
+test("biographical and survey evidence support observed bins without filling unsampled intervals", () => {
+  const biography = [
+    passage("title", "Bennett: A Biography", "title"),
+    passage(
+      "one",
+      "In 1914 Bennett campaigned among dock workers for the establishment of a union with a grievance process.",
+    ),
+    passage(
+      "two",
+      "In 1918 Bennett negotiated the union contract on behalf of the workers during the reorganization.",
+    ),
+    passage(
+      "three",
+      "In 1931 Bennett represented the shipping workers during negotiations with the regional authorities.",
+    ),
+    passage(
+      "four",
+      "In 1937 Bennett organized former shipping workers to secure their pensions from the local board.",
+    ),
+  ];
+  const survey = [
+    passage("contents", "Contents 1. Port Coalitions, 1200–1620", "contents"),
+    ...[
+      "In 1315 port coalitions reformed the duties applied to trade throughout the northern trading ports.",
+      "In 1324 the port coalitions negotiated duties on salt shipments and agreed upon new rights for merchants.",
+      "In 1512 port coalitions chartered competing merchant associations and developed new forms of local government.",
+      "In 1541 the port coalitions resolved the dispute over merchant jurisdiction by entering a common treaty.",
+    ].map((text, i) => passage(`body${i}`, text)),
+  ];
+  const ids = (range: string, passages: Passage[], title: string) =>
+    assigned(
+      mapSupportedPrincipalBins(
+        [
+          claim(range, [passages[0]!.id], {
+            continuity: "unknown",
+          }),
+        ],
+        engine,
+        passages,
+        title,
+        [],
+        { requireDistinctYears: true },
+      ).decisions,
+    );
+  assert.deepEqual(ids("1902–1947", biography, "Bennett: A Biography"), [
+    "1910s",
+    "1930s",
+    "20th-century",
+  ]);
+  assert.deepEqual(ids("1200–1620", survey, "A History of Port Coalitions"), [
+    "14th-century",
+    "16th-century",
+  ]);
+});
+
+test("explicitly inapplicable chronology is distinct from an unresolved empty response", async () => {
+  const passages = [
+    passage("title", "An Algorithm for Mesh Smoothing", "title"),
+    passage(
+      "abstract",
+      "This paper presents an algorithm and compares its convergence on synthetic benchmark meshes.",
+      "abstract",
+    ),
+  ];
+  for (const [applicability, outcome] of [
+    ["not_applicable", "none"],
+    ["unresolved", "unresolved"],
+  ] as const) {
+    const result = await inferChronology(
+      engine,
+      passages[0]!.text,
+      passages,
+      [],
+      new RequestBudget(proposal().settings),
+      async () => ({ applicability, scopes: [] }),
+    );
+    assert.equal(result.metrics.outcome, outcome);
+    assert.deepEqual(result.decisions, []);
+  }
+});

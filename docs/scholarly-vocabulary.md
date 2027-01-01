@@ -1,12 +1,12 @@
 # Scholarly History Vocabulary
 
-Reviewed version **0.2.6** · **1,563 terms** · created 2026-12-22.
+Reviewed version **0.2.7** · **1,566 terms** · created 2026-12-22.
 
 Each term has a stable ID and definition. Contextual expressions are listed separately and require evidence-led selection. Terms appear once under a representative broader heading in their primary facet. All broader links and additional relationships are listed explicitly. **Inherits** shows the only automatic parents. Reference links occur on verified authority entries. See [provenance and licensing](provenance.md) for attribution and review boundaries.
 
 | Facet | Terms |
 |---|---:|
-| Geography and historical political entities | 292 |
+| Geography and historical political entities | 295 |
 | Universal calendar chronology | 95 |
 | Historical periodization | 81 |
 | Historical subjects | 315 |
@@ -17,7 +17,7 @@ Each term has a stable ID and definition. Contextual expressions are listed sepa
 | Historiography, theory and methodology | 100 |
 | Scholarly publication types | 31 |
 | Other academic and professional disciplines | 109 |
-| **Total** | **1,563** |
+| **Total** | **1,566** |
 
 ## Classification rules
 
@@ -89,7 +89,7 @@ These expressions nominate candidates for review. A canonical label that is also
 | Deutsches Reich | German Empire, Germany | Use German Empire only for the 1871–1918 polity. The name also covered later regimes. Germany remains a historical geographic frame. Eligible title geography — German Empire. Requires title dates within 1871–1918. |
 | German Reich | German Empire, Germany | Use German Empire only for the 1871–1918 polity. The name also covered later regimes. Germany remains a historical geographic frame. Eligible title geography — German Empire. Requires title dates within 1871–1918. |
 
-## Geography and historical political entities (292)
+## Geography and historical political entities (295)
 
 Places, regions and historically situated political entities substantially examined. Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.
 
@@ -98,8 +98,12 @@ Places, regions and historically situated political entities substantially exami
 - **Africa** · geo.africa — African continent and associated islands.
   - **Central Africa** · geo.central-africa — Central African region.
     Broader — Africa; Inherits — Africa | Geographic context — Africa
-    - **Democratic Republic of the Congo** · geo.democratic-republic-of-the-congo — Congolese state formerly Zaire.
-      Aliases — DR Congo, Zaire | Broader — Central Africa; Inherits — Central Africa | Geographic context — Central Africa
+    - **Belgian Congo** · geo.belgian-congo — Central African territory under Belgian colonial rule from annexation in 1908 to independence in 1960.
+      Aliases — Congo belge, Belgisch-Kongo, Belgian colonial Congo | Broader — Central Africa; Inherits — Central Africa | Related — Congo Free State, Democratic Republic of the Congo | Dates — 1908–1960 CE | Geographic context — Central Africa | Use — Apply to the Belgian colony. Distinguish the preceding Congo Free State and the independent Congolese state. Unqualified Congo is ambiguous.
+    - **Congo Free State** · geo.congo-free-state — Central African polity ruled by Leopold II from 1885 to Belgian annexation in 1908.
+      Aliases — État indépendant du Congo, Kongo-Freistaat | Broader — Central Africa; Inherits — Central Africa | Related — Belgian Congo, Democratic Republic of the Congo | Dates — 1885–1908 CE | Geographic context — Central Africa | Use — Apply to Leopold II’s Congo Free State. Apply Belgian Congo separately when its successor administration is substantively investigated.
+    - **Democratic Republic of the Congo** · geo.democratic-republic-of-the-congo — Independent Congolese state formerly known as Zaire.
+      Aliases — DR Congo, Zaire | Broader — Central Africa; Inherits — Central Africa | Related — Belgian Congo, Congo Free State | Geographic context — Central Africa | Use — Apply to the independent state from 1960 or to expressly investigated modern spatial coverage. Use Belgian Congo or Congo Free State for those historical entities.
   - **East Africa** · geo.east-africa — Eastern African region.
     Broader — Africa; Inherits — Africa | Geographic context — Africa
     - **German East Africa** · geo.german-east-africa — German colonial territory in East Africa.
@@ -114,8 +118,10 @@ Places, regions and historically situated political entities substantially exami
       Broader — East Africa; Inherits — East Africa | Geographic context — East Africa
     - **Rwanda** · geo.rwanda — Rwandan territory and polity.
       Broader — East Africa; Inherits — East Africa | Geographic context — East Africa
+    - **Tanganyika** · geo.tanganyika — Mainland East African territory administered by Britain after the First World War and independent from 1961 until its union with Zanzibar in 1964.
+      Aliases — Tanganyika Territory, British Mandate of Tanganyika | Broader — East Africa; Inherits — East Africa | Related — Tanzania | Geographic context — East Africa | Use — Apply to historical Tanganyika, including the mandate, trust territory, and independent mainland state. Distinguish Lake Tanganyika, German East Africa, Zanzibar, and the later union of Tanzania.
     - **Tanzania** · geo.tanzania — Tanzanian territory and polity.
-      Broader — East Africa; Inherits — East Africa | Geographic context — East Africa
+      Broader — East Africa; Inherits — East Africa | Related — Tanganyika | Geographic context — East Africa
     - **Uganda** · geo.uganda — Ugandan territory and polity.
       Broader — East Africa; Inherits — East Africa | Geographic context — East Africa
   - **North Africa** · geo.north-africa — Northern African region.
@@ -454,7 +460,7 @@ Places, regions and historically situated political entities substantially exami
         - **Düsseldorf** · geo.dusseldorf — City of Düsseldorf.
           Aliases — Duesseldorf | Broader — Rhineland; Inherits — Rhineland | Geographic context — Rhineland
       - **Ruhr Region** · geo.ruhr-region — Industrial region around the Ruhr river.
-        Aliases — Ruhrgebiet | Broader — Germany; Inherits — Germany | Geographic context — Germany
+        Aliases — Ruhrgebiet, Ruhr Area, Ruhr | Broader — Germany; Inherits — Germany | Geographic context — Germany | Use — Apply to the industrial region, including the locative “the Ruhr”. The river alone, organizational names and incidental mentions are insufficient.
       - **Saarland** · geo.saarland — Saar region and federal state.
         Aliases — Saar | Broader — Germany; Inherits — Germany | Geographic context — Germany
       - **Saxony** · geo.saxony — Saxon region and state.

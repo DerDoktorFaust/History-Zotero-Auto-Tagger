@@ -1,5 +1,15 @@
 # Scholarly vocabulary changelog
 
+## 0.2.7 — Historical geography
+
+- Ruhr Region recognizes Ruhr and Ruhr Area for the industrial region. [Ruhr
+  University Bochum](https://www.ruhr-uni-bochum.de/mam/content/intoff/welcomecentre/guide_for_international_researchers__pdf_.pdf#page=60)
+- Belgian Congo and Congo Free State are distinct historical entities. Both
+  inherit Central Africa and have related links to the independent Democratic
+  Republic of the Congo. [Royal Museum for Central Africa](https://www.afrikamuseum.be/en/discover/history)
+- Tanganyika covers the historical mainland territory. It inherits East Africa
+  and is related to Tanzania. [Library of Congress](https://www.loc.gov/item/a22000970)
+
 ## 0.2.6 — Principal subject discovery
 
 All existing term IDs remain stable. The vocabulary adds **Environmental

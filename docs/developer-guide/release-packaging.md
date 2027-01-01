@@ -111,6 +111,10 @@ before publishing. The release script only uses the portable automated checks.
    npm run release -- 1.1.4
    ```
 
+   If the package already carries the candidate version, the command can
+   publish that same version when the matching citation has no
+   `date-released` field and the version is still ahead of the update feed.
+
    The preview reads the local and remote state without writing files or Git
    refs. The interactive run prepares version metadata and notes in a temporary
    public-source snapshot. It asks for a short summary if the changelog has no

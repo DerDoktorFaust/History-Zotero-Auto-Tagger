@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "vocabulary_version": "0.2.6",
+  "vocabulary_version": "0.2.7",
   "created": "2026-12-22",
   "name": "Scholarly History Vocabulary",
   "description": "A reviewed faceted vocabulary for historical scholarship and related intellectual and professional fields, with particular depth in German and Central European history, warfare, disability, gender, race, sovereignty and digital scholarship.",
@@ -89,7 +89,7 @@
     "Retrieve candidates across facets using labels, exact aliases, contextual expressions, definitions, evidence and broader or related links. Supply shared assignment rules once per facet and contrast distinct subject and approach candidates. Validate IDs and compute inheritance outside the language model.",
     "Stable IDs are opaque identifiers pinned in the released JSON. Preserve existing IDs across label revisions. Record versioned successors for splits or merges and review earlier assignments. Optional authority references require verified identity."
   ],
-  "term_count": 1563,
+  "term_count": 1566,
   "terms": [
     {
       "id": "geo.abbasid-caliphate",
@@ -744,6 +744,37 @@
       "geographical_scope": []
     },
     {
+      "id": "geo.belgian-congo",
+      "label": "Belgian Congo",
+      "facet": "geography",
+      "definition": "Central African territory under Belgian colonial rule from annexation in 1908 to independence in 1960.",
+      "scope_note": "Apply to the Belgian colony. Distinguish the preceding Congo Free State and the independent Congolese state. Unqualified Congo is ambiguous.",
+      "aliases": [
+        "Congo belge",
+        "Belgisch-Kongo",
+        "Belgian colonial Congo"
+      ],
+      "broader": [
+        "geo.central-africa"
+      ],
+      "implies": [
+        "geo.central-africa"
+      ],
+      "related": [
+        "geo.congo-free-state",
+        "geo.democratic-republic-of-the-congo"
+      ],
+      "authority_refs": [],
+      "historical_dates": {
+        "display": "1908–1960 CE",
+        "kind": "conventional_or_event_extent",
+        "inherit_calendar": false
+      },
+      "geographical_scope": [
+        "geo.central-africa"
+      ]
+    },
+    {
       "id": "geo.belgium",
       "label": "Belgium",
       "facet": "geography",
@@ -1350,6 +1381,36 @@
       ]
     },
     {
+      "id": "geo.congo-free-state",
+      "label": "Congo Free State",
+      "facet": "geography",
+      "definition": "Central African polity ruled by Leopold II from 1885 to Belgian annexation in 1908.",
+      "scope_note": "Apply to Leopold II’s Congo Free State. Apply Belgian Congo separately when its successor administration is substantively investigated.",
+      "aliases": [
+        "État indépendant du Congo",
+        "Kongo-Freistaat"
+      ],
+      "broader": [
+        "geo.central-africa"
+      ],
+      "implies": [
+        "geo.central-africa"
+      ],
+      "related": [
+        "geo.belgian-congo",
+        "geo.democratic-republic-of-the-congo"
+      ],
+      "authority_refs": [],
+      "historical_dates": {
+        "display": "1885–1908 CE",
+        "kind": "conventional_or_event_extent",
+        "inherit_calendar": false
+      },
+      "geographical_scope": [
+        "geo.central-africa"
+      ]
+    },
+    {
       "id": "geo.constantinople",
       "label": "Constantinople",
       "facet": "geography",
@@ -1495,8 +1556,8 @@
       "id": "geo.democratic-republic-of-the-congo",
       "label": "Democratic Republic of the Congo",
       "facet": "geography",
-      "definition": "Congolese state formerly Zaire.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "definition": "Independent Congolese state formerly known as Zaire.",
+      "scope_note": "Apply to the independent state from 1960 or to expressly investigated modern spatial coverage. Use Belgian Congo or Congo Free State for those historical entities.",
       "aliases": [
         "DR Congo",
         "Zaire"
@@ -1507,7 +1568,10 @@
       "implies": [
         "geo.central-africa"
       ],
-      "related": [],
+      "related": [
+        "geo.belgian-congo",
+        "geo.congo-free-state"
+      ],
       "authority_refs": [],
       "geographical_scope": [
         "geo.central-africa"
@@ -4509,9 +4573,11 @@
       "label": "Ruhr Region",
       "facet": "geography",
       "definition": "Industrial region around the Ruhr river.",
-      "scope_note": "Apply to spatial or political coverage. Verify historical boundaries and identity; publication place, author location and present-day sovereignty are insufficient.",
+      "scope_note": "Apply to the industrial region, including the locative “the Ruhr”. The river alone, organizational names and incidental mentions are insufficient.",
       "aliases": [
-        "Ruhrgebiet"
+        "Ruhrgebiet",
+        "Ruhr Area",
+        "Ruhr"
       ],
       "broader": [
         "geo.germany"
@@ -5307,6 +5373,30 @@
       ]
     },
     {
+      "id": "geo.tanganyika",
+      "label": "Tanganyika",
+      "facet": "geography",
+      "definition": "Mainland East African territory administered by Britain after the First World War and independent from 1961 until its union with Zanzibar in 1964.",
+      "scope_note": "Apply to historical Tanganyika, including the mandate, trust territory, and independent mainland state. Distinguish Lake Tanganyika, German East Africa, Zanzibar, and the later union of Tanzania.",
+      "aliases": [
+        "Tanganyika Territory",
+        "British Mandate of Tanganyika"
+      ],
+      "broader": [
+        "geo.east-africa"
+      ],
+      "implies": [
+        "geo.east-africa"
+      ],
+      "related": [
+        "geo.tanzania"
+      ],
+      "authority_refs": [],
+      "geographical_scope": [
+        "geo.east-africa"
+      ]
+    },
+    {
       "id": "geo.tanzania",
       "label": "Tanzania",
       "facet": "geography",
@@ -5319,7 +5409,9 @@
       "implies": [
         "geo.east-africa"
       ],
-      "related": [],
+      "related": [
+        "geo.tanganyika"
+      ],
       "authority_refs": [],
       "geographical_scope": [
         "geo.east-africa"

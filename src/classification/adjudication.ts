@@ -4,6 +4,7 @@ import {
   type ChronologySummary,
 } from "./temporal-scope.ts";
 import {
+  citedGeographyIdentity,
   corroborateCity,
   corroboratePerson,
   personIdentityRefs,
@@ -1436,10 +1437,21 @@ export async function adjudicate(input: AdjudicationInput) {
         const identity =
           c.dimension === "person"
             ? corroboratePerson(engine, id, j.evidence, passages)
-            : c.identityEvidenceRefs !== undefined &&
-                !j.evidence.some((ref) => c.identityEvidenceRefs!.includes(ref))
-              ? corroborateCity(engine, id, j.evidence, passages)
-              : undefined;
+            : c.dimension === "geography"
+              ? (corroborateCity(engine, id, j.evidence, passages) ?? {
+                  valid: citedGeographyIdentity(
+                    engine,
+                    id,
+                    evidence.filter((p) => j.evidence.includes(p.id)),
+                  ),
+                  added: [],
+                })
+              : c.identityEvidenceRefs !== undefined &&
+                  !j.evidence.some((ref) =>
+                    c.identityEvidenceRefs!.includes(ref),
+                  )
+                ? { valid: false, added: [] }
+                : undefined;
         const validationRefs = [
           ...new Set([...j.evidence, ...(identity?.added ?? [])]),
         ];

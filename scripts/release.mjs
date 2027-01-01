@@ -26,6 +26,7 @@ import {
   conceptDoi,
   conceptId,
   currentVersion,
+  hasPreparedVersion,
   doiMetadata,
   github,
   json,
@@ -219,7 +220,8 @@ function newRelease(ctx, version, head) {
   const entries = readUpdateEntries(load(join(ctx.root, feed)));
   const current = currentVersion(readAt(ctx.root));
   if (
-    compareVersions(version, current) <= 0 ||
+    (compareVersions(version, current) <= 0 &&
+      !hasPreparedVersion(readAt(ctx.root), version)) ||
     entries.some((entry) => compareVersions(version, entry.version) <= 0)
   )
     throw new Error(

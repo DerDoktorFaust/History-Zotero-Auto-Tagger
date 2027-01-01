@@ -35,8 +35,8 @@ const document = {
 };
 const newIDs = ["genre.book-chapter", "genre.journal-article"];
 test("new stable genre entries have aliases, explicit parent scope and no false hierarchy", () => {
-  assert.equal(engine.vocabulary.vocabulary_version, "0.2.6");
-  assert.equal(engine.vocabulary.term_count, 1563);
+  assert.equal(engine.vocabulary.vocabulary_version, "0.2.7");
+  assert.equal(engine.vocabulary.term_count, 1566);
   for (const [id, alias] of [
     ["genre.journal-article", "Zeitschriftenaufsatz"],
     ["genre.book-chapter", "Buchkapitel"],
@@ -48,7 +48,7 @@ test("new stable genre entries have aliases, explicit parent scope and no false 
     assert.deepEqual(t.broader, []);
     assert.deepEqual(t.implies, []);
   }
-  assert.equal(CLASSIFICATION_REVISION, "8b1.12");
+  assert.equal(CLASSIFICATION_REVISION, "8b1.13");
 });
 for (const [itemType, id] of [
   ["journalArticle", "genre.journal-article"],

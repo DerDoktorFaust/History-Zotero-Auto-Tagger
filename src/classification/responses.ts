@@ -100,6 +100,10 @@ export const ANALYSIS_SCHEMA = object({
 
 export function chronologySchema(refs: readonly string[], limit: number) {
   return object({
+    applicability: {
+      type: "string",
+      enum: ["historical", "not_applicable", "unresolved"],
+    },
     scopes: {
       ...array(
         object({

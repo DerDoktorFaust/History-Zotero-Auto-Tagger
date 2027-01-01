@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classifyPublication } from "../src/classification/pipeline.ts";
+import { citedGeographyIdentity } from "../src/classification/identity.ts";
 import { mapTitleGeography } from "../src/classification/title-geography.ts";
 import { readCompactDiagnostics } from "../src/classification/compact-diagnostics.ts";
 import {
@@ -335,5 +336,77 @@ test("additional content gains geographic coverage without offering the verified
       ["geo.bavaria", "geo.germany", "geo.central-europe", "geo.europe"],
       ["geo.france", "geo.western-europe", "geo.europe"],
     ],
+  );
+});
+
+test("cited geographic identities recognize regional variants and preserve historical entities", () => {
+  const cases = [
+    [
+      "geo.ruhr-region",
+      "Citizenship and denunciation in the Wartime Ruhr",
+      true,
+    ],
+    [
+      "geo.ruhr-region",
+      "This study examines settlement along the Ruhr River.",
+      false,
+    ],
+    [
+      "geo.ruhr-region",
+      "Published in the Ruhr Region by a regional press.",
+      false,
+    ],
+    [
+      "geo.tanganyika",
+      "This article examines land tenure under the British Mandate of Tanganyika.",
+      true,
+    ],
+    [
+      "geo.tanganyika",
+      "This article studies fisheries in Lake Tanganyika.",
+      false,
+    ],
+    [
+      "geo.tanzania",
+      "This article examines land tenure in interwar Tanganyika.",
+      false,
+    ],
+    [
+      "geo.belgian-congo",
+      "This study investigates medicine in the Belgian Congo.",
+      true,
+    ],
+    [
+      "geo.congo-free-state",
+      "This study investigates authority in the Congo Free State.",
+      true,
+    ],
+    [
+      "geo.democratic-republic-of-the-congo",
+      "This study investigates medicine in the colonial Congo.",
+      false,
+    ],
+  ] as const;
+  for (const [id, text, expected] of cases)
+    for (const kind of ["title", "abstract", "body"] as const)
+      assert.equal(
+        citedGeographyIdentity(engine, id, [{ ...titleEvidence(text), kind }]),
+        expected,
+        `${kind}: ${text}`,
+      );
+  assert.deepEqual(ids("Land Tenure in Tanganyika Territory"), [
+    "geo.tanganyika",
+  ]);
+  assert.deepEqual(ids("Fisheries in Lake Tanganyika"), []);
+  assert.deepEqual(ids("Land Tenure in Belgian Congo"), ["geo.belgian-congo"]);
+  const result = engine.evaluate({
+    publication: metadata.publication,
+    decisions: mapTitleGeography(engine, [
+      titleEvidence("Land Tenure in Belgian Congo"),
+    ]),
+  });
+  assert.ok(result.assignedTermIds.includes("geo.central-africa"));
+  assert.ok(
+    !result.assignedTermIds.includes("geo.democratic-republic-of-the-congo"),
   );
 });
