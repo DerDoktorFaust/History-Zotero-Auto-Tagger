@@ -4,7 +4,7 @@ User-visible functionality and upgrade considerations. Version **1.0.0** was
 published on **2026-12-29**; historical development artifacts are not promised as
 public downloads.
 
-## Unreleased
+## 1.2.0 — 2027-01-01
 
 - Better recognize geographic names in cited research evidence, including
   the Ruhr. Add historical geography for Tanganyika, the Congo Free State

@@ -13,13 +13,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 6545,
-      "sha256": "b90670a680194f1fd4c34e7327fa884883da59125ef9f1fc496750c72a3559a2"
+      "bytes": 7068,
+      "sha256": "7d1e256d50d0fda62530adcdabb4c1cdd01ec72c3383af4b21f212ff4d7ec9af"
     },
     {
       "path": "CITATION.cff",
       "bytes": 1263,
-      "sha256": "1f43b54929ad0bafdfb6a6ef4daf4fd6535ae83212793ee155269c8dde695529"
+      "sha256": "41a8d8a2be4a967929ae43e81b13cbd569824191c5c0f648e99378f6ca989214"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -43,8 +43,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 13701,
-      "sha256": "730edc78de4e7edbda61ea57b53f6d1bd54af09a8d63a9f9e21ca44277615593"
+      "bytes": 13703,
+      "sha256": "d93f1147cb94630e78e3e753ee00ed6b0b72a4c6e336780e28a7cdee63c29832"
     },
     {
       "path": "SECURITY.md",
@@ -68,8 +68,8 @@
     },
     {
       "path": "config/public-source.json",
-      "bytes": 19281,
-      "sha256": "761902f1be5dfa0d171368aa171ab235f9c02ae1b2d3aba4207d69d61a261915"
+      "bytes": 19717,
+      "sha256": "ec46103d9b45262d1f4c13d5acfc2337dd5a6741b15852e6ed450cde3393e3d8"
     },
     {
       "path": "config/zotero-test.example.json",
@@ -198,8 +198,8 @@
     },
     {
       "path": "docs/developer-guide/release-packaging.md",
-      "bytes": 11591,
-      "sha256": "657e6fd97e7e9bd1586eef30fb9a28494b2c3862c34c2106f309a4b537e81e70"
+      "bytes": 11804,
+      "sha256": "12d3ac4d62c554492b57f509d1728bbc7f25a33f2897aba7cf3417a826dca515"
     },
     {
       "path": "docs/developer-guide/zenodo-archiving.md",
@@ -208,8 +208,8 @@
     },
     {
       "path": "docs/index.md",
-      "bytes": 7463,
-      "sha256": "effe5782562a432b15311a338695627145a534bcccd796ae759ee0a8522606bf"
+      "bytes": 7464,
+      "sha256": "efba86d8d30fca6c99857b67d038ed319829980b4b4ce1361518682ebc6299da"
     },
     {
       "path": "docs/planning/8c2-architecture-inventory.md",
@@ -292,6 +292,11 @@
       "sha256": "89bc87127a24266902e8e79d09ef66cd9f1e8e5dad04e43714b166463502cef5"
     },
     {
+      "path": "docs/releases/1.2.0.md",
+      "bytes": 1121,
+      "sha256": "2681048dff5975b89a083d3e2e0c9e300b52d6fdc2fbe1c35760f38d4ef8e3db"
+    },
+    {
       "path": "docs/releasing.md",
       "bytes": 508,
       "sha256": "511ec65cc4a0aa706fd6789022f362c32e9a8e07f4f067986b5429b541d7942b"
@@ -303,13 +308,13 @@
     },
     {
       "path": "docs/scholarly-vocabulary.md",
-      "bytes": 336534,
-      "sha256": "c4762e5738229d45567b5118ffa7a33f5b2b45d9ca3f5c82c152c5174e37eded"
+      "bytes": 346391,
+      "sha256": "093c69c889cb5e1fe4da3defbd0fbaafd7f87349f15b800923a9d8a384e3dab2"
     },
     {
       "path": "docs/user-guide/batches-history.md",
-      "bytes": 18459,
-      "sha256": "cde93f8441e494832778f236251cc47fe1a11643326a02920bd538292ee22b2c"
+      "bytes": 18469,
+      "sha256": "43840145ef00b4a63100e95fff30751e775eaec47f4de6bbee0392a436f77c4b"
     },
     {
       "path": "docs/user-guide/classifying.md",
@@ -333,8 +338,8 @@
     },
     {
       "path": "docs/user-guide/getting-started.md",
-      "bytes": 12581,
-      "sha256": "4670664a4adae62da99f6b92b3d97337850f35ad05d7009fd945330b310a00fe"
+      "bytes": 12582,
+      "sha256": "567af8d362bd7eac5384ef29598b20f8eeb28841f31df5bb6a9cc313066240b2"
     },
     {
       "path": "docs/user-guide/limitations.md",
@@ -368,8 +373,8 @@
     },
     {
       "path": "docs/user-guide/vocabulary.md",
-      "bytes": 10920,
-      "sha256": "a5a27e419ac9bd1d3914ded0f02fac65dae2a316ff89023cf8aeb7c58a5e61b5"
+      "bytes": 12599,
+      "sha256": "0721c8813bab198e96f28ded387c829466be153a0641e7f540127e47c2a3bbc5"
     },
     {
       "path": "docs/user-guide/workflows.md",
@@ -378,13 +383,13 @@
     },
     {
       "path": "docs/vocabulary-changelog.md",
-      "bytes": 4516,
-      "sha256": "42f5b8c174d11658ab9d474e91847457942431f0ecafc66215588d3829500e09"
+      "bytes": 9865,
+      "sha256": "05d88c3d4c9b67c59caa82c0764602970808932a72d275e8c45c06d5b881549e"
     },
     {
       "path": "docs/vocabulary-engine.md",
-      "bytes": 7420,
-      "sha256": "d8533bc69eba2e9cdf0df600993182d40d9cb8a24f099e19cb477eee361885e6"
+      "bytes": 9519,
+      "sha256": "facfd9c0070ec099e6854c206468a9866e3c63a3d3a713691ad43b9f4ff7b915"
     },
     {
       "path": "eslint.config.mjs",
@@ -394,12 +399,12 @@
     {
       "path": "package-lock.json",
       "bytes": 62486,
-      "sha256": "87bf756201214dc55c6dbe0879f58f953708c02412cc396d4b9067afaac1f079"
+      "sha256": "6a556ad73ed38ab8b82f56c9391c29209a3a94c2983b1637386c1a9def485d65"
     },
     {
       "path": "package.json",
       "bytes": 1890,
-      "sha256": "10f564f7685529d0f8339ea928128dd7e0ec2b51b1525d51a898b38e29082076"
+      "sha256": "83ae5f7a9a4296d7d5c0928864c308837d95b005a93d994e71fb970b8a2dc3ce"
     },
     {
       "path": "plugin/content/preferences.xhtml",
@@ -419,7 +424,7 @@
     {
       "path": "plugin/manifest.json",
       "bytes": 510,
-      "sha256": "1a62c530d196ecea1c22e7faed24eb1de86767a7af615a39f46ae945ca5eca66"
+      "sha256": "17f1aceca3c198f3f3e134cafe5c3f3b70ad5b9e94c11425c7d67a1c84644414"
     },
     {
       "path": "plugin/prefs.js",
@@ -443,13 +448,13 @@
     },
     {
       "path": "scripts/release-metadata.mjs",
-      "bytes": 11486,
-      "sha256": "e7adef7de3f9401b94be003080b658374c74cde37b9e13749981ff391801ed96"
+      "bytes": 11781,
+      "sha256": "3dc93dd0e56fae4942130b46352d0baf695f4d01ac28fe73a32fc9801ffc94b8"
     },
     {
       "path": "scripts/release.mjs",
-      "bytes": 32164,
-      "sha256": "3c967b82d4fb0fdca7a7cb60013377016fffebb750cf456005f312ce08442ae6"
+      "bytes": 33782,
+      "sha256": "36f1b00210c04bde0478f1ff8a3a4494030756108cfa39ddd79807efb21f969f"
     },
     {
       "path": "scripts/retain-xpi.mjs",
@@ -468,8 +473,8 @@
     },
     {
       "path": "scripts/validate_and_render.py",
-      "bytes": 14955,
-      "sha256": "963a56319dced68fe9b3fac78b4ac67ff4edf837d6102bdc75ba01f915fbdfbb"
+      "bytes": 16403,
+      "sha256": "880a4d71558311922e6a7d9eee7e3aefdb3a31a91ed1ea7f123178975f0ec8b2"
     },
     {
       "path": "scripts/verify-xpi.mjs",
@@ -513,8 +518,8 @@
     },
     {
       "path": "src/classification/adjudication.ts",
-      "bytes": 62490,
-      "sha256": "eeb806d6497552afb532431500441a130b06d8ed27856ad42ac3761e79505ba9"
+      "bytes": 65617,
+      "sha256": "4253c62f7107eb9e2308f456313c0b2abd9256a08f0febc891ac50d50121c692"
     },
     {
       "path": "src/classification/admission-diagnostics.ts",
@@ -528,13 +533,13 @@
     },
     {
       "path": "src/classification/chronology-inference.ts",
-      "bytes": 12101,
-      "sha256": "6f19ab442a35bee1bdcf5ff907dd55c9ccd1b040164e65c548701639863a363b"
+      "bytes": 13368,
+      "sha256": "37acf6955e33333bb245b8fa54c2b9f19dbd071daafc677c430058e99887365b"
     },
     {
       "path": "src/classification/chronology.ts",
-      "bytes": 72173,
-      "sha256": "da9d230622812c75362061ed514aaa9b872d45e3a5b6e45d58a0a2122881f562"
+      "bytes": 75171,
+      "sha256": "ad6e990b037417792cc99be7724d9a010b4d9343c4337c6c254a5eb68acef871"
     },
     {
       "path": "src/classification/compact-diagnostics.ts",
@@ -558,13 +563,13 @@
     },
     {
       "path": "src/classification/dimensions.ts",
-      "bytes": 12093,
-      "sha256": "36c8826c62a0481859af02e5464be42f7fbc29d8a1ea71303b9ee729c2da6bcc"
+      "bytes": 12099,
+      "sha256": "03d21bb8bc04b17bf8cc778d000e1aa68da7931f37837d7272aa04950ba8395d"
     },
     {
       "path": "src/classification/essential.ts",
-      "bytes": 7165,
-      "sha256": "5cfeb07080192399c133451012461f775c83173e81826b674c40f8073de53b02"
+      "bytes": 8133,
+      "sha256": "c23de03fc291c8e75591326c439544a8e7f502f1e4b1d58724fbe767e0d2b29a"
     },
     {
       "path": "src/classification/evidence.ts",
@@ -578,13 +583,18 @@
     },
     {
       "path": "src/classification/identity.ts",
-      "bytes": 4998,
-      "sha256": "870072b903a56bb0d50e9621fa891d8d2028a48a3ce18ced2f4c11d2123de572"
+      "bytes": 7161,
+      "sha256": "a66f823166d3701d349a479aff1d2d1e3e02de7875db2c8ba7675cc950e37c98"
+    },
+    {
+      "path": "src/classification/periodization.ts",
+      "bytes": 9737,
+      "sha256": "f2d5916873ad4fc650479c5da4fb6a74e0d746b4bbd5d1abe1427b894a4c6f93"
     },
     {
       "path": "src/classification/pipeline.ts",
-      "bytes": 38983,
-      "sha256": "06bc2200f202a75c41b62a24593a0d12a2cd2400efc934f4ee44192e82a9208f"
+      "bytes": 41773,
+      "sha256": "cf4a0b9d7c4eb2e2137996be7586d44c0555c14d7bfda67ee05503918894f804"
     },
     {
       "path": "src/classification/presentation.ts",
@@ -598,13 +608,13 @@
     },
     {
       "path": "src/classification/relevance.ts",
-      "bytes": 3206,
-      "sha256": "4a444bca353478926c3d6b4a1ad5acc85fe18721d658e0d8a66cabba6ffa9b7e"
+      "bytes": 3539,
+      "sha256": "366c8db62883ed7fe4cbb7609013c15379d4ee35d639de225caf899b11df9be7"
     },
     {
       "path": "src/classification/responses.ts",
-      "bytes": 17554,
-      "sha256": "85646257b7dbd9a1cb7e9dc902904aba94a81b24e24b4e9f056babe76e8b35bc"
+      "bytes": 18518,
+      "sha256": "9b533eade71c5f3da9657ecb9a4c12f602ad1761fbb70dda3ebaacf1f9a982d2"
     },
     {
       "path": "src/classification/scholarly.ts",
@@ -617,9 +627,14 @@
       "sha256": "47c50498955c71bf5a0e2e6589b4b9a6a800f989da9bd7c27429a59252b97f55"
     },
     {
+      "path": "src/classification/title-geography.ts",
+      "bytes": 8109,
+      "sha256": "d25d07fe56e557090187eb9c9607704f0c88e538cabc3f449f35bc64e707a7d2"
+    },
+    {
       "path": "src/classification/trace.ts",
-      "bytes": 2027,
-      "sha256": "f7017a0b57aa5851c874dc807cbeef518be5c9426bd765e70819bc02a64b728d"
+      "bytes": 2060,
+      "sha256": "c269072bdf6ef0a6f6c051add44ecc372288cb858bef736daf9254c03c9bf73c"
     },
     {
       "path": "src/classification/wordforms.ts",
@@ -678,8 +693,8 @@
     },
     {
       "path": "src/history/batch-selection.ts",
-      "bytes": 13315,
-      "sha256": "998efafedb5bcc9346a02c1b3db0972503b5ed3a5fddf001710b1613b32fc477"
+      "bytes": 13316,
+      "sha256": "8f4e531324b74ff574286e4fe523aaa90f15e15a345acb6f0c8fdd5d98093d79"
     },
     {
       "path": "src/history/records.ts",
@@ -728,8 +743,8 @@
     },
     {
       "path": "src/review/state.ts",
-      "bytes": 8637,
-      "sha256": "7a56a82adf545602bf486081fda0c7e02522bb232cb3e90aad79e8d660d89cb8"
+      "bytes": 8565,
+      "sha256": "544bed5d416ad0d348d11c98e1b303b7dc7c756694ad2b144b98b5b63050870e"
     },
     {
       "path": "src/review/summary.ts",
@@ -773,8 +788,8 @@
     },
     {
       "path": "src/semantic/retrieval.ts",
-      "bytes": 8515,
-      "sha256": "63afc429042d0fc311e1e9d44e6efdf69d7e96688ecef1cd4f58e279a4743106"
+      "bytes": 8568,
+      "sha256": "694e75978685d59e9e2060a19d7abd72322f86e08848cfee187845f9980b0d28"
     },
     {
       "path": "src/semantic/service.ts",
@@ -823,8 +838,8 @@
     },
     {
       "path": "src/vocabulary/classification.ts",
-      "bytes": 4678,
-      "sha256": "41e19134e84a851066cc6ff3d398b9826374c9bd3cffe2532bdc352175d4a895"
+      "bytes": 5210,
+      "sha256": "c2d2dbc8dbcd3be2ebfa9aa4cd5aeb57eb14ee7f31060b73df9f4070396f7edb"
     },
     {
       "path": "src/vocabulary/diagnostics.ts",
@@ -853,18 +868,18 @@
     },
     {
       "path": "src/vocabulary/retrieval.ts",
-      "bytes": 9187,
-      "sha256": "6f83967b6d9de27ed2e96488b37bbbeecc540b2cb523d520de023f9345d161fc"
+      "bytes": 9726,
+      "sha256": "4ad825c2764c3d145c970f6bc924b3a1c8669f6f66bba270e0dac77af1e5daa0"
     },
     {
       "path": "src/vocabulary/types.ts",
-      "bytes": 1870,
-      "sha256": "7c5ea934e6f4357efa0168e53d7fe4a36acd40ad6da93a3c239afba4884b7857"
+      "bytes": 2242,
+      "sha256": "8d15915adadfb9e7433dcbe82b7aa0c353fb3c81ae809dbe2a3e8db068dae429"
     },
     {
       "path": "src/vocabulary/validation.ts",
-      "bytes": 15173,
-      "sha256": "6dfb57a35085bfd6d0fffc88740e39bbe7a8e54d14cad32d4c4ef8870a42a42d"
+      "bytes": 17083,
+      "sha256": "6f8bb3726ca7dae95949390d7f639e5d5eee3c326ed86ea06ddf77d22970f695"
     },
     {
       "path": "src/zotero/admission-preferences.ts",
@@ -958,8 +973,8 @@
     },
     {
       "path": "src/zotero/phase4.ts",
-      "bytes": 81337,
-      "sha256": "6851558be50223c526709ec8d4dbe0d9bf2c023ace3708cc01a7fb933169af61"
+      "bytes": 81189,
+      "sha256": "8a856aeb5f525c63c8bd75eb1e76ecd05be69c08d0dd58a5c97fb30a91c4df35"
     },
     {
       "path": "src/zotero/plugin.ts",
@@ -1083,8 +1098,8 @@
     },
     {
       "path": "tests/bibliographic-forms-5j12.test.ts",
-      "bytes": 10614,
-      "sha256": "60e9093c9735f873b2ee769c38299a81f05df2605a1815c6613c28c7da06a94d"
+      "bytes": 10667,
+      "sha256": "4ef97a0afd9f38fad6106655572eac00b9fd304995adcfaf970e0117490f4301"
     },
     {
       "path": "tests/cache-management-5f3.test.ts",
@@ -1098,8 +1113,8 @@
     },
     {
       "path": "tests/chronology-foundation.test.ts",
-      "bytes": 28680,
-      "sha256": "2fdec3d705ba62b3f772ae4f7c2b7091de07dc8da5f7ca9eef9a30ee06416bdf"
+      "bytes": 33554,
+      "sha256": "59fef2ae0670d8ed815088bfa7679c31605017da5a1ebcc7bfb7fcd099972d86"
     },
     {
       "path": "tests/chronology-reliability.test.ts",
@@ -1118,8 +1133,8 @@
     },
     {
       "path": "tests/configurable-vocabulary-5k.test.ts",
-      "bytes": 24601,
-      "sha256": "119f66c6ab814441d4a8fc9dc89b523f3a9c92876db7f5b90df5ded553778822"
+      "bytes": 26272,
+      "sha256": "bc8c67ca41024d9912bf2199c1359aa31a285331903b19b670a6221b48974ebc"
     },
     {
       "path": "tests/connections.test.ts",
@@ -1128,8 +1143,8 @@
     },
     {
       "path": "tests/consistency-5e31.test.ts",
-      "bytes": 18343,
-      "sha256": "446af29b52c0d1f3f59cd657aad5c6d6950f5dfdbc2cc297968090a9fc603f10"
+      "bytes": 24495,
+      "sha256": "9bc0b068fb8334935301e11e41961de44db1c02df03101528c8569569917dd5e"
     },
     {
       "path": "tests/correctness-5e2.test.ts",
@@ -1143,8 +1158,8 @@
     },
     {
       "path": "tests/dimensions.test.ts",
-      "bytes": 16008,
-      "sha256": "2e9479fe0543136238eaaf8877994fd7e7942a55ed78460708f764940200a147"
+      "bytes": 16501,
+      "sha256": "09d97584d96393e83e2eba1419cc76f1eedc69fb8184632216033bb6487a051a"
     },
     {
       "path": "tests/document-cache-5f.test.ts",
@@ -1237,14 +1252,19 @@
       "sha256": "67e33a4879f49bce4f24ccb3a9c66da86ef872259b2550f239a470fa4a8e8696"
     },
     {
+      "path": "tests/periodization.test.ts",
+      "bytes": 14057,
+      "sha256": "b7fbd232eb87d288494bd0e4c4b2f9de9aac4682a8304ae06e3faa7c08ffd203"
+    },
+    {
       "path": "tests/persistent-queue-6a.test.ts",
       "bytes": 24391,
       "sha256": "205667001aa8fc9e9632f201b7317f212d8c02ab3094c69683e741c9978a83a5"
     },
     {
       "path": "tests/phase4.test.ts",
-      "bytes": 23744,
-      "sha256": "c92dfbd3e09075cc24d3c5247edbdc80d5069297c83db7e005e640e5836484d3"
+      "bytes": 23795,
+      "sha256": "b80f20b8280efc1e9f9325a80f905bdb9ab61227e184b61fbf8c5eaa85fffee3"
     },
     {
       "path": "tests/plugin.test.ts",
@@ -1260,6 +1280,11 @@
       "path": "tests/preferences-autosave.test.ts",
       "bytes": 24043,
       "sha256": "569b67ec9fc6d038aa52d80581ed9dd72fedaf9c38a61354c396139a9038f555"
+    },
+    {
+      "path": "tests/principal-subjects.test.ts",
+      "bytes": 11071,
+      "sha256": "4ab69de87099852b6e3c2db1f5d14b7db899845c5843d388f41b6f02edbc2d66"
     },
     {
       "path": "tests/public-source-8c12.test.mjs",
@@ -1288,8 +1313,8 @@
     },
     {
       "path": "tests/release-workflow.test.mjs",
-      "bytes": 15526,
-      "sha256": "2dceef2942ae2aaeaff397b34fe36b7628b53dc6db1c2b08af57671d0d1aa8fd"
+      "bytes": 17241,
+      "sha256": "a5a96307adcce2f83789e8dcfc00b1f7232fa38156495102ef2a1d29aee7a0e8"
     },
     {
       "path": "tests/relevance-5e3.test.ts",
@@ -1329,7 +1354,7 @@
     {
       "path": "tests/semantic.test.ts",
       "bytes": 26433,
-      "sha256": "33703ede683ad12af817cf45612ef15701d2d4859b5169fc6f87045c75bd5d05"
+      "sha256": "585efccd74f4143e909594c652f7c58b53f72fda00195fd334014262233525e7"
     },
     {
       "path": "tests/statistics-7c.test.ts",
@@ -1347,14 +1372,19 @@
       "sha256": "e028e5468ec1d6daad8720a15a8048e613085bc9e3eb570dcc4f28d522be728d"
     },
     {
+      "path": "tests/title-geography.test.ts",
+      "bytes": 13421,
+      "sha256": "e6778f1ad4596ba99a1e505cbaa72a352c26d75df0a9b9735e36f1cc3b4c31cd"
+    },
+    {
       "path": "tests/unattended-8a1.test.ts",
       "bytes": 6170,
       "sha256": "b50a8651bbc4b0a4c5ecbc43b4d8bac8ae5f1a10461c6a9e64d945328ba57a69"
     },
     {
       "path": "tests/unified-classification-8b4.test.ts",
-      "bytes": 9022,
-      "sha256": "1d91fac6a3d1e8a5e92244f31edbb315020ab3f041b3de4e2c2bfda0721e14c7"
+      "bytes": 10748,
+      "sha256": "e6dfc701d2427a2bfea23ea63437b4faff998dc15398ba57ffdbf7920f1356ad"
     },
     {
       "path": "tests/vocabulary-explorer-7b.test.ts",
@@ -1363,13 +1393,13 @@
     },
     {
       "path": "tests/vocabulary-supplement-5j11.test.ts",
-      "bytes": 10880,
-      "sha256": "cb4f02babc8536887869e0794b484a16c678c6f6340cb2ecf7201fc0e72d2c42"
+      "bytes": 10940,
+      "sha256": "f94986cf74bc163f9b46cefbeb0e1b39944a8553ebda394de7f25e646ece39a0"
     },
     {
       "path": "tests/vocabulary.test.ts",
-      "bytes": 11193,
-      "sha256": "84223e25c84ce998d45c98da6931905aa3af0f821162b6d227cb237716fbc3e3"
+      "bytes": 15095,
+      "sha256": "b4ba7fb6517c3b61ac710139a364b4ee5e8266a82a0dbd2f9e634c578be13be9"
     },
     {
       "path": "tests/zotero-launcher.test.mjs",
@@ -1393,8 +1423,8 @@
     },
     {
       "path": "vocabulary/scholarly-vocabulary.json",
-      "bytes": 979679,
-      "sha256": "55bdfd104e84a69ebc509f99e04321bf47d3ff65261bdb656c27855cb180a801"
+      "bytes": 992004,
+      "sha256": "fcf353cd793812d712f9304e88527868e4993f1d11cba3d74ca342fa9f309de1"
     }
   ]
 }
